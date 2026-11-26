@@ -1,7 +1,7 @@
 Export ecrit : output/stats_regions.json (18 852 octets, 5 regions)
   EU     133 joueurs   6230 parties  latence   48.3 ms  CA   851.57 EUR  pic 37 joueurs a 21h locale
   NA      81 joueurs   3583 parties  latence   62.2 ms  CA   347.36 EUR  pic 17 joueurs a 20h locale
-  ASIA    42 joueurs   2060 parties  latence   86.4 ms  CA    162.6 EUR  pic 15 joueurs a 21h locale
+  ASIA    42 joueurs   2060 parties  latence   86.4 ms  CA   162.60 EUR  pic 15 joueurs a 21h locale
   SA      28 joueurs   1093 parties  latence  109.1 ms  CA    80.79 EUR  pic 9 joueurs a 22h locale
-  OCE     16 joueurs    620 parties  latence  131.5 ms  CA    160.8 EUR  pic 5 joueurs a 23h locale
+  OCE     16 joueurs    620 parties  latence  131.5 ms  CA   160.80 EUR  pic 5 joueurs a 23h locale
 python -m json.tool output/stats_regions.json -> OK (JSON valide)

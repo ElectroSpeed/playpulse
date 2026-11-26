@@ -26,8 +26,8 @@ def split_statements(text: str) -> list[tuple[list[str], str]]:
         stripped = line.strip()
         if not current:
             if stripped.startswith("--"):
-                text_part = stripped.lstrip("-").strip()
-                if text_part:                    # on ignore les lignes de tirets
+                text_part = stripped[2:].strip()
+                if text_part.strip("-="):        # on ignore les lignes de tirets
                     comment.append(text_part)
                 continue
             if not stripped:

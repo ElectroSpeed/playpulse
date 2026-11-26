@@ -1,5 +1,5 @@
 PlayPulse seed : 300 joueurs, 21 jours (2026-11-02 -> 2026-11-22, jours UTC), graine 42
-Generation : 37 263 evenements en 0.4 s
+Generation : 37 263 evenements en 0.3 s
 TRUNCATE des tables (--reset)...
 Insertion (consistency ONE, concurrence 64)...
     events :  10 000 / 37 263
@@ -8,11 +8,11 @@ Insertion (consistency ONE, concurrence 64)...
     events :  37 263 / 37 263
 
 === Temps d'insertion ===
-  players + players_by_region (batch logged)        300 lignes    0.14 s  (2 142 lignes/s)
-  events_by_player_day                           37 263 lignes    6.89 s  (5 409 lignes/s)
-  metrics_by_region_hour                          2 520 lignes    0.31 s  (8 128 lignes/s)
-  counters_by_region_day                            105 lignes    0.04 s  (2 700 lignes/s)
-  TOTAL                                          40 188 lignes    7.55 s
+  players + players_by_region (batch logged)        300 lignes    0.14 s  (2 164 lignes/s)
+  events_by_player_day                           37 263 lignes    7.85 s  (4 747 lignes/s)
+  metrics_by_region_hour                          2 520 lignes    0.44 s  (5 700 lignes/s)
+  counters_by_region_day                            105 lignes    0.06 s  (1 771 lignes/s)
+  TOTAL                                          40 188 lignes    8.65 s
 
 === Statistiques descriptives ===
 Joueurs : 300   Sessions : 5 050   Evenements : 37 263

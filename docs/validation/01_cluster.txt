@@ -1,15 +1,15 @@
 
 [cluster] Demarrage du cluster (docker compose up -d)
- Volume playpulse_cassandra2-data Creating 
  Volume playpulse_cassandra1-data Creating 
+ Volume playpulse_cassandra1-data Creating 
+ Volume playpulse_cassandra2-data Creating 
  Network playpulse-net Creating 
  Volume playpulse_cassandra2-data Creating 
- Volume playpulse_cassandra1-data Creating 
  Network playpulse-net Creating 
- Volume playpulse_cassandra2-data Created 
- Volume playpulse_cassandra2-data Created 
  Volume playpulse_cassandra1-data Created 
  Volume playpulse_cassandra1-data Created 
+ Volume playpulse_cassandra2-data Created 
+ Volume playpulse_cassandra2-data Created 
  Network playpulse-net Created 
  Network playpulse-net Created 
  Container playpulse-cassandra1 Creating 
@@ -24,8 +24,8 @@
  Container playpulse-cassandra2 Started 
 
 [cluster] Attente des 2 noeuds (UN + CQL), timeout 420s...
-  ...   1s ecoulees, noeuds UN : 1/2
-  ...  12s ecoulees, noeuds UN : 1/2
+  ...   0s ecoulees, noeuds UN : 1/2
+  ...  11s ecoulees, noeuds UN : 1/2
   ...  22s ecoulees, noeuds UN : 1/2
   ...  33s ecoulees, noeuds UN : 1/2
   ...  44s ecoulees, noeuds UN : 1/2
@@ -40,8 +40,8 @@ Datacenter: dc1
 Status=Up/Down
 |/ State=Normal/Leaving/Joining/Moving
 --  Address     Load        Tokens  Owns (effective)  Host ID                               Rack 
-UN  172.19.0.2  119.83 KiB  16      100.0%            97e983e9-fa0b-4859-91d8-abe35cd9af8c  rack1
-UN  172.19.0.3  119.67 KiB  16      100.0%            898855c0-e9f4-4402-bf73-e00c36ec890a  rack1
+UN  172.19.0.2  119.83 KiB  16      100.0%            171437a9-98ec-4406-82ea-a7d051f29e34  rack1
+UN  172.19.0.3  114.62 KiB  16      100.0%            9b9675dd-5e17-4e60-b3a9-b83a7f662a70  rack1
 
 
 [cluster] nodetool describecluster (accord sur la version de schema)
@@ -73,7 +73,7 @@ Keyspaces:
 
 [cluster] Application de cql/schema.cql
 	Schema versions:
-		165fe627-d129-37a0-955b-7117d6507291: [172.19.0.3, 172.19.0.2]
+		4035d5fc-4339-3a81-9b2f-dd1586c317b4: [172.19.0.3, 172.19.0.2]
 
 Stats for all nodes:
 
@@ -85,6 +85,6 @@ events_by_player_day    players
 
 [cluster] Termine. Etape suivante : python ingest/seed.py --reset
 
-real	2m28.240s
-user	0m0.724s
-sys	0m1.273s
+real	2m28.865s
+user	0m0.874s
+sys	0m1.042s

@@ -3,27 +3,32 @@
 Genere par `python scripts/run_queries.py` (chaque requete est suivie de son resultat).
 
 ```sql
-CONSISTENCY ONE;   -- ONE suffit : RF = 2, une replique repond (voir section 11)
-
-
--- ---------------------------------------------------------------------------
--- 1. LECTURE PAR CLE PRIMAIRE (Q1, table players)
---    Une partition = un joueur : lecture directe sur un noeud proprietaire.
--- ---------------------------------------------------------------------------
-SELECT player_id, pseudo, country, region, platform, signup_date
-FROM players
-WHERE player_id = b6d1f6bb-f48f-409c-89a2-24410ac4de85;
+CONSISTENCY ONE;
 ```
 ```text
 Consistency level set to ONE.
 ```
 
-> ---------------------------------------------------------------------------
+> 1. LECTURE PAR CLE PRIMAIRE (Q1, table players)
+> Une partition = un joueur : lecture directe sur un noeud proprietaire.
+
+```sql
+SELECT player_id, pseudo, country, region, platform, signup_date
+FROM players
+WHERE player_id = b6d1f6bb-f48f-409c-89a2-24410ac4de85;
+```
+```text
+player_id                            | pseudo        | country | region | platform | signup_date
+-------------------------------------+---------------+---------+--------+----------+------------
+b6d1f6bb-f48f-409c-89a2-24410ac4de85 | LuckyViper947 | DE      | EU     | PC       | 2026-04-02 
+
+(1 rows)
+```
+
 > 2. LECTURE PAR CLE COMPOSITE (Q2, table events_by_player_day)
 > La cle de partition est (player_id, day) : il faut fournir LES DEUX
 > composantes pour que Cassandra calcule le token et sache quel noeud
 > interroger. Resultat trie par event_ts DESC (ordre de clustering).
-> ---------------------------------------------------------------------------
 
 ```sql
 SELECT event_ts, event_type, game_mode, match_duration_s, score, latency_ms
@@ -82,14 +87,12 @@ event_ts                   | event_type  | game_mode     | match_duration_s | sc
 (44 rows)
 ```
 
-> ---------------------------------------------------------------------------
 > 3. PLAGE TEMPORELLE SUR LA CLE DE CLUSTERING (Q3)
 > "Qu'a fait ce joueur entre 18h et 21h UTC ?" : dans une partition, les
 > lignes sont stockees triees par event_ts, la plage est donc une tranche
 > contigue lue d'un seul tenant (aucun filtrage ligne a ligne).
 > Les bornes portent sur la colonne de clustering, apres egalite sur
 > toute la cle de partition.
-> ---------------------------------------------------------------------------
 
 ```sql
 SELECT event_ts, event_type, game_mode, score
@@ -118,12 +121,14 @@ event_ts                   | event_type  | game_mode     | score
 (12 rows)
 ```
 
-> ---------------------------------------------------------------------------
-> 4. EXPLOITATION DU CLUSTERING ORDER : LES N DERNIERS EVENEMENTS (Q4)
+> 4. EXPLOITATION DU CLUSTERING ORDER : LES N DERNIERS EVENEMENTS D'UN JOUR (Q4)
 > CLUSTERING ORDER BY (event_ts DESC) : les plus recents sont en tete de
 > partition. LIMIT 5 lit les 5 premieres lignes et s'arrete : cout
 > constant, quelle que soit la taille de la partition.
-> ---------------------------------------------------------------------------
+> La partition est (joueur, jour) : pour "les N derniers" toutes dates
+> confondues, l'application lit le jour courant, puis la veille, etc.,
+> jusqu'a avoir N lignes (une session qui passe minuit UTC est a cheval
+> sur deux partitions).
 
 ```sql
 SELECT event_ts, event_type, game_mode, score
@@ -166,13 +171,11 @@ event_ts                   | event_type
 (3 rows)
 ```
 
-> ---------------------------------------------------------------------------
 > 5. INSERTION AVEC TTL : LOGS DE DEBUG QUI EXPIRENT (Q5)
 > Le client envoie des logs de debug (trace d'un lag). Utiles quelques
 > jours pour le support, inutiles ensuite : USING TTL les fait disparaitre
 > seuls, sans job de nettoyage. Ici 600 s (10 min) pour la demonstration ;
 > en production on mettrait 7 jours (604800 s).
-> ---------------------------------------------------------------------------
 
 ```sql
 INSERT INTO events_by_player_day (player_id, day, event_ts, event_type, session_id, latency_ms)
@@ -196,14 +199,14 @@ WHERE player_id = b6d1f6bb-f48f-409c-89a2-24410ac4de85 AND day = '2026-11-26';
 ```text
 event_ts            | event_type | latency_ms | ttl_restant_s | ecrit_a_us      
 --------------------+------------+------------+---------------+-----------------
-2026-11-26 20:16:00 | debug      | 388        | 2             | 1795732044310034
-2026-11-26 20:15:00 | debug      | 412        | 600           | 1795732047119951
+2026-11-26 20:15:00 | debug      | 412        | 600           | 1795733795333029
 
-(2 rows)
+(1 rows)
 ```
 
-> Demonstration courte : TTL de 5 secondes. Relancez ce SELECT apres 5 s :
-> la ligne a disparu (0 rows).
+> Demonstration courte : TTL de 5 secondes. Le SELECT qui suit cible
+> exactement cette ligne (cle complete) : il renvoie 1 ligne avec un TTL de
+> 5 s au plus. Relancez-le a la main apres 5 s : 0 rows, la ligne a expire.
 
 ```sql
 INSERT INTO events_by_player_day (player_id, day, event_ts, event_type, session_id, latency_ms)
@@ -217,29 +220,26 @@ USING TTL 5;
 
 ```sql
 SELECT event_ts, TTL(latency_ms) AS ttl_restant_s FROM events_by_player_day
-WHERE player_id = b6d1f6bb-f48f-409c-89a2-24410ac4de85 AND day = '2026-11-26';
+WHERE player_id = b6d1f6bb-f48f-409c-89a2-24410ac4de85 AND day = '2026-11-26'
+  AND event_ts = '2026-11-26 20:16:00.000+0000';
 ```
 ```text
 event_ts            | ttl_restant_s
 --------------------+--------------
 2026-11-26 20:16:00 | 5            
-2026-11-26 20:15:00 | 600          
 
-(2 rows)
+(1 rows)
 ```
 
 > A l'expiration : la ligne n'est plus renvoyee par les lectures. Sur disque,
 > elle devient un TOMBSTONE (marqueur de suppression), conserve
 > gc_grace_seconds (10 jours par defaut) pour que la suppression atteigne
-> toutes les repliques, puis purge a la compaction. Avec TWCS, une fenetre
-> dont toutes les lignes ont expire est supprimee d'un bloc.
+> toutes les repliques, puis purge lors d'une compaction.
 > Limite : beaucoup de tombstones dans une meme partition ralentissent ses
 > lectures -> ici chaque partition (joueur, jour) reste petite.
-> ---------------------------------------------------------------------------
 > 6. SUPERVISION : COURBE HORAIRE D'UNE REGION (Q6, metrics_by_region_hour)
 > Une partition (region, day) = 24 lignes. Ici le pic du soir europeen :
 > 18h-23h heure de Paris (UTC+1) = 17h-22h UTC -> plage sur "hour".
-> ---------------------------------------------------------------------------
 
 ```sql
 SELECT hour, players_online, avg_latency_ms, p95_latency_ms
@@ -260,11 +260,9 @@ hour | players_online | avg_latency_ms | p95_latency_ms
 (6 rows)
 ```
 
-> ---------------------------------------------------------------------------
 > 7. COMPTEURS (Q7, counters_by_region_day)
 > Lecture d'une periode pour une region : une seule partition, jours
 > tries du plus recent au plus ancien (clustering day DESC).
-> ---------------------------------------------------------------------------
 
 ```sql
 SELECT day, sessions, matches, purchases, crashes, revenue_cents
@@ -312,10 +310,11 @@ day        | matches | purchases | revenue_cents
 (1 rows)
 ```
 
-> Plusieurs compteurs d'un coup : BEGIN COUNTER BATCH. Un UPDATE de compteur
-> est REFUSE dans un BATCH normal ("Cannot include a counter statement in a
-> logged batch") : un increment n'est pas idempotent, le batchlog pourrait le
-> rejouer et compter deux fois. Le COUNTER BATCH n'utilise donc pas de batchlog.
+> Un UPDATE de compteur s'execute tres bien seul (ci-dessus, et dans seed.py).
+> Pour en GROUPER plusieurs, il faut un BEGIN COUNTER BATCH : un batch normal
+> (logged) refuse les compteurs ("Cannot include a counter statement in a
+> logged batch"), car un increment n'est pas idempotent et le batchlog
+> pourrait le rejouer et compter deux fois.
 
 ```sql
 BEGIN COUNTER BATCH
@@ -333,7 +332,7 @@ SELECT region, day, matches FROM counters_by_region_day WHERE region = 'EU' AND 
 ```text
 region | day        | matches
 -------+------------+--------
-EU     | 2026-11-23 | 6      
+EU     | 2026-11-23 | 3      
 
 (1 rows)
 ```
@@ -349,29 +348,26 @@ NA     | 2026-11-23 | 1
 (1 rows)
 ```
 
-> Nettoyage : un compteur ne se remet pas a une valeur precise et ne se
-> "re-insere" pas ; on supprime la ligne (DELETE). Autres limites : pas
-> d'INSERT, pas de TTL, pas d'index -> a reserver aux statistiques.
+> Remise a zero de la demonstration : un compteur ne se remet pas a une
+> valeur precise, on le DECREMENTE du meme montant (le fichier reste
+> rejouable). On evite DELETE : Cassandra deconseille de re-incrementer un
+> compteur supprime (les nouveaux increments peuvent etre ignores).
+> Autres limites : pas d'INSERT, pas de TTL, pas d'index -> statistiques.
 
 ```sql
-DELETE FROM counters_by_region_day WHERE region = 'EU' AND day = '2026-11-23';
+BEGIN COUNTER BATCH
+  UPDATE counters_by_region_day SET matches = matches - 3, purchases = purchases - 1,
+         revenue_cents = revenue_cents - 499 WHERE region = 'EU' AND day = '2026-11-23';
+  UPDATE counters_by_region_day SET matches = matches - 1 WHERE region = 'NA' AND day = '2026-11-23';
+APPLY BATCH;
 ```
 ```text
 (ok)
 ```
 
-```sql
-DELETE FROM counters_by_region_day WHERE region = 'NA' AND day = '2026-11-23';
-```
-```text
-(ok)
-```
-
-> ---------------------------------------------------------------------------
 > 8. JOUEURS D'UNE REGION / D'UNE PLATEFORME (Q8, players_by_region)
 > platform est la 1re colonne de clustering : la filtrer est un prefixe
 > de la cle de clustering, donc une tranche contigue de la partition.
-> ---------------------------------------------------------------------------
 
 ```sql
 SELECT region, platform, pseudo, country, signup_date
@@ -391,7 +387,6 @@ OCE    | mobile   | GoldenShark639 | AU      | 2026-05-18
 (6 rows)
 ```
 
-> ---------------------------------------------------------------------------
 > 9. BATCH LOGGED : COHERENCE ENTRE TABLES
 > Inscription d'un joueur : il doit apparaitre a la fois dans players et
 > dans players_by_region (table denormalisee). Un BATCH LOGGED garantit
@@ -409,7 +404,6 @@ OCE    | mobile   | GoldenShark639 | AU      | 2026-05-18
 > double les ecritures -> plus lent, et risque de surcharge (warning au-dela
 > de 5 Ko, refus au-dela de 50 Ko). Pour le volume, ingest/seed.py utilise
 > des ecritures asynchrones concurrentes (execute_concurrent_with_args).
-> ---------------------------------------------------------------------------
 
 ```sql
 BEGIN BATCH
@@ -498,7 +492,6 @@ WHERE player_id = 00000000-0000-4000-8000-0000000000aa AND day = '2026-11-26';
 (ok)
 ```
 
-> ---------------------------------------------------------------------------
 > 10. ALLOW FILTERING : LA REQUETE A EVITER
 > Besoin du studio : "les joueurs mobiles d'Oceanie" (cible d'une
 > campagne). Dans la table players, region et platform ne font pas partie
@@ -512,7 +505,6 @@ WHERE player_id = 00000000-0000-4000-8000-0000000000aa AND day = '2026-11-26';
 > avec des millions de joueurs -> timeouts, charge sur tout le cluster,
 > latence imprevisible. Meme probleme, en pire, sur la table d'evenements
 > (filtrer event_type = 'purchase' scannerait tous les evenements).
-> ---------------------------------------------------------------------------
 
 ```sql
 SELECT pseudo, region, platform
@@ -567,15 +559,14 @@ GoldenShark639 | OCE    | mobile
 > DROP INDEX IF EXISTS players_platform_sai;
 > DROP INDEX IF EXISTS players_region_sai;
 > Pour les achats : on lit les compteurs (purchases, revenue_cents) de
-> counters_by_region_day ; pour le detail, une table purchases_by_day
-> (PRIMARY KEY ((day), event_ts, player_id)).
-> ---------------------------------------------------------------------------
+> counters_by_region_day ; pour le detail, une table purchases_by_region_day
+> (PRIMARY KEY ((region, day), event_ts, player_id)) : les achats sont rares
+> (~15 par region et par jour ici), la partition reste petite.
 > 11. NIVEAUX DE COHERENCE (demonstration complete : scripts/replication_demo.sh)
 > RF = 2, QUORUM = 2 repliques. Les 2 noeuds sont en ligne : QUORUM repond.
 > Avec un noeud arrete, ONE repond toujours, QUORUM echoue en lecture comme
 > en ecriture ("Cannot achieve consistency level QUORUM") : c'est le
 > comportement attendu, Cassandra refuse plutot que de mentir sur la coherence.
-> ---------------------------------------------------------------------------
 
 ```sql
 CONSISTENCY QUORUM;
