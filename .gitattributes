@@ -1,0 +1,12 @@
+# Fins de ligne normalisees dans le depot.
+* text=auto
+
+# Scripts executes par bash (Git Bash, conteneurs Linux) : toujours LF,
+# sinon "bash: $'\r': command not found" sous Windows/Docker.
+*.sh   text eol=lf
+*.cql  text eol=lf
+*.yml  text eol=lf
+
+# Binaires
+*.png     binary
+*.joblib  binary

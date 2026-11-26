@@ -1,0 +1,29 @@
+# PlayPulse - dependances Python (versions figees, testees avec Python 3.12)
+# Installation : python -m venv .venv  puis  .venv\Scripts\pip install -r requirements.txt
+
+# Acces a Cassandra
+cassandra-driver==3.30.1
+# Python >= 3.12 a supprime le module asyncore dont le driver a besoin
+# (boucle d'evenements par defaut sous Windows) : pyasyncore le remplace.
+pyasyncore==1.0.5; python_version >= "3.12"
+
+# Donnees, graphiques, carte
+numpy==2.5.5
+pandas==3.1.1
+matplotlib==3.11.2
+folium==1.0.0
+
+# Machine learning
+scikit-learn==1.9.1
+joblib==1.6.0
+
+# Notebooks (ouverture et execution en ligne de commande)
+jupyterlab==4.6.6
+ipykernel==7.4.0
+nbconvert==7.17.2
+
+# Bonus : API web
+Flask==3.1.3
+
+# Tests
+pytest==9.2.0

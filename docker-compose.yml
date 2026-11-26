@@ -1,0 +1,86 @@
+# ---------------------------------------------------------------------------
+# PlayPulse - cluster Apache Cassandra de 2 noeuds (1 datacenter "dc1")
+#
+#   cassandra1 : noeud "seed" (point d'entree du gossip), CQL sur localhost:9042
+#   cassandra2 : second noeud, rejoint le cluster via cassandra1, CQL sur localhost:9043
+#
+# Lancement recommande : ./scripts/cluster.sh  (demarre, attend, nodetool status, schema)
+# ---------------------------------------------------------------------------
+name: playpulse
+
+# Configuration commune aux deux noeuds (ancre YAML reutilisee plus bas)
+x-cassandra-common: &cassandra-common
+  image: cassandra:5.0.9
+  restart: unless-stopped
+  networks: [playpulse-net]
+  ulimits:
+    nofile: { soft: 100000, hard: 100000 }
+
+x-cassandra-env: &cassandra-env
+  CASSANDRA_CLUSTER_NAME: PlayPulseCluster
+  # Snitch "production" : chaque noeud annonce son datacenter et son rack.
+  # Indispensable avec NetworkTopologyStrategy (voir cql/schema.cql).
+  CASSANDRA_ENDPOINT_SNITCH: GossipingPropertyFileSnitch
+  CASSANDRA_DC: dc1
+  CASSANDRA_RACK: rack1
+  # Les deux noeuds contactent cassandra1 pour rejoindre l'anneau.
+  CASSANDRA_SEEDS: cassandra1
+  # Memoire volontairement reduite pour tourner sur un PC portable (2 noeuds).
+  MAX_HEAP_SIZE: 768M
+  HEAP_NEWSIZE: 128M
+  # Adresse annoncee aux clients CQL (drivers). Les ports 9042/9043 sont publies
+  # sur la machine hote : le driver Python decouvre ainsi les 2 noeuds via
+  # 127.0.0.1:9042 et 127.0.0.1:9043 (table system.peers_v2), et peut donc
+  # continuer a lire/ecrire si un noeud tombe.
+  CASSANDRA_BROADCAST_RPC_ADDRESS: 127.0.0.1
+
+services:
+  cassandra1:
+    <<: *cassandra-common
+    container_name: playpulse-cassandra1
+    hostname: cassandra1
+    environment:
+      <<: *cassandra-env
+      JVM_EXTRA_OPTS: -Dcassandra.native_transport_port=9042
+    ports:
+      - "127.0.0.1:9042:9042"
+    volumes:
+      - cassandra1-data:/var/lib/cassandra
+    healthcheck:
+      # Pret = le noeud est Up/Normal ET repond en CQL
+      test: ["CMD-SHELL", "nodetool status | grep -q '^UN' && cqlsh 127.0.0.1 9042 -e 'SELECT release_version FROM system.local' > /dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 40s
+
+  cassandra2:
+    <<: *cassandra-common
+    container_name: playpulse-cassandra2
+    hostname: cassandra2
+    environment:
+      <<: *cassandra-env
+      JVM_EXTRA_OPTS: -Dcassandra.native_transport_port=9043
+    ports:
+      - "127.0.0.1:9043:9043"
+    volumes:
+      - cassandra2-data:/var/lib/cassandra
+    # Un noeud doit rejoindre l'anneau APRES que le seed soit pret
+    # (deux bootstraps simultanes provoquent des conflits de tokens).
+    depends_on:
+      cassandra1:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "nodetool status | grep -c '^UN' | grep -q 2 && cqlsh 127.0.0.1 9043 -e 'SELECT release_version FROM system.local' > /dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 40s
+
+networks:
+  playpulse-net:
+    name: playpulse-net
+
+volumes:
+  cassandra1-data:
+  cassandra2-data:
