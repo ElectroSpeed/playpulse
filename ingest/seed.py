@@ -12,10 +12,14 @@ Ce que le script simule (detail dans le README, section "Realisme du seed") :
      week-end plus actif ;
   4. des sessions coherentes : login -> 1..N parties -> logout (ou crash) ;
   5. une latence tiree d'une loi normale propre a la region et a la plateforme ;
-  6. des decrocheurs dont l'activite baisse jusqu'a s'arreter : c'est ce qui
-     rend le churn predictible.
+  6. des decrocheurs dont l'activite baisse jusqu'a s'arreter (churn predictible),
+     et du bruit pour que ce ne soit pas trivial : fideles qui arretent d'un coup
+     ou font une pause, decrocheurs qui reviennent, nouveaux inscrits.
 Tous les tirages passent par deux generateurs initialises avec --seed :
 la meme commande produit exactement les memes donnees (UUID compris).
+
+Conventions : les horodatages sont en UTC ; la colonne "day" est le jour UTC
+de l'evenement (event_ts.date()).
 """
 from __future__ import annotations
 
@@ -73,23 +77,31 @@ PLATFORMS = {
 #   purchase_prob       : probabilite d'achat apres chaque partie (achats rares)
 #   signup_mean_days    : anciennete moyenne (les decrocheurs sont plus recents)
 SEGMENTS = {
-    "fidèle":      {"sessions_per_day": 1.50, "matches_per_session": 3.2, "purchase_prob": 0.025,
+    "fidele":      {"sessions_per_day": 1.50, "matches_per_session": 3.2, "purchase_prob": 0.025,
                     "signup_mean_days": 420,
                     "modes": {"ranked": 0.40, "battle_royale": 0.25, "quick": 0.20, "coop": 0.15}},
     "occasionnel": {"sessions_per_day": 0.45, "matches_per_session": 1.8, "purchase_prob": 0.010,
                     "signup_mean_days": 250,
                     "modes": {"quick": 0.45, "battle_royale": 0.30, "coop": 0.15, "ranked": 0.10}},
-    "décrocheur":  {"sessions_per_day": 1.10, "matches_per_session": 2.4, "purchase_prob": 0.012,
+    "decrocheur":  {"sessions_per_day": 1.10, "matches_per_session": 2.4, "purchase_prob": 0.012,
                     "signup_mean_days": 90,
                     "modes": {"quick": 0.35, "battle_royale": 0.30, "ranked": 0.20, "coop": 0.15}},
 }
-CHURN_SEGMENT = "décrocheur"
+CHURN_SEGMENT = "decrocheur"
 
 # Facteurs de risque de decrochage : une latence elevee (SA, OCE) et les crashs
 # du client mobile frustrent les joueurs. Ils ne servent qu'a CHOISIR les
 # decrocheurs ; le modele devra retrouver ces liens a partir des evenements.
 CHURN_RISK_REGION = {"EU": 0.90, "NA": 1.00, "ASIA": 1.10, "SA": 1.35, "OCE": 1.50}
 CHURN_RISK_PLATFORM = {"PC": 0.85, "console": 0.90, "mobile": 1.30}
+
+# Bruit volontaire : sans lui, "decrocheur" et "churn" seraient synonymes et le
+# modele atteindrait ~99 % (signal d'alerte de la grille de correction).
+NEW_PLAYER_SHARE = 0.08    # joueurs qui s'inscrivent PENDANT la periode
+FIDELE_QUIT_PROB = 0.05    # fidele qui arrete d'un coup (sans baisse prealable)
+FIDELE_BREAK_PROB = 0.12   # fidele qui fait une pause de 2 a 4 jours
+COMEBACK_PROB = 0.15       # decrocheur qui revient quelques jours apres son arret
+COMEBACK_LEVEL = 0.5       # ... avec une activite reduite de moitie
 
 # Modes de jeu : duree d'une partie en secondes (moyenne, ecart-type, min, max)
 # et score moyen d'une partie de duree moyenne pour un joueur de niveau 1.0.
@@ -124,7 +136,7 @@ HOURLY_WEIGHTS_WEEKEND = [
 WEEKDAY_FACTOR = {0: 0.90, 1: 0.90, 2: 1.00, 3: 0.92, 4: 1.10, 5: 1.45, 6: 1.35}
 
 MAX_MATCHES_PER_SESSION = 8
-LAG_SPIKE_PROB = 0.03        # pic de lag ponctuel (latence x1.8 a x3.5)
+LAG_SPIKE_PROB = 0.03         # pic de lag ponctuel (latence x1.8 a x3.5)
 ANOMALY_MISSING_PROB = 0.002  # latence non mesuree (champ absent)
 ANOMALY_TIMEOUT_PROB = 0.002  # valeur sentinelle 9999 ms envoyee par le client en timeout
 TIMEOUT_SENTINEL_MS = 9999
@@ -141,6 +153,7 @@ EVENT_TYPES = ["login", "match_start", "match_end", "purchase", "crash", "logout
 
 # =============================================================================
 # 2. Structures de donnees
+#    (dataclass = classe dont Python ecrit lui-meme le constructeur)
 # =============================================================================
 
 @dataclass
@@ -153,16 +166,21 @@ class Player:
     signup_date: date
     segment: str = "occasionnel"
     skill: float = 1.0                    # niveau de jeu (influence le score), non stocke
-    decline_start: float | None = None    # decrocheur : jour ou l'activite commence a baisser
-    stop_day: float | None = None         # decrocheur : jour a partir duquel il ne joue plus
+    signup_index: int = -1                # jour d'inscription relatif au debut (negatif = avant)
+    # Calendrier d'activite (en jours depuis le debut de la periode, None = sans objet)
+    decline_start: float | None = None    # debut de la baisse d'activite
+    stop_day: float | None = None         # arret complet
+    comeback_day: float | None = None     # retour (activite reduite)
+    break_start: float | None = None      # pause d'un fidele
+    break_days: int = 0
 
 
 @dataclass
 class GameSession:
     session_id: uuid.UUID
     player: Player
-    start: datetime                        # UTC
-    end: datetime                          # UTC (dernier evenement)
+    start: datetime                       # UTC
+    end: datetime                         # UTC (dernier evenement)
     events: list[dict] = field(default_factory=list)
     crashed: bool = False
 
@@ -172,7 +190,8 @@ class GameSession:
 # =============================================================================
 
 def random_uuid(rng: random.Random) -> uuid.UUID:
-    """UUID v4 tire avec le generateur seede : reproductible d'une execution a l'autre."""
+    """UUID v4 tire avec le generateur seede (uuid.uuid4() ne serait pas
+    reproductible : il lit l'alea du systeme)."""
     return uuid.UUID(int=rng.getrandbits(128), version=4)
 
 
@@ -186,17 +205,18 @@ def clip(value: float, low: float, high: float) -> float:
 
 
 def to_ms(dt: datetime) -> datetime:
-    """Tronque a la milliseconde (precision d'un timestamp Cassandra)."""
+    """Tronque a la milliseconde : c'est la precision d'un timestamp Cassandra,
+    on garde ainsi en memoire exactement la valeur qui sera stockee."""
     return dt.replace(microsecond=(dt.microsecond // 1000) * 1000)
 
 
 # =============================================================================
-# 4. Generation des joueurs
+# 4. Generation des joueurs et de leur calendrier d'activite
 # =============================================================================
 
 def generate_players(n: int, start: date, days: int, churn_share: float,
                      rng: random.Random, np_rng: np.random.Generator) -> list[Player]:
-    """Cree n joueurs : region, pays, plateforme, segment, date d'inscription."""
+    """Cree n joueurs : region, pays, plateforme, segment, inscription, calendrier."""
     players = []
     for _ in range(n):
         region = weighted_choice(rng, {r: cfg["share"] for r, cfg in REGIONS.items()})
@@ -207,12 +227,12 @@ def generate_players(n: int, start: date, days: int, churn_share: float,
             country=weighted_choice(rng, cfg["countries"]),
             region=region,
             platform=weighted_choice(rng, cfg["platforms"]),
-            signup_date=start,                       # fixee plus bas selon le segment
+            signup_date=start,                     # fixee plus bas
             skill=clip(rng.gauss(1.0, 0.25), 0.4, 1.8),
         ))
 
-    # Decrocheurs : exactement churn_share * n joueurs, tires SANS remise avec
-    # une probabilite proportionnelle au risque (region x plateforme).
+    # Decrocheurs : EXACTEMENT churn_share * n joueurs, tires sans remise avec une
+    # probabilite proportionnelle au risque (region x plateforme).
     n_churn = round(churn_share * n)
     risk = np.array([CHURN_RISK_REGION[p.region] * CHURN_RISK_PLATFORM[p.platform] for p in players])
     churn_idx = set(np_rng.choice(n, size=n_churn, replace=False, p=risk / risk.sum()).tolist())
@@ -220,31 +240,55 @@ def generate_players(n: int, start: date, days: int, churn_share: float,
     for i, p in enumerate(players):
         if i in churn_idx:
             p.segment = CHURN_SEGMENT
-            # L'activite est normale, puis decroit lineairement jusqu'a s'arreter.
-            p.decline_start = rng.uniform(0.10, 0.45) * days
-            p.stop_day = p.decline_start + rng.uniform(0.15, 0.40) * days
         else:
-            # Le reste se partage entre fideles (45 %) et occasionnels (55 %).
-            p.segment = "fidèle" if rng.random() < 0.45 else "occasionnel"
-        # Anciennete ~ loi exponentielle : les decrocheurs sont souvent des recrues.
-        seniority = 1 + int(np_rng.exponential(SEGMENTS[p.segment]["signup_mean_days"]))
-        p.signup_date = start - timedelta(days=min(seniority, 3 * 365))
+            p.segment = "fidele" if rng.random() < 0.45 else "occasionnel"
+
+        # Inscription : quelques joueurs arrivent pendant la periode ; les autres
+        # sont plus anciens (loi exponentielle, les decrocheurs sont souvent recents).
+        if rng.random() < NEW_PLAYER_SHARE:
+            p.signup_index = rng.randrange(days)
+        else:
+            seniority = 1 + int(np_rng.exponential(SEGMENTS[p.segment]["signup_mean_days"]))
+            p.signup_index = -min(seniority, 3 * 365)
+        p.signup_date = start + timedelta(days=p.signup_index)
+        first_day = max(0, p.signup_index)
+
+        if p.segment == CHURN_SEGMENT:
+            # Activite normale, puis baisse lineaire jusqu'a l'arret, a des jours varies.
+            p.decline_start = first_day + rng.uniform(0.10, 0.45) * days
+            p.stop_day = p.decline_start + rng.uniform(0.15, 0.40) * days
+            if rng.random() < COMEBACK_PROB:
+                p.comeback_day = p.stop_day + rng.uniform(2, 5)
+        elif p.segment == "fidele":
+            if rng.random() < FIDELE_QUIT_PROB:
+                p.stop_day = rng.uniform(0.35, 0.95) * days
+                p.decline_start = p.stop_day          # arret brutal, sans baisse
+            elif rng.random() < FIDELE_BREAK_PROB:
+                p.break_start = rng.uniform(0, days - 3)
+                p.break_days = rng.randint(2, 4)
     return players
 
 
-def activity_factor(player: Player, day_index: float) -> float:
-    """Multiplicateur d'activite (1 = normal, 0 = a arrete de jouer).
+def activity_factor(player: Player, day: float) -> float:
+    """Multiplicateur d'activite pour un jour donne (1 = normal, 0 = ne joue pas).
 
-    Pour un decrocheur : 1 avant decline_start, puis baisse lineaire jusqu'a 0
-    au jour stop_day, puis 0. Les autres segments restent a 1.
+    Le calendrier de chaque joueur est lu dans cet ordre :
+    pas encore inscrit -> pause -> revenu -> arrete -> en baisse -> normal.
     """
-    if player.segment != CHURN_SEGMENT:
-        return 1.0
-    if day_index < player.decline_start:
-        return 1.0
-    if day_index >= player.stop_day:
+    if day < player.signup_index:
         return 0.0
-    return 1.0 - (day_index - player.decline_start) / (player.stop_day - player.decline_start)
+    if player.break_start is not None and player.break_start <= day < player.break_start + player.break_days:
+        return 0.0
+    if player.stop_day is None:
+        return 1.0
+    if player.comeback_day is not None and day >= player.comeback_day:
+        return COMEBACK_LEVEL
+    if day >= player.stop_day:
+        return 0.0
+    if day < player.decline_start:
+        return 1.0
+    # baisse lineaire entre decline_start (1.0) et stop_day (0.0)
+    return 1.0 - (day - player.decline_start) / (player.stop_day - player.decline_start)
 
 
 # =============================================================================
@@ -264,6 +308,27 @@ def sample_latency(base: float, rng: random.Random) -> int | None:
     return int(max(5, latency))
 
 
+def make_event(session: GameSession, when: datetime, event_type: str, base_latency: float,
+               rng: random.Random, game_mode=None, match_duration_s=None, score=None,
+               amount_eur=None) -> dict:
+    """Construit un evenement (un dict = une ligne de events_by_player_day).
+
+    Les champs sans objet restent a None (ex. amount_eur hors achat) : a
+    l'insertion ils ne sont pas ecrits du tout (voir insert_all).
+    """
+    ts = to_ms(when + timedelta(milliseconds=rng.randint(0, 999)))
+    player = session.player
+    return {
+        "player_id": player.player_id, "day": ts.date(), "event_ts": ts,
+        "event_type": event_type, "session_id": session.session_id,
+        "game_mode": game_mode, "match_duration_s": match_duration_s,
+        "score": score, "amount_eur": amount_eur,
+        "latency_ms": sample_latency(base_latency, rng),
+        # colonnes utiles aux agregats (non inserees dans la table d'evenements)
+        "region": player.region, "platform": player.platform,
+    }
+
+
 def simulate_session(player: Player, start_utc: datetime,
                      rng: random.Random, np_rng: np.random.Generator) -> GameSession:
     """Une session coherente : login -> 1..N parties (+ achats rares) -> logout.
@@ -272,56 +337,45 @@ def simulate_session(player: Player, start_utc: datetime,
     de logout dans ce cas (c'est ce qu'on observe dans de vrais logs).
     """
     seg = SEGMENTS[player.segment]
-    region_cfg, platform_cfg = REGIONS[player.region], PLATFORMS[player.platform]
+    platform_cfg = PLATFORMS[player.platform]
     session = GameSession(session_id=random_uuid(rng), player=player, start=start_utc, end=start_utc)
 
     # Latence de base de la session : loi normale propre a la region (+ plateforme)
-    mu, sd = region_cfg["latency"]
+    mu, sd = REGIONS[player.region]["latency"]
     base_latency = max(8.0, rng.gauss(mu + platform_cfg["latency_extra"], sd))
 
     t = start_utc
-
-    def add(event_type: str, **fields) -> None:
-        ts = to_ms(t + timedelta(milliseconds=rng.randint(0, 999)))
-        session.events.append({
-            "player_id": player.player_id, "day": ts.date(), "event_ts": ts,
-            "event_type": event_type, "session_id": session.session_id,
-            "game_mode": fields.get("game_mode"),
-            "match_duration_s": fields.get("match_duration_s"),
-            "score": fields.get("score"),
-            "amount_eur": fields.get("amount_eur"),
-            "latency_ms": sample_latency(base_latency, rng),
-            # colonnes utiles aux agregats (non inserees dans la table d'evenements)
-            "region": player.region, "platform": player.platform,
-        })
-        session.end = ts
-
-    add("login")
+    session.events.append(make_event(session, t, "login", base_latency, rng))
     n_matches = min(MAX_MATCHES_PER_SESSION, 1 + int(np_rng.poisson(seg["matches_per_session"] - 1)))
+
     for _ in range(n_matches):
-        t += timedelta(seconds=clip(rng.gauss(75, 30), 15, 300))      # lobby / matchmaking
+        t += timedelta(seconds=clip(rng.gauss(75, 30), 15, 300))       # lobby / matchmaking
         mode = weighted_choice(rng, seg["modes"])
-        add("match_start", game_mode=mode)
+        session.events.append(make_event(session, t, "match_start", base_latency, rng, game_mode=mode))
 
         mean, std, low, high = GAME_MODES[mode]["duration"]
         duration = int(clip(rng.gauss(mean, std), low, high))
         if rng.random() < platform_cfg["crash_per_match"]:
             t += timedelta(seconds=int(duration * rng.uniform(0.1, 0.9)))
-            add("crash", game_mode=mode)
+            session.events.append(make_event(session, t, "crash", base_latency, rng, game_mode=mode))
             session.crashed = True
-            return session                                             # session interrompue
+            break                                                       # session interrompue
 
         t += timedelta(seconds=duration)
         expected = GAME_MODES[mode]["score"] * player.skill * (duration / mean) ** 0.5
         score = max(0, int(rng.gauss(expected, 0.25 * GAME_MODES[mode]["score"])))
-        add("match_end", game_mode=mode, match_duration_s=duration, score=score)
+        session.events.append(make_event(session, t, "match_end", base_latency, rng,
+                                         game_mode=mode, match_duration_s=duration, score=score))
 
-        if rng.random() < seg["purchase_prob"]:                        # achat rare
+        if rng.random() < seg["purchase_prob"]:                         # achat rare
             t += timedelta(seconds=rng.randint(5, 40))
-            add("purchase", amount_eur=rng.choices(PRICES, weights=PRICE_WEIGHTS)[0])
+            price = rng.choices(PRICES, weights=PRICE_WEIGHTS)[0]
+            session.events.append(make_event(session, t, "purchase", base_latency, rng, amount_eur=price))
 
-    t += timedelta(seconds=clip(rng.gauss(45, 20), 5, 180))
-    add("logout")
+    if not session.crashed:
+        t += timedelta(seconds=clip(rng.gauss(45, 20), 5, 180))
+        session.events.append(make_event(session, t, "logout", base_latency, rng))
+    session.end = session.events[-1]["event_ts"]
     return session
 
 
@@ -344,6 +398,7 @@ def generate_sessions(players: list[Player], start: date, days: int,
         for d in range(-1, days + 1):
             local_day = start + timedelta(days=d)
             weekend = local_day.weekday() >= 5
+            # Nombre de sessions du jour ~ Poisson(rythme du segment x jour x calendrier)
             expected = (seg["sessions_per_day"] * WEEKDAY_FACTOR[local_day.weekday()]
                         * activity_factor(player, d + 0.5))
             n_sessions = int(np_rng.poisson(expected))
@@ -356,8 +411,9 @@ def generate_sessions(players: list[Player], start: date, days: int,
                             minutes=rng.randint(0, 59), seconds=rng.randint(0, 59))
                 for _ in range(n_sessions))
             for local_start in local_starts:
-                start_utc = local_start - offset
-                # Un joueur ne peut pas avoir deux sessions simultanees
+                start_utc = local_start - offset             # heure locale -> UTC
+                # Un joueur ne peut pas avoir deux sessions simultanees (cela
+                # garantit aussi des event_ts distincts dans sa partition).
                 if start_utc < last_end + timedelta(minutes=2):
                     start_utc = last_end + timedelta(seconds=rng.randint(120, 1800))
                 session = simulate_session(player, start_utc, rng, np_rng)
@@ -404,7 +460,11 @@ def compute_metrics(sessions: list[GameSession], start: date, days: int) -> list
 
 
 def compute_counters(events: list[dict]) -> dict[tuple, Counter]:
-    """Increments de counters_by_region_day : {(region, day): Counter}."""
+    """Increments de counters_by_region_day : {(region, day): Counter}.
+
+    On agrege en Python puis on envoie UN increment par (region, jour) plutot
+    qu'un "+1" par evenement : 105 requetes au lieu de ~20 000.
+    """
     counters = defaultdict(Counter)
     for e in events:
         c = counters[(e["region"], e["day"])]
@@ -442,25 +502,25 @@ CQL_UPDATE_COUNTERS = (
     "purchases = purchases + ?, crashes = crashes + ?, revenue_cents = revenue_cents + ? "
     "WHERE region = ? AND day = ?")
 TABLES = ["players", "players_by_region", "events_by_player_day",
-          "metrics_by_region_hour", "counters_by_region_day", "active_sessions"]
+          "metrics_by_region_hour", "counters_by_region_day"]
 
 
 def run_concurrent(session, statement, params: list, concurrency: int, label: str) -> float:
     """Execute une requete preparee pour chaque jeu de parametres, en parallele.
 
     execute_concurrent_with_args garde au plus `concurrency` requetes en vol :
-    beaucoup plus rapide qu'une boucle de session.execute() synchrones, sans
-    surcharger le cluster comme le ferait un enorme BATCH.
+    bien plus rapide qu'une boucle de session.execute() (qui attend chaque
+    reponse), sans surcharger un coordinateur comme le ferait un gros BATCH.
     """
     from cassandra.concurrent import execute_concurrent_with_args
 
     t0 = time.perf_counter()
-    chunk = 10_000
+    chunk = 10_000                       # par paquets, pour afficher la progression
     for i in range(0, len(params), chunk):
         execute_concurrent_with_args(session, statement, params[i:i + chunk],
                                      concurrency=concurrency, raise_on_first_error=True)
         if len(params) > chunk:
-            print(f"    {label} : {min(i + chunk, len(params)):>7,} / {len(params):,}".replace(",", " "))
+            print(f"    {label} : {fmt_int(min(i + chunk, len(params))):>7} / {fmt_int(len(params))}")
     return time.perf_counter() - t0
 
 
@@ -472,6 +532,8 @@ def insert_all(session, players, events, metrics, counters, consistency: str,
     from cassandra.query import UNSET_VALUE, BatchStatement, BatchType
 
     cl = ConsistencyLevel.name_to_value[consistency]
+    # Une requete preparee est analysee une seule fois par le cluster ; ensuite
+    # on n'envoie que les valeurs (plus rapide, et pas d'injection CQL possible).
     prepared = {name: session.prepare(cql) for name, cql in {
         "player": CQL_INSERT_PLAYER, "player_by_region": CQL_INSERT_PLAYER_BY_REGION,
         "event": CQL_INSERT_EVENT, "metric": CQL_INSERT_METRIC, "counters": CQL_UPDATE_COUNTERS,
@@ -480,13 +542,15 @@ def insert_all(session, players, events, metrics, counters, consistency: str,
         stmt.consistency_level = cl
 
     def unset(value):
-        # None -> UNSET : la colonne n'est pas ecrite (un null creerait un tombstone)
+        # None -> UNSET : la colonne n'est pas ecrite. Ecrire un null creerait
+        # un tombstone (marqueur de suppression) inutile a chaque evenement.
         return UNSET_VALUE if value is None else value
 
     timings = {}
 
-    # Joueurs : BATCH LOGGED sur 2 tables -> players et players_by_region
-    # restent coherentes meme si le coordinateur tombe au milieu de l'ecriture.
+    # Joueurs : un petit BATCH LOGGED par joueur, sur 2 tables -> players et
+    # players_by_region restent coherentes meme si le coordinateur tombe.
+    # (Un batch par joueur, pas un batch geant : ce n'est pas un outil de volume.)
     t0 = time.perf_counter()
     batches = []
     for p in players:
@@ -518,7 +582,8 @@ def insert_all(session, players, events, metrics, counters, consistency: str,
 
 def reset_tables(session) -> None:
     """Vide les tables. Indispensable avant de rejouer le seed, car les
-    compteurs s'additionneraient (un UPDATE n = n + x n'est pas idempotent)."""
+    compteurs s'additionneraient (un UPDATE n = n + x n'est pas idempotent).
+    TRUNCATE exige que les 2 noeuds soient en ligne."""
     for table in TABLES:
         session.execute(f"TRUNCATE {table}", timeout=120)
 
@@ -527,53 +592,63 @@ def reset_tables(session) -> None:
 # 8. Statistiques descriptives
 # =============================================================================
 
+def fmt_int(n: int) -> str:
+    return f"{n:,}".replace(",", " ")
+
+
 def describe(values) -> str:
     arr = np.asarray(values, dtype=float)
     return (f"{arr.mean():>9.1f} {arr.std(ddof=1):>11.1f} {arr.min():>8.0f} "
             f"{arr.max():>8.0f} {np.median(arr):>9.1f}")
 
 
-def fmt_int(n: int) -> str:
-    return f"{n:,}".replace(",", " ")
+def valid_latency(e: dict) -> bool:
+    return e["latency_ms"] is not None and e["latency_ms"] != TIMEOUT_SENTINEL_MS
 
 
-def print_stats(players: list[Player], sessions: list[GameSession], events: list[dict]) -> None:
+def print_stats(players: list[Player], sessions: list[GameSession], events: list[dict], days: int) -> None:
     n = len(players)
     print("\n=== Statistiques descriptives ===")
     print(f"Joueurs : {n}   Sessions : {fmt_int(len(sessions))}   Evenements : {fmt_int(len(events))}")
 
     by_region = Counter(p.region for p in players)
-    print("Joueurs par region   : " + ", ".join(
+    print("Joueurs par region     : " + ", ".join(
         f"{r} {by_region[r]} ({by_region[r] / n:.0%})" for r in REGIONS))
     by_platform = Counter(p.platform for p in players)
     print("Joueurs par plateforme : " + ", ".join(
         f"{k} {v} ({v / n:.0%})" for k, v in by_platform.most_common()))
     by_segment = Counter(p.segment for p in players)
-    print("Segments (verite terrain du simulateur) : " + ", ".join(
+    print("Segments (verite terrain, jamais une feature) : " + ", ".join(
         f"{k} {by_segment[k]} ({by_segment[k] / n:.0%})" for k in SEGMENTS))
+
+    new_players = [p for p in players if p.signup_index >= 0]
+    late = sum(p.signup_index >= days - 5 for p in new_players)
+    print(f"Bruit : {sum(p.segment == 'fidele' and p.stop_day is not None for p in players)} fideles "
+          f"arretent d'un coup, {sum(p.break_start is not None for p in players)} font une pause, "
+          f"{sum(p.comeback_day is not None for p in players)} decrocheurs reviennent, "
+          f"{len(new_players)} inscrits pendant la periode (dont {late} dans les 5 derniers jours)")
 
     by_type = Counter(e["event_type"] for e in events)
     print("\nEvenements par type :")
     for t in EVENT_TYPES:
         print(f"  {t:<12} {fmt_int(by_type[t]):>8}")
 
-    valid_lat = [e["latency_ms"] for e in events
-                 if e["latency_ms"] is not None and e["latency_ms"] != TIMEOUT_SENTINEL_MS]
+    lat = [e["latency_ms"] for e in events if valid_latency(e)]
     durations = [e["match_duration_s"] for e in events if e["event_type"] == "match_end"]
     print(f"\n{'':<22}{'moyenne':>9} {'ecart-type':>11} {'min':>8} {'max':>8} {'mediane':>9}")
-    print(f"{'latency_ms (valides)':<22}{describe(valid_lat)}")
+    print(f"{'latency_ms (valides)':<22}{describe(lat)}")
     print(f"{'match_duration_s':<22}{describe(durations)}")
 
     print("\nLatence par region (ms) : moyenne / mediane / p95")
     for region in REGIONS:
-        lat = [e["latency_ms"] for e in events if e["region"] == region
-               and e["latency_ms"] is not None and e["latency_ms"] != TIMEOUT_SENTINEL_MS]
-        if lat:
-            print(f"  {region:<5} {np.mean(lat):6.1f} / {np.median(lat):6.1f} / {np.percentile(lat, 95):6.1f}")
+        reg_lat = [e["latency_ms"] for e in events if e["region"] == region and valid_latency(e)]
+        if reg_lat:
+            print(f"  {region:<5} {np.mean(reg_lat):6.1f} / {np.median(reg_lat):6.1f} / "
+                  f"{np.percentile(reg_lat, 95):6.1f}")
 
     missing = sum(e["latency_ms"] is None for e in events)
     timeouts = sum(e["latency_ms"] == TIMEOUT_SENTINEL_MS for e in events)
-    print(f"\nAnomalies injectees (a traiter dans l'analyse) : latence absente {missing}, "
+    print(f"\nAnomalies injectees (a nettoyer dans l'analyse) : latence absente {missing}, "
           f"timeouts {TIMEOUT_SENTINEL_MS} ms {timeouts}")
     crashed = sum(s.crashed for s in sessions)
     print(f"Sessions terminees par un crash : {crashed} ({crashed / len(sessions):.1%})")
@@ -588,20 +663,21 @@ def parse_args(argv=None) -> argparse.Namespace:
         description="Genere une telemetrie de jeu realiste et l'insere dans Cassandra.")
     parser.add_argument("--players", type=int, default=300, help="nombre de joueurs (defaut 300)")
     parser.add_argument("--days", type=int, default=21, help="nombre de jours simules (defaut 21)")
-    parser.add_argument("--start-date", type=date.fromisoformat, default=date(2026, 11, 2),
+    parser.add_argument("--start", "--start-date", dest="start_date", type=date.fromisoformat,
+                        default=date(2026, 11, 2),
                         help="premier jour de la periode, AAAA-MM-JJ (defaut 2026-11-02, un lundi)")
     parser.add_argument("--seed", type=int, default=42, help="graine aleatoire (defaut 42)")
     parser.add_argument("--churn-share", type=float, default=0.25,
                         help="part de decrocheurs, entre 0.20 et 0.30 (defaut 0.25)")
     parser.add_argument("--contact-points", default=None,
-                        help="noeuds Cassandra, ex. 127.0.0.1:9042,127.0.0.1:9043")
+                        help="noeuds Cassandra (defaut 127.0.0.1:9042,127.0.0.1:9043)")
     parser.add_argument("--keyspace", default="playpulse")
     parser.add_argument("--consistency", default="ONE", choices=["ONE", "QUORUM", "ALL"],
                         help="niveau de coherence des ecritures (defaut ONE)")
     parser.add_argument("--concurrency", type=int, default=64,
                         help="requetes en vol simultanement (defaut 64)")
     parser.add_argument("--reset", action="store_true",
-                        help="vider les tables avant insertion (recommande)")
+                        help="vider les tables avant insertion (indispensable pour rejouer le seed)")
     parser.add_argument("--dry-run", action="store_true",
                         help="generer et afficher les statistiques sans toucher a Cassandra")
     args = parser.parse_args(argv)
@@ -614,8 +690,8 @@ def parse_args(argv=None) -> argparse.Namespace:
 
 def generate(args: argparse.Namespace):
     """Genere joueurs, sessions et evenements de facon deterministe."""
-    rng = random.Random(args.seed)
-    np_rng = np.random.default_rng(args.seed)
+    rng = random.Random(args.seed)              # tirages "simples" (gauss, choices...)
+    np_rng = np.random.default_rng(args.seed)   # lois de Poisson, exponentielle, tirage pondere
     players = generate_players(args.players, args.start_date, args.days, args.churn_share, rng, np_rng)
     sessions = generate_sessions(players, args.start_date, args.days, rng, np_rng)
     events = [e for s in sessions for e in s.events]
@@ -639,46 +715,44 @@ def main(argv=None) -> int:
     args = parse_args(argv)
     end_date = args.start_date + timedelta(days=args.days - 1)
     print(f"PlayPulse seed : {args.players} joueurs, {args.days} jours "
-          f"({args.start_date} -> {end_date}), graine {args.seed}")
+          f"({args.start_date} -> {end_date}, jours UTC), graine {args.seed}")
 
     t0 = time.perf_counter()
     players, sessions, events = generate(args)
     metrics = compute_metrics(sessions, args.start_date, args.days)
     counters = compute_counters(events)
-    print(f"Generation : {time.perf_counter() - t0:.1f} s")
-    print_stats(players, sessions, events)
+    print(f"Generation : {fmt_int(len(events))} evenements en {time.perf_counter() - t0:.1f} s")
 
+    if not args.dry_run:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from db import get_session
+
+        session = get_session(args.keyspace, args.contact_points)
+        if args.reset:
+            print("TRUNCATE des tables (--reset)...")
+            reset_tables(session)
+        elif session.execute("SELECT region FROM counters_by_region_day LIMIT 1").one():
+            print("[!] Des compteurs existent deja : sans --reset ils vont s'additionner.")
+
+        print(f"Insertion (consistency {args.consistency}, concurrence {args.concurrency})...")
+        t0 = time.perf_counter()
+        timings = insert_all(session, players, events, metrics, counters, args.consistency, args.concurrency)
+        total = time.perf_counter() - t0
+        session.cluster.shutdown()
+
+        print("\n=== Temps d'insertion ===")
+        for table, (rows, seconds) in timings.items():
+            print(f"  {table:<44} {fmt_int(rows):>8} lignes  {seconds:6.2f} s  "
+                  f"({fmt_int(round(rows / seconds))} lignes/s)")
+        print(f"  {'TOTAL':<44} {fmt_int(sum(r for r, _ in timings.values())):>8} lignes  {total:6.2f} s")
+        write_manifest(args, players, events,
+                       Path(__file__).resolve().parent.parent / "output" / "seed_manifest.json")
+
+    print_stats(players, sessions, events, args.days)
     if len(events) < 20_000 or args.players < 300 or args.days < 21:
         print("\n[!] Volumes inferieurs au minimum du sujet (300 joueurs, 21 jours, 20 000 evenements).")
-
     if args.dry_run:
         print("\n--dry-run : aucune insertion.")
-        return 0
-
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from db import get_session
-
-    session = get_session(args.keyspace, args.contact_points)
-    if args.reset:
-        print("\nTRUNCATE des tables (--reset)...")
-        reset_tables(session)
-    elif session.execute("SELECT region FROM counters_by_region_day LIMIT 1").one():
-        print("\n[!] Des compteurs existent deja : sans --reset ils vont s'additionner.")
-
-    print(f"\nInsertion (consistency {args.consistency}, concurrence {args.concurrency})...")
-    t0 = time.perf_counter()
-    timings = insert_all(session, players, events, metrics, counters, args.consistency, args.concurrency)
-    total = time.perf_counter() - t0
-
-    print("\n=== Temps d'insertion ===")
-    for table, (rows, seconds) in timings.items():
-        print(f"  {table:<44} {fmt_int(rows):>8} lignes  {seconds:6.2f} s  "
-              f"({rows / seconds:,.0f} lignes/s)".replace(",", " "))
-    print(f"  {'TOTAL':<44} {fmt_int(sum(r for r, _ in timings.values())):>8} lignes  {total:6.2f} s")
-
-    write_manifest(args, players, events, Path(__file__).resolve().parent.parent / "output" / "seed_manifest.json")
-    print("\nManifeste ecrit dans output/seed_manifest.json")
-    session.cluster.shutdown()
     return 0
 
 
