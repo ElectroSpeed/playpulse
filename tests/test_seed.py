@@ -41,9 +41,20 @@ def test_graine_differente_donnees_differentes(data):
 
 
 def test_part_de_decrocheurs(data):
-    _, players, _, _ = data
+    args, players, _, _ = data
     share = sum(p.segment == seed.CHURN_SEGMENT for p in players) / len(players)
     assert 0.20 <= share <= 0.30
+    # decrocheurs programmes + frustration + fideles qui arretent : toujours ~20-30 %
+    stopping = sum(p.stop_day is not None and p.stop_day < args.days for p in players) / len(players)
+    assert 0.20 <= stopping <= 0.31
+
+
+def test_la_frustration_vient_surtout_des_crashs_mobiles(data):
+    _, players, _, _ = data
+    crash_quitters = [p for p in players if p.quit_reason == "crash"]
+    assert crash_quitters, "le mecanisme de frustration doit se declencher"
+    mobile_share = sum(p.platform == "mobile" for p in crash_quitters) / len(crash_quitters)
+    assert mobile_share > sum(p.platform == "mobile" for p in players) / len(players)
 
 
 def test_sessions_coherentes(data):

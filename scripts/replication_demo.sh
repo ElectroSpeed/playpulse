@@ -16,7 +16,7 @@ cd "$(dirname "$0")/.."
 
 NODE1="playpulse-cassandra1"; PORT1=9042
 NODE2="playpulse-cassandra2"; PORT2=9043
-PLAYER="c01f36bf-3e6d-458b-b367-c28de1b294de"   # WildWizard625 (seed 42)
+PLAYER="b6d1f6bb-f48f-409c-89a2-24410ac4de85"   # LuckyViper947 (seed 42)
 DAY="2026-11-14"
 DEMO_DAY="2026-11-26"                            # hors de la periode analysee
 DEMO_SESSION="0b5c1d2e-3f40-4a51-8b62-7c83d94e5f99"
@@ -60,7 +60,7 @@ wait_cql() {
 
 step "0. Etat initial : 2 noeuds Up/Normal"
 docker exec "$NODE1" nodetool status
-info "Repliques de la partition (WildWizard625, ${DAY}) :"
+info "Repliques de la partition (LuckyViper947, ${DAY}) :"
 docker exec "$NODE1" nodetool getendpoints playpulse events_by_player_day "${PLAYER}:${DAY}"
 info "-> 2 adresses : la partition est stockee sur les 2 noeuds (RF = 2)."
 

@@ -6,7 +6,7 @@
 --                                                   ecrit dans docs/queries_output.md)
 -- Les identifiants viennent du seed par defaut (--seed 42) : les UUID sont tires
 -- avec un generateur seede, ils sont donc stables d'une execution a l'autre.
---   WildWizard625  c01f36bf-3e6d-458b-b367-c28de1b294de  (EU, PC, joueur fidele)
+--   LuckyViper947  b6d1f6bb-f48f-409c-89a2-24410ac4de85  (EU, PC, joueur fidele)
 -- Le fichier est rejouable : les donnees de demonstration ajoutees ici
 -- (compteurs, joueur de test, logs de debug) sont retirees ou expirent seules,
 -- et elles sont datees hors de la periode analysee (02/11 -> 22/11).
@@ -22,7 +22,7 @@ CONSISTENCY ONE;   -- ONE suffit : RF = 2, une replique repond (voir section 11)
 -- ---------------------------------------------------------------------------
 SELECT player_id, pseudo, country, region, platform, signup_date
 FROM players
-WHERE player_id = c01f36bf-3e6d-458b-b367-c28de1b294de;
+WHERE player_id = b6d1f6bb-f48f-409c-89a2-24410ac4de85;
 
 
 -- ---------------------------------------------------------------------------
@@ -33,7 +33,7 @@ WHERE player_id = c01f36bf-3e6d-458b-b367-c28de1b294de;
 -- ---------------------------------------------------------------------------
 SELECT event_ts, event_type, game_mode, match_duration_s, score, latency_ms
 FROM events_by_player_day
-WHERE player_id = c01f36bf-3e6d-458b-b367-c28de1b294de
+WHERE player_id = b6d1f6bb-f48f-409c-89a2-24410ac4de85
   AND day = '2026-11-14';
 
 
@@ -47,7 +47,7 @@ WHERE player_id = c01f36bf-3e6d-458b-b367-c28de1b294de
 -- ---------------------------------------------------------------------------
 SELECT event_ts, event_type, game_mode, score
 FROM events_by_player_day
-WHERE player_id = c01f36bf-3e6d-458b-b367-c28de1b294de
+WHERE player_id = b6d1f6bb-f48f-409c-89a2-24410ac4de85
   AND day = '2026-11-14'
   AND event_ts >= '2026-11-14 18:00:00+0000'
   AND event_ts <  '2026-11-14 21:00:00+0000';
@@ -61,7 +61,7 @@ WHERE player_id = c01f36bf-3e6d-458b-b367-c28de1b294de
 -- ---------------------------------------------------------------------------
 SELECT event_ts, event_type, game_mode, score
 FROM events_by_player_day
-WHERE player_id = c01f36bf-3e6d-458b-b367-c28de1b294de
+WHERE player_id = b6d1f6bb-f48f-409c-89a2-24410ac4de85
   AND day = '2026-11-14'
 LIMIT 5;
 
@@ -70,7 +70,7 @@ LIMIT 5;
 -- colonne de clustering, jamais sur une colonne ordinaire.
 SELECT event_ts, event_type
 FROM events_by_player_day
-WHERE player_id = c01f36bf-3e6d-458b-b367-c28de1b294de
+WHERE player_id = b6d1f6bb-f48f-409c-89a2-24410ac4de85
   AND day = '2026-11-14'
 ORDER BY event_ts ASC
 LIMIT 3;
@@ -84,7 +84,7 @@ LIMIT 3;
 --    en production on mettrait 7 jours (604800 s).
 -- ---------------------------------------------------------------------------
 INSERT INTO events_by_player_day (player_id, day, event_ts, event_type, session_id, latency_ms)
-VALUES (c01f36bf-3e6d-458b-b367-c28de1b294de, '2026-11-26', '2026-11-26 20:15:00.000+0000',
+VALUES (b6d1f6bb-f48f-409c-89a2-24410ac4de85, '2026-11-26', '2026-11-26 20:15:00.000+0000',
         'debug', 0b5c1d2e-3f40-4a51-8b62-7c83d94e5f60, 412)
 USING TTL 600;
 
@@ -93,16 +93,16 @@ USING TTL 600;
 SELECT event_ts, event_type, latency_ms, TTL(latency_ms) AS ttl_restant_s,
        WRITETIME(latency_ms) AS ecrit_a_us
 FROM events_by_player_day
-WHERE player_id = c01f36bf-3e6d-458b-b367-c28de1b294de AND day = '2026-11-26';
+WHERE player_id = b6d1f6bb-f48f-409c-89a2-24410ac4de85 AND day = '2026-11-26';
 
 -- Demonstration courte : TTL de 5 secondes. Relancez ce SELECT apres 5 s :
 -- la ligne a disparu (0 rows).
 INSERT INTO events_by_player_day (player_id, day, event_ts, event_type, session_id, latency_ms)
-VALUES (c01f36bf-3e6d-458b-b367-c28de1b294de, '2026-11-26', '2026-11-26 20:16:00.000+0000',
+VALUES (b6d1f6bb-f48f-409c-89a2-24410ac4de85, '2026-11-26', '2026-11-26 20:16:00.000+0000',
         'debug', 0b5c1d2e-3f40-4a51-8b62-7c83d94e5f60, 388)
 USING TTL 5;
 SELECT event_ts, TTL(latency_ms) AS ttl_restant_s FROM events_by_player_day
-WHERE player_id = c01f36bf-3e6d-458b-b367-c28de1b294de AND day = '2026-11-26';
+WHERE player_id = b6d1f6bb-f48f-409c-89a2-24410ac4de85 AND day = '2026-11-26';
 
 -- A l'expiration : la ligne n'est plus renvoyee par les lectures. Sur disque,
 -- elle devient un TOMBSTONE (marqueur de suppression), conserve
@@ -281,5 +281,5 @@ WHERE region = 'OCE' AND platform = 'mobile';
 --     comportement attendu, Cassandra refuse plutot que de mentir sur la coherence.
 -- ---------------------------------------------------------------------------
 CONSISTENCY QUORUM;
-SELECT pseudo, region FROM players WHERE player_id = c01f36bf-3e6d-458b-b367-c28de1b294de;
+SELECT pseudo, region FROM players WHERE player_id = b6d1f6bb-f48f-409c-89a2-24410ac4de85;
 CONSISTENCY ONE;

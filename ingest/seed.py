@@ -7,13 +7,15 @@ Exemples :
 
 Ce que le script simule (detail dans le README, section "Realisme du seed") :
   1. des joueurs repartis inegalement entre 5 regions (45 % en EU) et 3 plateformes ;
-  2. trois segments caches : fidele, occasionnel et decrocheur (25 % par defaut) ;
+  2. trois segments caches : fidele, occasionnel et decrocheur (20 % par defaut) ;
   3. un rythme journalier en heure LOCALE (creux la nuit, pic 18h-23h) et un
      week-end plus actif ;
   4. des sessions coherentes : login -> 1..N parties -> logout (ou crash) ;
   5. une latence tiree d'une loi normale propre a la region et a la plateforme ;
   6. des decrocheurs dont l'activite baisse jusqu'a s'arreter (churn predictible),
-     et du bruit pour que ce ne soit pas trivial : fideles qui arretent d'un coup
+     plus des joueurs que les crashs ou le lag font decrocher ("frustration") :
+     au total ~30 % des joueurs arretent avant la fin de la periode ;
+  7. du bruit pour que ce ne soit pas trivial : fideles qui arretent d'un coup
      ou font une pause, decrocheurs qui reviennent, nouveaux inscrits.
 Tous les tirages passent par deux generateurs initialises avec --seed :
 la meme commande produit exactement les memes donnees (UUID compris).
@@ -90,10 +92,16 @@ SEGMENTS = {
 CHURN_SEGMENT = "decrocheur"
 
 # Facteurs de risque de decrochage : une latence elevee (SA, OCE) et les crashs
-# du client mobile frustrent les joueurs. Ils ne servent qu'a CHOISIR les
-# decrocheurs ; le modele devra retrouver ces liens a partir des evenements.
+# du client mobile frustrent les joueurs. Ils jouent a deux niveaux :
+#  1. au depart, ils augmentent la probabilite d'etre tire comme decrocheur ;
+#  2. pendant la simulation, CHAQUE crash et chaque session tres laggee donnent
+#     une petite chance au joueur de commencer a decrocher ("frustration").
+#     C'est ce mecanisme qui rend crashs et latence visibles dans les evenements.
 CHURN_RISK_REGION = {"EU": 0.90, "NA": 1.00, "ASIA": 1.10, "SA": 1.35, "OCE": 1.50}
 CHURN_RISK_PLATFORM = {"PC": 0.85, "console": 0.90, "mobile": 1.30}
+CRASH_QUIT_PROB = 0.08     # apres un crash : 8 % de chances de commencer a decrocher
+LAG_THRESHOLD_MS = 130     # session "tres laggee" : latence de base > 130 ms
+LAG_QUIT_PROB = 0.03       # apres une telle session : 3 % de chances
 
 # Bruit volontaire : sans lui, "decrocheur" et "churn" seraient synonymes et le
 # modele atteindrait ~99 % (signal d'alerte de la grille de correction).
@@ -173,6 +181,7 @@ class Player:
     comeback_day: float | None = None     # retour (activite reduite)
     break_start: float | None = None      # pause d'un fidele
     break_days: int = 0
+    quit_reason: str | None = None        # "crash" ou "lag" si la frustration l'a fait decrocher
 
 
 @dataclass
@@ -183,6 +192,7 @@ class GameSession:
     end: datetime                         # UTC (dernier evenement)
     events: list[dict] = field(default_factory=list)
     crashed: bool = False
+    base_latency: float = 0.0             # latence "typique" de la session (avant bruit)
 
 
 # =============================================================================
@@ -343,6 +353,7 @@ def simulate_session(player: Player, start_utc: datetime,
     # Latence de base de la session : loi normale propre a la region (+ plateforme)
     mu, sd = REGIONS[player.region]["latency"]
     base_latency = max(8.0, rng.gauss(mu + platform_cfg["latency_extra"], sd))
+    session.base_latency = base_latency
 
     t = start_utc
     session.events.append(make_event(session, t, "login", base_latency, rng))
@@ -420,7 +431,26 @@ def generate_sessions(players: list[Player], start: date, days: int,
                 last_end = session.end
                 if session.start >= period_start and session.end < period_end:
                     sessions.append(session)
+                    apply_frustration(player, session, d, rng)
     return sessions
+
+
+def apply_frustration(player: Player, session: GameSession, day: int, rng: random.Random) -> None:
+    """Un crash ou une session tres laggee peut faire decrocher le joueur.
+
+    Si le joueur n'a pas deja un arret programme, on lance une baisse
+    d'activite des le lendemain, jusqu'a l'arret 3 a 8 jours plus tard.
+    """
+    if player.stop_day is not None:
+        return
+    if session.crashed and rng.random() < CRASH_QUIT_PROB:
+        player.quit_reason = "crash"
+    elif session.base_latency > LAG_THRESHOLD_MS and rng.random() < LAG_QUIT_PROB:
+        player.quit_reason = "lag"
+    else:
+        return
+    player.decline_start = day + 1
+    player.stop_day = player.decline_start + rng.uniform(3, 8)
 
 
 # =============================================================================
@@ -623,8 +653,12 @@ def print_stats(players: list[Player], sessions: list[GameSession], events: list
 
     new_players = [p for p in players if p.signup_index >= 0]
     late = sum(p.signup_index >= days - 5 for p in new_players)
-    print(f"Bruit : {sum(p.segment == 'fidele' and p.stop_day is not None for p in players)} fideles "
-          f"arretent d'un coup, {sum(p.break_start is not None for p in players)} font une pause, "
+    reasons = Counter(p.quit_reason for p in players if p.quit_reason)
+    stopping = sum(p.stop_day is not None and p.stop_day < days for p in players)
+    print(f"Frustration : {reasons['crash']} joueurs decrochent apres un crash, {reasons['lag']} apres du lag")
+    print(f"Joueurs dont l'activite s'arrete avant la fin : {stopping} ({stopping / n:.0%})")
+    print(f"Bruit : {sum(p.segment == 'fidele' and p.stop_day is not None and not p.quit_reason for p in players)} "
+          f"fideles arretent d'un coup, {sum(p.break_start is not None for p in players)} font une pause, "
           f"{sum(p.comeback_day is not None for p in players)} decrocheurs reviennent, "
           f"{len(new_players)} inscrits pendant la periode (dont {late} dans les 5 derniers jours)")
 
@@ -667,8 +701,9 @@ def parse_args(argv=None) -> argparse.Namespace:
                         default=date(2026, 11, 2),
                         help="premier jour de la periode, AAAA-MM-JJ (defaut 2026-11-02, un lundi)")
     parser.add_argument("--seed", type=int, default=42, help="graine aleatoire (defaut 42)")
-    parser.add_argument("--churn-share", type=float, default=0.25,
-                        help="part de decrocheurs, entre 0.20 et 0.30 (defaut 0.25)")
+    parser.add_argument("--churn-share", type=float, default=0.20,
+                        help="part de decrocheurs programmes (defaut 0.20) ; la frustration "
+                             "(crashs, lag) en ajoute ~8 %%, soit ~30 %% de joueurs qui arretent")
     parser.add_argument("--contact-points", default=None,
                         help="noeuds Cassandra (defaut 127.0.0.1:9042,127.0.0.1:9043)")
     parser.add_argument("--keyspace", default="playpulse")
