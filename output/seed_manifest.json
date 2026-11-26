@@ -3,9 +3,9 @@
   "end_date": "2026-11-22",
   "days": 21,
   "players": 300,
-  "events": 39484,
+  "events": 37263,
   "seed": 42,
-  "churn_share": 0.25,
+  "churn_share": 0.2,
   "regions": [
     "EU",
     "NA",

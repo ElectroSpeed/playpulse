@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-11-26T23:02:20",
+  "generated_at": "2026-11-26T23:15:06",
   "period": {
     "start": "2026-11-02",
     "end": "2026-11-22"
   },
   "totals": {
     "players": 300,
-    "sessions": 5304,
-    "matches": 14442,
-    "revenue_eur": 1952.92
+    "sessions": 5050,
+    "matches": 13586,
+    "revenue_eur": 1603.12
   },
   "regions": [
     {
@@ -19,164 +19,164 @@
         "console": 29,
         "mobile": 39
       },
-      "sessions": 2387,
-      "matches": 6634,
-      "purchases": 124,
-      "crashes": 128,
-      "crash_rate_per_match": 0.0193,
-      "revenue_eur": 704.76,
-      "avg_latency_ms": 46.6,
-      "median_hourly_p95_latency_ms": 67.7,
-      "peak_players_online": 31,
-      "peak_at_utc": "2026-11-03T21:00:00",
-      "peak_hour_local": 22,
+      "sessions": 2284,
+      "matches": 6230,
+      "purchases": 143,
+      "crashes": 123,
+      "crash_rate_per_match": 0.0197,
+      "revenue_eur": 851.57,
+      "avg_latency_ms": 48.3,
+      "median_hourly_p95_latency_ms": 70.0,
+      "peak_players_online": 37,
+      "peak_at_utc": "2026-11-07T20:00:00",
+      "peak_hour_local": 21,
       "daily": [
         {
           "day": "2026-11-02",
-          "sessions": 108,
-          "matches": 279,
+          "sessions": 112,
+          "matches": 301,
           "purchases": 7,
-          "crashes": 9
+          "crashes": 8
         },
         {
           "day": "2026-11-03",
-          "sessions": 113,
-          "matches": 327,
-          "purchases": 4,
-          "crashes": 5
+          "sessions": 99,
+          "matches": 253,
+          "purchases": 6,
+          "crashes": 10
         },
         {
           "day": "2026-11-04",
           "sessions": 107,
-          "matches": 276,
-          "purchases": 0,
-          "crashes": 7
+          "matches": 310,
+          "purchases": 4,
+          "crashes": 5
         },
         {
           "day": "2026-11-05",
-          "sessions": 77,
-          "matches": 193,
-          "purchases": 1,
-          "crashes": 3
-        },
-        {
-          "day": "2026-11-06",
-          "sessions": 119,
-          "matches": 310,
-          "purchases": 3,
-          "crashes": 6
-        },
-        {
-          "day": "2026-11-07",
-          "sessions": 174,
-          "matches": 476,
-          "purchases": 10,
-          "crashes": 6
-        },
-        {
-          "day": "2026-11-08",
-          "sessions": 134,
-          "matches": 370,
-          "purchases": 9,
-          "crashes": 9
-        },
-        {
-          "day": "2026-11-09",
-          "sessions": 84,
-          "matches": 238,
-          "purchases": 4,
-          "crashes": 2
-        },
-        {
-          "day": "2026-11-10",
-          "sessions": 104,
-          "matches": 308,
-          "purchases": 6,
-          "crashes": 3
-        },
-        {
-          "day": "2026-11-11",
-          "sessions": 99,
-          "matches": 292,
-          "purchases": 7,
-          "crashes": 10
-        },
-        {
-          "day": "2026-11-12",
-          "sessions": 98,
-          "matches": 277,
-          "purchases": 4,
-          "crashes": 4
-        },
-        {
-          "day": "2026-11-13",
-          "sessions": 118,
-          "matches": 340,
-          "purchases": 4,
-          "crashes": 8
-        },
-        {
-          "day": "2026-11-14",
-          "sessions": 149,
-          "matches": 416,
-          "purchases": 10,
-          "crashes": 7
-        },
-        {
-          "day": "2026-11-15",
-          "sessions": 136,
-          "matches": 370,
-          "purchases": 7,
-          "crashes": 9
-        },
-        {
-          "day": "2026-11-16",
-          "sessions": 92,
-          "matches": 274,
-          "purchases": 2,
-          "crashes": 6
-        },
-        {
-          "day": "2026-11-17",
-          "sessions": 94,
-          "matches": 254,
-          "purchases": 6,
-          "crashes": 6
-        },
-        {
-          "day": "2026-11-18",
-          "sessions": 102,
-          "matches": 285,
-          "purchases": 9,
-          "crashes": 1
-        },
-        {
-          "day": "2026-11-19",
-          "sessions": 96,
-          "matches": 279,
-          "purchases": 5,
-          "crashes": 4
-        },
-        {
-          "day": "2026-11-20",
-          "sessions": 104,
-          "matches": 272,
+          "sessions": 97,
+          "matches": 242,
           "purchases": 3,
           "crashes": 5
         },
         {
+          "day": "2026-11-06",
+          "sessions": 119,
+          "matches": 324,
+          "purchases": 8,
+          "crashes": 5
+        },
+        {
+          "day": "2026-11-07",
+          "sessions": 166,
+          "matches": 424,
+          "purchases": 8,
+          "crashes": 4
+        },
+        {
+          "day": "2026-11-08",
+          "sessions": 119,
+          "matches": 335,
+          "purchases": 11,
+          "crashes": 13
+        },
+        {
+          "day": "2026-11-09",
+          "sessions": 91,
+          "matches": 241,
+          "purchases": 5,
+          "crashes": 6
+        },
+        {
+          "day": "2026-11-10",
+          "sessions": 101,
+          "matches": 284,
+          "purchases": 9,
+          "crashes": 5
+        },
+        {
+          "day": "2026-11-11",
+          "sessions": 93,
+          "matches": 258,
+          "purchases": 5,
+          "crashes": 2
+        },
+        {
+          "day": "2026-11-12",
+          "sessions": 89,
+          "matches": 243,
+          "purchases": 5,
+          "crashes": 6
+        },
+        {
+          "day": "2026-11-13",
+          "sessions": 116,
+          "matches": 326,
+          "purchases": 4,
+          "crashes": 3
+        },
+        {
+          "day": "2026-11-14",
+          "sessions": 153,
+          "matches": 428,
+          "purchases": 14,
+          "crashes": 5
+        },
+        {
+          "day": "2026-11-15",
+          "sessions": 128,
+          "matches": 358,
+          "purchases": 6,
+          "crashes": 9
+        },
+        {
+          "day": "2026-11-16",
+          "sessions": 75,
+          "matches": 213,
+          "purchases": 2,
+          "crashes": 7
+        },
+        {
+          "day": "2026-11-17",
+          "sessions": 84,
+          "matches": 229,
+          "purchases": 5,
+          "crashes": 7
+        },
+        {
+          "day": "2026-11-18",
+          "sessions": 103,
+          "matches": 281,
+          "purchases": 8,
+          "crashes": 7
+        },
+        {
+          "day": "2026-11-19",
+          "sessions": 75,
+          "matches": 202,
+          "purchases": 8,
+          "crashes": 4
+        },
+        {
+          "day": "2026-11-20",
+          "sessions": 91,
+          "matches": 225,
+          "purchases": 9,
+          "crashes": 3
+        },
+        {
           "day": "2026-11-21",
-          "sessions": 154,
-          "matches": 441,
-          "purchases": 12,
-          "crashes": 10
+          "sessions": 136,
+          "matches": 388,
+          "purchases": 11,
+          "crashes": 4
         },
         {
           "day": "2026-11-22",
-          "sessions": 125,
-          "matches": 357,
-          "purchases": 11,
-          "crashes": 8
+          "sessions": 130,
+          "matches": 365,
+          "purchases": 5,
+          "crashes": 5
         }
       ]
     },
@@ -188,164 +188,164 @@
         "console": 24,
         "mobile": 22
       },
-      "sessions": 1403,
-      "matches": 3798,
-      "purchases": 91,
-      "crashes": 89,
-      "crash_rate_per_match": 0.0234,
-      "revenue_eur": 555.09,
-      "avg_latency_ms": 62.0,
-      "median_hourly_p95_latency_ms": 84.3,
-      "peak_players_online": 21,
-      "peak_at_utc": "2026-11-02T02:00:00",
-      "peak_hour_local": 21,
+      "sessions": 1370,
+      "matches": 3583,
+      "purchases": 64,
+      "crashes": 62,
+      "crash_rate_per_match": 0.0173,
+      "revenue_eur": 347.36,
+      "avg_latency_ms": 62.2,
+      "median_hourly_p95_latency_ms": 82.7,
+      "peak_players_online": 17,
+      "peak_at_utc": "2026-11-02T01:00:00",
+      "peak_hour_local": 20,
       "daily": [
         {
           "day": "2026-11-02",
-          "sessions": 65,
-          "matches": 162,
-          "purchases": 1,
-          "crashes": 4
+          "sessions": 69,
+          "matches": 161,
+          "purchases": 3,
+          "crashes": 0
         },
         {
           "day": "2026-11-03",
-          "sessions": 61,
-          "matches": 170,
-          "purchases": 3,
-          "crashes": 2
+          "sessions": 60,
+          "matches": 159,
+          "purchases": 0,
+          "crashes": 1
         },
         {
           "day": "2026-11-04",
-          "sessions": 77,
-          "matches": 194,
-          "purchases": 5,
+          "sessions": 79,
+          "matches": 181,
+          "purchases": 2,
           "crashes": 5
         },
         {
           "day": "2026-11-05",
-          "sessions": 64,
-          "matches": 168,
-          "purchases": 2,
-          "crashes": 4
+          "sessions": 70,
+          "matches": 185,
+          "purchases": 1,
+          "crashes": 3
         },
         {
           "day": "2026-11-06",
-          "sessions": 69,
-          "matches": 178,
-          "purchases": 2,
-          "crashes": 4
+          "sessions": 65,
+          "matches": 181,
+          "purchases": 3,
+          "crashes": 3
         },
         {
           "day": "2026-11-07",
-          "sessions": 92,
-          "matches": 228,
-          "purchases": 4,
-          "crashes": 9
+          "sessions": 81,
+          "matches": 187,
+          "purchases": 5,
+          "crashes": 5
         },
         {
           "day": "2026-11-08",
-          "sessions": 111,
-          "matches": 294,
-          "purchases": 6,
-          "crashes": 6
+          "sessions": 95,
+          "matches": 225,
+          "purchases": 5,
+          "crashes": 3
         },
         {
           "day": "2026-11-09",
-          "sessions": 72,
-          "matches": 208,
-          "purchases": 10,
+          "sessions": 71,
+          "matches": 178,
+          "purchases": 4,
           "crashes": 3
         },
         {
           "day": "2026-11-10",
-          "sessions": 73,
-          "matches": 217,
-          "purchases": 5,
-          "crashes": 5
+          "sessions": 48,
+          "matches": 132,
+          "purchases": 2,
+          "crashes": 2
         },
         {
           "day": "2026-11-11",
-          "sessions": 65,
-          "matches": 170,
-          "purchases": 6,
-          "crashes": 3
+          "sessions": 61,
+          "matches": 144,
+          "purchases": 0,
+          "crashes": 5
         },
         {
           "day": "2026-11-12",
-          "sessions": 59,
-          "matches": 173,
-          "purchases": 3,
+          "sessions": 66,
+          "matches": 194,
+          "purchases": 6,
           "crashes": 3
         },
         {
           "day": "2026-11-13",
-          "sessions": 66,
-          "matches": 172,
-          "purchases": 5,
-          "crashes": 2
+          "sessions": 52,
+          "matches": 138,
+          "purchases": 2,
+          "crashes": 4
         },
         {
           "day": "2026-11-14",
           "sessions": 84,
-          "matches": 206,
-          "purchases": 6,
-          "crashes": 7
+          "matches": 220,
+          "purchases": 4,
+          "crashes": 5
         },
         {
           "day": "2026-11-15",
           "sessions": 78,
-          "matches": 216,
-          "purchases": 4,
-          "crashes": 6
+          "matches": 233,
+          "purchases": 6,
+          "crashes": 1
         },
         {
           "day": "2026-11-16",
-          "sessions": 46,
-          "matches": 132,
-          "purchases": 3,
-          "crashes": 4
+          "sessions": 51,
+          "matches": 156,
+          "purchases": 2,
+          "crashes": 5
         },
         {
           "day": "2026-11-17",
-          "sessions": 46,
-          "matches": 135,
-          "purchases": 5,
-          "crashes": 2
+          "sessions": 33,
+          "matches": 90,
+          "purchases": 2,
+          "crashes": 0
         },
         {
           "day": "2026-11-18",
-          "sessions": 47,
-          "matches": 124,
-          "purchases": 3,
-          "crashes": 3
-        },
-        {
-          "day": "2026-11-19",
-          "sessions": 49,
-          "matches": 121,
-          "purchases": 2,
-          "crashes": 7
-        },
-        {
-          "day": "2026-11-20",
-          "sessions": 46,
-          "matches": 135,
+          "sessions": 50,
+          "matches": 141,
           "purchases": 4,
           "crashes": 1
         },
         {
+          "day": "2026-11-19",
+          "sessions": 53,
+          "matches": 122,
+          "purchases": 0,
+          "crashes": 0
+        },
+        {
+          "day": "2026-11-20",
+          "sessions": 53,
+          "matches": 150,
+          "purchases": 1,
+          "crashes": 1
+        },
+        {
           "day": "2026-11-21",
-          "sessions": 62,
-          "matches": 175,
-          "purchases": 5,
-          "crashes": 4
+          "sessions": 71,
+          "matches": 199,
+          "purchases": 4,
+          "crashes": 6
         },
         {
           "day": "2026-11-22",
-          "sessions": 71,
-          "matches": 220,
-          "purchases": 7,
-          "crashes": 5
+          "sessions": 80,
+          "matches": 207,
+          "purchases": 8,
+          "crashes": 6
         }
       ]
     },
@@ -357,164 +357,164 @@
         "console": 3,
         "mobile": 28
       },
-      "sessions": 740,
-      "matches": 1969,
-      "purchases": 47,
-      "crashes": 47,
-      "crash_rate_per_match": 0.0239,
-      "revenue_eur": 276.53,
-      "avg_latency_ms": 85.2,
-      "median_hourly_p95_latency_ms": 106.0,
-      "peak_players_online": 14,
-      "peak_at_utc": "2026-11-14T13:00:00",
+      "sessions": 773,
+      "matches": 2060,
+      "purchases": 40,
+      "crashes": 64,
+      "crash_rate_per_match": 0.0311,
+      "revenue_eur": 162.6,
+      "avg_latency_ms": 86.4,
+      "median_hourly_p95_latency_ms": 105.4,
+      "peak_players_online": 15,
+      "peak_at_utc": "2026-11-04T13:00:00",
       "peak_hour_local": 21,
       "daily": [
         {
           "day": "2026-11-02",
           "sessions": 40,
-          "matches": 113,
-          "purchases": 1,
-          "crashes": 1
-        },
-        {
-          "day": "2026-11-03",
-          "sessions": 39,
-          "matches": 100,
-          "purchases": 0,
-          "crashes": 4
-        },
-        {
-          "day": "2026-11-04",
-          "sessions": 40,
-          "matches": 107,
+          "matches": 86,
           "purchases": 4,
           "crashes": 1
         },
         {
-          "day": "2026-11-05",
-          "sessions": 30,
-          "matches": 66,
-          "purchases": 2,
-          "crashes": 1
+          "day": "2026-11-03",
+          "sessions": 34,
+          "matches": 86,
+          "purchases": 1,
+          "crashes": 3
         },
         {
-          "day": "2026-11-06",
-          "sessions": 43,
-          "matches": 111,
-          "purchases": 9,
-          "crashes": 1
-        },
-        {
-          "day": "2026-11-07",
-          "sessions": 58,
-          "matches": 147,
-          "purchases": 5,
+          "day": "2026-11-04",
+          "sessions": 49,
+          "matches": 134,
+          "purchases": 3,
           "crashes": 4
         },
         {
-          "day": "2026-11-08",
-          "sessions": 48,
-          "matches": 122,
+          "day": "2026-11-05",
+          "sessions": 41,
+          "matches": 110,
           "purchases": 2,
+          "crashes": 5
+        },
+        {
+          "day": "2026-11-06",
+          "sessions": 41,
+          "matches": 118,
+          "purchases": 3,
           "crashes": 3
+        },
+        {
+          "day": "2026-11-07",
+          "sessions": 54,
+          "matches": 147,
+          "purchases": 2,
+          "crashes": 7
+        },
+        {
+          "day": "2026-11-08",
+          "sessions": 52,
+          "matches": 124,
+          "purchases": 1,
+          "crashes": 4
         },
         {
           "day": "2026-11-09",
-          "sessions": 38,
-          "matches": 107,
-          "purchases": 2,
-          "crashes": 0
+          "sessions": 35,
+          "matches": 97,
+          "purchases": 4,
+          "crashes": 2
         },
         {
           "day": "2026-11-10",
-          "sessions": 30,
-          "matches": 76,
-          "purchases": 2,
-          "crashes": 3
+          "sessions": 32,
+          "matches": 78,
+          "purchases": 1,
+          "crashes": 2
         },
         {
           "day": "2026-11-11",
-          "sessions": 37,
-          "matches": 104,
-          "purchases": 3,
+          "sessions": 33,
+          "matches": 97,
+          "purchases": 1,
           "crashes": 2
         },
         {
           "day": "2026-11-12",
-          "sessions": 28,
-          "matches": 63,
-          "purchases": 1,
-          "crashes": 3
-        },
-        {
-          "day": "2026-11-13",
-          "sessions": 27,
-          "matches": 71,
-          "purchases": 3,
-          "crashes": 4
-        },
-        {
-          "day": "2026-11-14",
-          "sessions": 42,
-          "matches": 124,
-          "purchases": 1,
-          "crashes": 6
-        },
-        {
-          "day": "2026-11-15",
-          "sessions": 30,
+          "sessions": 35,
           "matches": 94,
-          "purchases": 5,
-          "crashes": 2
-        },
-        {
-          "day": "2026-11-16",
-          "sessions": 21,
-          "matches": 73,
           "purchases": 2,
           "crashes": 1
         },
         {
+          "day": "2026-11-13",
+          "sessions": 39,
+          "matches": 96,
+          "purchases": 0,
+          "crashes": 3
+        },
+        {
+          "day": "2026-11-14",
+          "sessions": 37,
+          "matches": 107,
+          "purchases": 1,
+          "crashes": 2
+        },
+        {
+          "day": "2026-11-15",
+          "sessions": 42,
+          "matches": 114,
+          "purchases": 3,
+          "crashes": 9
+        },
+        {
+          "day": "2026-11-16",
+          "sessions": 23,
+          "matches": 62,
+          "purchases": 1,
+          "crashes": 3
+        },
+        {
           "day": "2026-11-17",
           "sessions": 26,
-          "matches": 68,
+          "matches": 61,
           "purchases": 1,
           "crashes": 2
         },
         {
           "day": "2026-11-18",
-          "sessions": 21,
-          "matches": 55,
-          "purchases": 2,
-          "crashes": 0
+          "sessions": 29,
+          "matches": 82,
+          "purchases": 4,
+          "crashes": 2
         },
         {
           "day": "2026-11-19",
-          "sessions": 23,
-          "matches": 72,
-          "purchases": 0,
+          "sessions": 24,
+          "matches": 64,
+          "purchases": 1,
           "crashes": 1
         },
         {
           "day": "2026-11-20",
-          "sessions": 25,
-          "matches": 76,
-          "purchases": 0,
+          "sessions": 34,
+          "matches": 84,
+          "purchases": 2,
           "crashes": 1
         },
         {
           "day": "2026-11-21",
-          "sessions": 53,
-          "matches": 115,
-          "purchases": 1,
-          "crashes": 4
+          "sessions": 38,
+          "matches": 121,
+          "purchases": 3,
+          "crashes": 6
         },
         {
           "day": "2026-11-22",
-          "sessions": 41,
-          "matches": 105,
-          "purchases": 1,
-          "crashes": 3
+          "sessions": 35,
+          "matches": 98,
+          "purchases": 0,
+          "crashes": 1
         }
       ]
     },
@@ -526,164 +526,164 @@
         "console": 3,
         "mobile": 15
       },
-      "sessions": 510,
-      "matches": 1375,
-      "purchases": 33,
-      "crashes": 34,
-      "crash_rate_per_match": 0.0247,
-      "revenue_eur": 265.67,
-      "avg_latency_ms": 113.8,
-      "median_hourly_p95_latency_ms": 132.4,
+      "sessions": 409,
+      "matches": 1093,
+      "purchases": 21,
+      "crashes": 35,
+      "crash_rate_per_match": 0.032,
+      "revenue_eur": 80.79,
+      "avg_latency_ms": 109.1,
+      "median_hourly_p95_latency_ms": 127.6,
       "peak_players_online": 9,
-      "peak_at_utc": "2026-11-07T00:00:00",
-      "peak_hour_local": 21,
+      "peak_at_utc": "2026-11-02T01:00:00",
+      "peak_hour_local": 22,
       "daily": [
         {
           "day": "2026-11-02",
           "sessions": 22,
-          "matches": 55,
-          "purchases": 1,
+          "matches": 61,
+          "purchases": 2,
           "crashes": 0
         },
         {
           "day": "2026-11-03",
-          "sessions": 27,
-          "matches": 64,
+          "sessions": 12,
+          "matches": 30,
           "purchases": 1,
-          "crashes": 2
+          "crashes": 1
         },
         {
           "day": "2026-11-04",
-          "sessions": 29,
-          "matches": 81,
-          "purchases": 2,
-          "crashes": 2
+          "sessions": 20,
+          "matches": 47,
+          "purchases": 1,
+          "crashes": 1
         },
         {
           "day": "2026-11-05",
           "sessions": 26,
-          "matches": 70,
-          "purchases": 2,
+          "matches": 80,
+          "purchases": 1,
           "crashes": 1
         },
         {
           "day": "2026-11-06",
-          "sessions": 29,
-          "matches": 75,
-          "purchases": 1,
-          "crashes": 2
+          "sessions": 27,
+          "matches": 73,
+          "purchases": 3,
+          "crashes": 0
         },
         {
           "day": "2026-11-07",
-          "sessions": 34,
-          "matches": 90,
+          "sessions": 39,
+          "matches": 93,
           "purchases": 2,
-          "crashes": 3
+          "crashes": 7
         },
         {
           "day": "2026-11-08",
-          "sessions": 26,
+          "sessions": 25,
           "matches": 58,
-          "purchases": 1,
-          "crashes": 1
-        },
-        {
-          "day": "2026-11-09",
-          "sessions": 18,
-          "matches": 56,
           "purchases": 0,
           "crashes": 1
         },
         {
+          "day": "2026-11-09",
+          "sessions": 12,
+          "matches": 29,
+          "purchases": 1,
+          "crashes": 1
+        },
+        {
           "day": "2026-11-10",
-          "sessions": 13,
-          "matches": 31,
+          "sessions": 20,
+          "matches": 50,
           "purchases": 0,
           "crashes": 1
         },
         {
           "day": "2026-11-11",
-          "sessions": 22,
-          "matches": 56,
+          "sessions": 19,
+          "matches": 61,
           "purchases": 1,
-          "crashes": 2
+          "crashes": 1
         },
         {
           "day": "2026-11-12",
-          "sessions": 22,
-          "matches": 57,
-          "purchases": 1,
-          "crashes": 0
+          "sessions": 15,
+          "matches": 37,
+          "purchases": 0,
+          "crashes": 3
         },
         {
           "day": "2026-11-13",
-          "sessions": 19,
-          "matches": 61,
+          "sessions": 17,
+          "matches": 55,
+          "purchases": 0,
+          "crashes": 3
+        },
+        {
+          "day": "2026-11-14",
+          "sessions": 23,
+          "matches": 81,
           "purchases": 3,
           "crashes": 2
         },
         {
-          "day": "2026-11-14",
-          "sessions": 35,
-          "matches": 96,
-          "purchases": 4,
-          "crashes": 2
+          "day": "2026-11-15",
+          "sessions": 20,
+          "matches": 56,
+          "purchases": 1,
+          "crashes": 3
         },
         {
-          "day": "2026-11-15",
-          "sessions": 23,
-          "matches": 57,
+          "day": "2026-11-16",
+          "sessions": 14,
+          "matches": 33,
           "purchases": 1,
           "crashes": 1
         },
         {
-          "day": "2026-11-16",
-          "sessions": 20,
-          "matches": 53,
-          "purchases": 0,
-          "crashes": 2
-        },
-        {
           "day": "2026-11-17",
-          "sessions": 15,
-          "matches": 53,
-          "purchases": 1,
+          "sessions": 13,
+          "matches": 29,
+          "purchases": 0,
           "crashes": 1
         },
         {
           "day": "2026-11-18",
-          "sessions": 22,
-          "matches": 58,
+          "sessions": 12,
+          "matches": 32,
+          "purchases": 1,
+          "crashes": 0
+        },
+        {
+          "day": "2026-11-19",
+          "sessions": 15,
+          "matches": 31,
           "purchases": 0,
           "crashes": 2
         },
         {
-          "day": "2026-11-19",
-          "sessions": 23,
-          "matches": 68,
-          "purchases": 4,
-          "crashes": 2
-        },
-        {
           "day": "2026-11-20",
-          "sessions": 25,
-          "matches": 63,
-          "purchases": 2,
-          "crashes": 1
+          "sessions": 15,
+          "matches": 34,
+          "purchases": 1,
+          "crashes": 3
         },
         {
           "day": "2026-11-21",
-          "sessions": 32,
-          "matches": 86,
-          "purchases": 2,
-          "crashes": 3
+          "sessions": 27,
+          "matches": 78,
+          "purchases": 1,
+          "crashes": 1
         },
         {
           "day": "2026-11-22",
-          "sessions": 28,
-          "matches": 87,
-          "purchases": 4,
-          "crashes": 3
+          "sessions": 16,
+          "matches": 45,
+          "purchases": 1,
+          "crashes": 2
         }
       ]
     },
@@ -695,164 +695,164 @@
         "console": 2,
         "mobile": 6
       },
-      "sessions": 264,
-      "matches": 666,
-      "purchases": 13,
-      "crashes": 18,
-      "crash_rate_per_match": 0.027,
-      "revenue_eur": 150.87,
-      "avg_latency_ms": 139.0,
-      "median_hourly_p95_latency_ms": 155.8,
-      "peak_players_online": 6,
-      "peak_at_utc": "2026-11-13T11:00:00",
-      "peak_hour_local": 21,
+      "sessions": 214,
+      "matches": 620,
+      "purchases": 20,
+      "crashes": 13,
+      "crash_rate_per_match": 0.021,
+      "revenue_eur": 160.8,
+      "avg_latency_ms": 131.5,
+      "median_hourly_p95_latency_ms": 149.3,
+      "peak_players_online": 5,
+      "peak_at_utc": "2026-11-03T13:00:00",
+      "peak_hour_local": 23,
       "daily": [
         {
           "day": "2026-11-02",
-          "sessions": 14,
-          "matches": 41,
-          "purchases": 0,
-          "crashes": 0
-        },
-        {
-          "day": "2026-11-03",
-          "sessions": 17,
-          "matches": 51,
-          "purchases": 3,
-          "crashes": 0
-        },
-        {
-          "day": "2026-11-04",
-          "sessions": 18,
-          "matches": 37,
+          "sessions": 12,
+          "matches": 21,
           "purchases": 1,
           "crashes": 1
         },
         {
-          "day": "2026-11-05",
-          "sessions": 17,
-          "matches": 44,
+          "day": "2026-11-03",
+          "sessions": 16,
+          "matches": 49,
           "purchases": 1,
+          "crashes": 2
+        },
+        {
+          "day": "2026-11-04",
+          "sessions": 10,
+          "matches": 31,
+          "purchases": 1,
+          "crashes": 0
+        },
+        {
+          "day": "2026-11-05",
+          "sessions": 13,
+          "matches": 34,
+          "purchases": 2,
           "crashes": 0
         },
         {
           "day": "2026-11-06",
-          "sessions": 15,
-          "matches": 32,
-          "purchases": 1,
-          "crashes": 0
-        },
-        {
-          "day": "2026-11-07",
-          "sessions": 11,
-          "matches": 25,
+          "sessions": 10,
+          "matches": 28,
           "purchases": 0,
           "crashes": 0
         },
         {
+          "day": "2026-11-07",
+          "sessions": 21,
+          "matches": 66,
+          "purchases": 1,
+          "crashes": 0
+        },
+        {
           "day": "2026-11-08",
-          "sessions": 13,
-          "matches": 34,
+          "sessions": 21,
+          "matches": 62,
           "purchases": 0,
           "crashes": 1
         },
         {
           "day": "2026-11-09",
+          "sessions": 14,
+          "matches": 44,
+          "purchases": 2,
+          "crashes": 1
+        },
+        {
+          "day": "2026-11-10",
           "sessions": 8,
-          "matches": 18,
+          "matches": 20,
           "purchases": 0,
           "crashes": 0
         },
         {
-          "day": "2026-11-10",
-          "sessions": 11,
-          "matches": 22,
-          "purchases": 0,
-          "crashes": 3
-        },
-        {
           "day": "2026-11-11",
-          "sessions": 14,
-          "matches": 32,
+          "sessions": 5,
+          "matches": 12,
           "purchases": 0,
-          "crashes": 1
+          "crashes": 0
         },
         {
           "day": "2026-11-12",
           "sessions": 7,
-          "matches": 20,
-          "purchases": 2,
+          "matches": 19,
+          "purchases": 3,
           "crashes": 0
         },
         {
           "day": "2026-11-13",
-          "sessions": 14,
-          "matches": 30,
-          "purchases": 1,
-          "crashes": 0
-        },
-        {
-          "day": "2026-11-14",
-          "sessions": 11,
-          "matches": 25,
+          "sessions": 10,
+          "matches": 29,
           "purchases": 0,
           "crashes": 1
         },
         {
+          "day": "2026-11-14",
+          "sessions": 7,
+          "matches": 22,
+          "purchases": 1,
+          "crashes": 1
+        },
+        {
           "day": "2026-11-15",
-          "sessions": 21,
-          "matches": 53,
-          "purchases": 0,
-          "crashes": 4
+          "sessions": 10,
+          "matches": 34,
+          "purchases": 2,
+          "crashes": 0
         },
         {
           "day": "2026-11-16",
-          "sessions": 10,
-          "matches": 27,
+          "sessions": 2,
+          "matches": 5,
           "purchases": 0,
           "crashes": 0
         },
         {
           "day": "2026-11-17",
-          "sessions": 7,
-          "matches": 14,
-          "purchases": 0,
-          "crashes": 3
+          "sessions": 4,
+          "matches": 12,
+          "purchases": 1,
+          "crashes": 0
         },
         {
           "day": "2026-11-18",
-          "sessions": 14,
-          "matches": 42,
-          "purchases": 1,
+          "sessions": 2,
+          "matches": 4,
+          "purchases": 0,
           "crashes": 0
         },
         {
           "day": "2026-11-19",
           "sessions": 8,
-          "matches": 23,
+          "matches": 29,
           "purchases": 1,
-          "crashes": 0
+          "crashes": 2
         },
         {
           "day": "2026-11-20",
-          "sessions": 8,
-          "matches": 22,
+          "sessions": 5,
+          "matches": 12,
           "purchases": 0,
-          "crashes": 2
+          "crashes": 0
         },
         {
           "day": "2026-11-21",
-          "sessions": 12,
-          "matches": 34,
-          "purchases": 0,
-          "crashes": 2
+          "sessions": 17,
+          "matches": 47,
+          "purchases": 2,
+          "crashes": 3
         },
         {
           "day": "2026-11-22",
-          "sessions": 14,
+          "sessions": 12,
           "matches": 40,
           "purchases": 2,
-          "crashes": 0
+          "crashes": 1
         }
       ]
     }
