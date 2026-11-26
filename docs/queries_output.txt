@@ -1,0 +1,200 @@
+Consistency level set to ONE.
+
+ player_id                            | pseudo        | country | region | platform | signup_date
+--------------------------------------+---------------+---------+--------+----------+-------------
+ 598336e3-75d6-4ed4-ab1f-a9f2d10bd1d0 | IronKnight229 |      FR |     EU |       PC |  2025-09-19
+
+(1 rows)
+
+ event_ts                        | event_type  | game_mode     | match_duration_s | score | latency_ms
+---------------------------------+-------------+---------------+------------------+-------+------------
+ 2026-11-14 23:17:05.629000+0000 |      logout |          null |             null |  null |         31
+ 2026-11-14 23:16:15.011000+0000 |   match_end |        ranked |             1086 |   781 |         35
+ 2026-11-14 22:58:08.591000+0000 | match_start |        ranked |             null |  null |         34
+ 2026-11-14 22:56:34.822000+0000 |   match_end |        ranked |             1165 |  1608 |         38
+ 2026-11-14 22:37:10.371000+0000 | match_start |        ranked |             null |  null |         37
+ 2026-11-14 22:36:02.891000+0000 |   match_end |         quick |              457 |   508 |         31
+ 2026-11-14 22:28:24.930000+0000 | match_start |         quick |             null |  null |         37
+ 2026-11-14 22:26:53.414000+0000 |   match_end |          coop |             1737 |  1189 |         40
+ 2026-11-14 21:57:56.466000+0000 | match_start |          coop |             null |  null |         41
+ 2026-11-14 21:56:31.821000+0000 |       login |          null |             null |  null |         39
+ 2026-11-14 21:32:46.723000+0000 |      logout |          null |             null |  null |        114
+ 2026-11-14 21:31:58.222000+0000 |   match_end | battle_royale |             1533 |   549 |         37
+ 2026-11-14 21:06:25.529000+0000 | match_start | battle_royale |             null |  null |         44
+ 2026-11-14 21:05:33.158000+0000 |       login |          null |             null |  null |         60
+ 2026-11-14 20:38:58.371000+0000 |      logout |          null |             null |  null |         57
+ 2026-11-14 20:38:31.560000+0000 |   match_end |         quick |              418 |   681 |         48
+ 2026-11-14 20:31:33.565000+0000 | match_start |         quick |             null |  null |         60
+ 2026-11-14 20:30:30.266000+0000 |   match_end | battle_royale |             1666 |  1402 |         51
+ 2026-11-14 20:02:44.647000+0000 | match_start | battle_royale |             null |  null |         50
+ 2026-11-14 20:01:16.457000+0000 |   match_end |         quick |              320 |   688 |         44
+ 2026-11-14 19:55:56.180000+0000 | match_start |         quick |             null |  null |        138
+ 2026-11-14 19:55:41.276000+0000 |       login |          null |             null |  null |         46
+ 2026-11-14 18:28:32.481000+0000 |      logout |          null |             null |  null |         42
+ 2026-11-14 18:28:07.206000+0000 |   match_end |        ranked |             1135 |  1389 |         35
+ 2026-11-14 18:09:12.435000+0000 | match_start |        ranked |             null |  null |         48
+ 2026-11-14 18:07:15.505000+0000 |   match_end |         quick |              372 |   567 |         39
+ 2026-11-14 18:01:02.744000+0000 | match_start |         quick |             null |  null |         49
+ 2026-11-14 18:00:21.612000+0000 |       login |          null |             null |  null |         42
+ 2026-11-14 03:19:02.762000+0000 |      logout |          null |             null |  null |         47
+ 2026-11-14 03:18:38.691000+0000 |   match_end |        ranked |             1023 |   897 |         53
+ 2026-11-14 03:01:35.360000+0000 | match_start |        ranked |             null |  null |         43
+ 2026-11-14 03:00:14.197000+0000 |   match_end |        ranked |             1467 |  1664 |         31
+ 2026-11-14 02:35:47.114000+0000 | match_start |        ranked |             null |  null |         40
+ 2026-11-14 02:34:08.129000+0000 |   match_end |         quick |              388 |   696 |         29
+ 2026-11-14 02:27:40.562000+0000 | match_start |         quick |             null |  null |         37
+ 2026-11-14 02:26:03.139000+0000 |   match_end | battle_royale |             1000 |  1333 |         48
+ 2026-11-14 02:09:22.957000+0000 | match_start | battle_royale |             null |  null |         43
+ 2026-11-14 02:07:53.991000+0000 |       login |          null |             null |  null |         34
+ 2026-11-14 01:38:22.472000+0000 |      logout |          null |             null |  null |         33
+ 2026-11-14 01:37:22.141000+0000 |   match_end | battle_royale |              770 |  1328 |         26
+ 2026-11-14 01:24:32.452000+0000 | match_start | battle_royale |             null |  null |         27
+ 2026-11-14 01:23:19.030000+0000 |   match_end |         quick |              464 |   438 |         35
+ 2026-11-14 01:15:34.735000+0000 | match_start |         quick |             null |  null |         34
+ 2026-11-14 01:14:13.689000+0000 |   match_end | battle_royale |             1502 |  1187 |         33
+ 2026-11-14 00:49:11.641000+0000 | match_start | battle_royale |             null |  null |         40
+ 2026-11-14 00:47:01.664000+0000 |   match_end | battle_royale |             1054 |   486 |         33
+ 2026-11-14 00:29:26.975000+0000 | match_start | battle_royale |             null |  null |         31
+ 2026-11-14 00:28:05.892000+0000 |   match_end |        ranked |             1353 |  2491 |         39
+ 2026-11-14 00:05:33.066000+0000 | match_start |        ranked |             null |  null |         27
+ 2026-11-14 00:04:18.529000+0000 |   match_end | battle_royale |             1183 |  1033 |         41
+
+(50 rows)
+
+ event_ts                        | event_type  | game_mode     | score
+---------------------------------+-------------+---------------+-------
+ 2026-11-14 20:38:58.371000+0000 |      logout |          null |  null
+ 2026-11-14 20:38:31.560000+0000 |   match_end |         quick |   681
+ 2026-11-14 20:31:33.565000+0000 | match_start |         quick |  null
+ 2026-11-14 20:30:30.266000+0000 |   match_end | battle_royale |  1402
+ 2026-11-14 20:02:44.647000+0000 | match_start | battle_royale |  null
+ 2026-11-14 20:01:16.457000+0000 |   match_end |         quick |   688
+ 2026-11-14 19:55:56.180000+0000 | match_start |         quick |  null
+ 2026-11-14 19:55:41.276000+0000 |       login |          null |  null
+ 2026-11-14 18:28:32.481000+0000 |      logout |          null |  null
+ 2026-11-14 18:28:07.206000+0000 |   match_end |        ranked |  1389
+ 2026-11-14 18:09:12.435000+0000 | match_start |        ranked |  null
+ 2026-11-14 18:07:15.505000+0000 |   match_end |         quick |   567
+ 2026-11-14 18:01:02.744000+0000 | match_start |         quick |  null
+ 2026-11-14 18:00:21.612000+0000 |       login |          null |  null
+
+(14 rows)
+
+ event_ts                        | event_type  | game_mode | score
+---------------------------------+-------------+-----------+-------
+ 2026-11-14 23:17:05.629000+0000 |      logout |      null |  null
+ 2026-11-14 23:16:15.011000+0000 |   match_end |    ranked |   781
+ 2026-11-14 22:58:08.591000+0000 | match_start |    ranked |  null
+ 2026-11-14 22:56:34.822000+0000 |   match_end |    ranked |  1608
+ 2026-11-14 22:37:10.371000+0000 | match_start |    ranked |  null
+
+(5 rows)
+
+ event_ts                        | event_type
+---------------------------------+-------------
+ 2026-11-14 00:04:18.529000+0000 |   match_end
+ 2026-11-14 00:05:33.066000+0000 | match_start
+ 2026-11-14 00:28:05.892000+0000 |   match_end
+
+(3 rows)
+
+ hour | players_online | avg_latency_ms | p95_latency_ms
+------+----------------+----------------+----------------
+   17 |             15 |          55.31 |          76.85
+   18 |             24 |          47.17 |           72.9
+   19 |             31 |          47.47 |           76.5
+   20 |             24 |          53.73 |             85
+   21 |             22 |          47.97 |          71.25
+   22 |             16 |          52.47 |          72.75
+
+(6 rows)
+
+ region | platform | pseudo         | country | signup_date
+--------+----------+----------------+---------+-------------
+    OCE |   mobile | LuckyWizard238 |      AU |  2026-10-06
+    OCE |   mobile |  RapidNinja944 |      AU |  2024-03-30
+    OCE |   mobile |   BraveLynx987 |      AU |  2026-08-10
+    OCE |   mobile | MightyComet325 |      AU |  2026-05-08
+    OCE |   mobile | SilentNinja617 |      AU |  2024-08-27
+    OCE |   mobile | GoldenShark639 |      AU |  2025-03-01
+
+(6 rows)
+
+ day        | sessions | matches | purchases | crashes | revenue_cents
+------------+----------+---------+-----------+---------+---------------
+ 2026-11-22 |      131 |     358 |         8 |      11 |          4592
+ 2026-11-21 |      140 |     377 |        12 |       9 |          4788
+ 2026-11-20 |       99 |     260 |         4 |       6 |          1196
+ 2026-11-19 |       81 |     221 |         8 |       7 |          5492
+ 2026-11-18 |      106 |     288 |         8 |       8 |          1992
+ 2026-11-17 |       87 |     239 |         6 |       5 |          3494
+ 2026-11-16 |       99 |     305 |         5 |       7 |          3695
+
+(7 rows)
+
+ day        | matches | purchases | revenue_cents
+------------+---------+-----------+---------------
+ 2026-11-22 |     359 |         9 |          5091
+
+(1 rows)
+
+ session_id                           | region | ttl_restant_s | ecrit_a_us
+--------------------------------------+--------+---------------+------------------
+ 0b5c1d2e-3f40-4a51-8b62-7c83d94e5f60 |     EU |           300 | 1795726603842353
+
+(1 rows)
+
+ player_id                            | ttl(last_seen)
+--------------------------------------+----------------
+ 00000000-0000-4000-8000-000000000001 |              5
+
+(1 rows)
+
+ pseudo    | region | platform
+-----------+--------+----------
+ DemoBatch |     EU |       PC
+
+(1 rows)
+
+ pseudo    | region | platform
+-----------+--------+----------
+ DemoBatch |     EU |       PC
+
+(1 rows)
+
+ event_ts                        | event_type
+---------------------------------+------------
+ 2026-11-26 20:30:00.000000+0000 |     logout
+ 2026-11-26 20:00:00.000000+0000 |      login
+
+(2 rows)
+
+ pseudo         | region | platform
+----------------+--------+----------
+ GoldenShark639 |    OCE |   mobile
+ SilentNinja617 |    OCE |   mobile
+ LuckyWizard238 |    OCE |   mobile
+  RapidNinja944 |    OCE |   mobile
+ MightyComet325 |    OCE |   mobile
+   BraveLynx987 |    OCE |   mobile
+
+(6 rows)
+
+ pseudo         | region | platform
+----------------+--------+----------
+ LuckyWizard238 |    OCE |   mobile
+  RapidNinja944 |    OCE |   mobile
+   BraveLynx987 |    OCE |   mobile
+ MightyComet325 |    OCE |   mobile
+ SilentNinja617 |    OCE |   mobile
+ GoldenShark639 |    OCE |   mobile
+
+(6 rows)
+Consistency level set to QUORUM.
+
+ pseudo        | region
+---------------+--------
+ IronKnight229 |     EU
+
+(1 rows)
+Consistency level set to ONE.
