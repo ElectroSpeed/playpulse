@@ -1,0 +1,23 @@
+{
+  "start_date": "2026-11-02",
+  "end_date": "2026-11-22",
+  "days": 21,
+  "players": 300,
+  "events": 39484,
+  "seed": 42,
+  "churn_share": 0.25,
+  "regions": [
+    "EU",
+    "NA",
+    "ASIA",
+    "SA",
+    "OCE"
+  ],
+  "utc_offsets": {
+    "EU": 1,
+    "NA": -5,
+    "ASIA": 8,
+    "SA": -3,
+    "OCE": 10
+  }
+}
