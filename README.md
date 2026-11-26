@@ -38,7 +38,7 @@ Il **prédit l'abandon des joueurs** (churn) avec scikit-learn et se termine par
 ## Équipe et rôles
 
 Le sujet prévoit des binômes. Ce projet a été réalisé **seul** : l'auteur a pris en charge chaque partie et peut l'expliquer en entier.
-L'historique Git suit les étapes du travail.
+La version initiale du dépôt a été produite pendant une seule session de travail assistée par IA (voir [Usage de l'IA générative](#usage-de-lia-générative)) : les premiers commits sont donc rapprochés dans le temps. Les vérifications et modifications suivantes sont commitées au fil de l'eau.
 
 | Rôle demandé par le sujet | Responsable | Fichiers principaux |
 |---|---|---|
@@ -81,7 +81,9 @@ playpulse/
 └── docs/
     ├── soutenance.md             réponses aux 10 questions du jury, plan de la démonstration
     ├── queries_output.md         sortie commentée de queries.cql
+    ├── queries_output.txt        sortie brute de cqlsh
     ├── replication_demo_output.txt
+    ├── validation/               journaux de la validation complète depuis zéro
     └── img/                      graphiques et captures d'écran
 ```
 
@@ -145,6 +147,8 @@ Depuis la racine du dépôt, avec l'environnement virtuel activé :
 
 ## Captures d'écran
 
+Les quatre captures « terminal » sont des rendus des sorties réelles enregistrées dans [`docs/validation/`](docs/validation/) et [`docs/replication_demo_output.txt`](docs/replication_demo_output.txt). La carte est une capture du fichier HTML ouvert dans un navigateur, les graphiques sont ceux du notebook.
+
 | Cluster : 2 nœuds UN | Seed : temps d'insertion et statistiques |
 |---|---|
 | ![nodetool status](docs/img/capture_cluster.png) | ![seed](docs/img/capture_seed.png) |
@@ -170,7 +174,7 @@ On part des **requêtes du studio**, puis on crée les tables qui y répondent e
 | Q1 | Afficher le profil d'un joueur | `players` | `player_id` | — |
 | Q2 | Afficher l'historique d'un joueur pour un jour donné | `events_by_player_day` | `(player_id, day)` | `event_ts DESC` |
 | Q3 | Afficher ce qu'un joueur a fait entre deux instants d'une journée | `events_by_player_day` | `(player_id, day)` | plage sur `event_ts` |
-| Q4 | Afficher les N derniers événements d'un joueur | `events_by_player_day` | `(player_id, day)` | `LIMIT N` (tri DESC) |
+| Q4 | Afficher les N derniers événements d'un joueur pour un jour donné (au-delà, on lit les jours précédents un par un) | `events_by_player_day` | `(player_id, day)` | `LIMIT N` (tri DESC) |
 | Q5 | Garder les logs de debug d'un joueur quelques jours seulement | `events_by_player_day` | `(player_id, day)` | `USING TTL` |
 | Q6 | Tracer la courbe horaire des joueurs connectés et de la latence (moyenne, p95) d'une région un jour donné | `metrics_by_region_hour` | `(region, day)` | `hour ASC` |
 | Q7 | Compter les parties, achats, crashs et le chiffre d'affaires par région et par jour, sur une période | `counters_by_region_day` (compteurs) | `region` | `day DESC` |
@@ -179,7 +183,7 @@ On part des **requêtes du studio**, puis on crée les tables qui y répondent e
 - **4 tables répondent aux besoins du studio** : `players`, `events_by_player_day`, `metrics_by_region_hour` et `counters_by_region_day`. La 5e, `players_by_region`, est la table demandée au §3.2.4 pour **éviter `ALLOW FILTERING`** sur `players`. Elle sert aussi de cible au `BATCH` logged entre tables et à charger les joueurs région par région dans les notebooks.
 - **`(player_id, day)` est une partition composite.** Le jour borne la taille de la partition : sans lui, un joueur actif accumulerait ses événements à l'infini. `player_id` répartit les écritures sur tout l'anneau. Une partition par région, ou par jour seul, serait une *hot partition* sans limite de taille.
 - **`event_ts DESC`** : les N derniers événements correspondent aux N premières lignes, et une plage horaire est une tranche contiguë de la partition.
-- **Compteurs dans une table dédiée** : Cassandra interdit de mélanger colonnes `counter` et colonnes normales hors clé. Un compteur s'incrémente sans lecture préalable. Il n'accepte ni `INSERT` ni TTL, et il exige un `BEGIN COUNTER BATCH`.
+- **Compteurs dans une table dédiée** : Cassandra interdit de mélanger colonnes `counter` et colonnes normales hors clé. Un compteur s'incrémente sans lecture préalable. Il n'accepte ni `INSERT` ni TTL. S'il est groupé dans un batch, ce doit être un `BEGIN COUNTER BATCH`, car un batch logged le refuse.
 - **Keyspace** : `NetworkTopologyStrategy` avec `{'dc1': 2}`. `dc1` est exactement le nom affiché par `nodetool status`. Chaque ligne existe sur les 2 nœuds. C'est la stratégie recommandée en production : elle connaît datacenters et racks, et permettrait d'ajouter un datacenter par zone géographique. `SimpleStrategy` ignore la topologie.
 - **Requête non servie : « tous les événements d'une région sur un mois ».** Il faudrait lire chaque (joueur, jour) de la région. Si ce besoin devenait fréquent, on ajouterait `events_by_region_day` avec `PRIMARY KEY ((region, day, bucket), event_ts, player_id)`, jamais une partition `region` seule. Le détail est en fin de `schema.cql`.
 
@@ -204,7 +208,7 @@ Les horodatages sont stockés **en UTC** ; **`day` est le jour UTC** de l'évén
 
 | Exigence | Implémentation | Résultat mesuré |
 |---|---|---|
-| Pics horaires | L'heure de début est tirée dans l'heure **locale** du joueur (`HOURLY_WEIGHTS_*`), puis convertie en UTC (`generate_sessions`). | 59 à 64 % des sessions entre 18h et 23h locales, pic à 20h-22h dans **les 5 régions** (G2) |
+| Pics horaires | L'heure de début est tirée dans l'heure **locale** du joueur (`HOURLY_WEIGHTS_*`), puis convertie en UTC (`generate_sessions`). Simplification : un décalage fixe par région, sans heure d'été (EU +1, NA −5, SA −3, ASIA +8, OCE +10). | 59 à 64 % des sessions entre 18h et 23h locales, pic à 20h-22h dans **les 5 régions** (G2) |
 | Week-end | `WEEKDAY_FACTOR`, plus des après-midi plus actifs le week-end | samedi 318 sessions, dimanche 290, contre 199 à 241 en semaine |
 | Régions inégales | `REGIONS[...]["share"]` | EU 44 %, NA 27 %, ASIA 14 %, SA 9 %, OCE 5 % |
 | Latence par région | Loi normale par région (`random.gauss`) + surcoût mobile + pics de lag | moyenne EU 48 ms → OCE 131 ms ; écart-type global 36 ms |
@@ -214,7 +218,7 @@ Les horodatages sont stockés **en UTC** ; **`day` est le jour UTC** de l'évén
 | Achats rares | 1 à 2,5 % de chances après une partie ; `amount_eur` rempli **uniquement** pour un achat | 288 achats, un pour 47 parties |
 | Décrocheurs | 20 % de décrocheurs programmés, dont l'activité **baisse progressivement** puis s'arrête à des jours variés (`activity_factor`). Les crashs et le lag peuvent aussi faire décrocher (`apply_frustration`) : 17 joueurs après un crash, 4 après du lag. | **26 %** des joueurs s'arrêtent avant la fin ; DAU −23 % entre la 1re et la 3e semaine |
 | Bruit (churn non trivial) | Fidèles qui arrêtent d'un coup (6) ou font une pause (13), décrocheurs qui reviennent (8), inscrits pendant la période (28, dont 5 dans les 5 derniers jours) | le modèle plafonne à 84 % d'exactitude, sans fuite |
-| Anomalies à nettoyer | 0,2 % de latences absentes, 0,25 % de valeurs sentinelles 9 999 ms (timeout) | traitées dans l'analyse (§3) |
+| Anomalies à nettoyer | 0,2 % de latences absentes, 0,25 % de valeurs sentinelles 9 999 ms (timeout) | traitées dans le notebook 01, section 3 |
 | Reproductibilité | `random.Random(seed)` et `numpy.random.default_rng(seed)` ; UUID tirés du générateur, et non `uuid4()` ; date de début fixe | même commande, mêmes données, mêmes UUID |
 
 - **`segment` (fidèle, occasionnel, décrocheur)** est stocké dans `players` comme le demande le §3.1, mais il ne sert qu'à la génération. Le notebook de churn charge les joueurs depuis `players_by_region`, qui ne contient pas `segment`, et un `assert` vérifie qu'il n'est pas une feature.
@@ -236,7 +240,7 @@ Les horodatages sont stockés **en UTC** ; **`day` est le jour UTC** de l'évén
 | Plage temporelle `event_ts >= … AND event_ts < …` | §3 |
 | Clustering order : N derniers avec `LIMIT`, ordre inversé avec `ORDER BY ASC` | §4 |
 | `USING TTL` + vérification par `TTL()` et `WRITETIME()`, explication des tombstones | §5 |
-| Compteurs : `UPDATE … SET n = n + 1`, `BEGIN COUNTER BATCH` | §7 |
+| Compteurs : `UPDATE … SET n = n + 1`, puis plusieurs compteurs groupés dans un `BEGIN COUNTER BATCH` | §7 |
 | `BATCH` logged entre deux tables, `BATCH` sur une seule partition, quand ne pas l'utiliser | §9 |
 | Une requête `ALLOW FILTERING` expliquée (scan complet), puis la table qui l'évite (et l'alternative index SAI) | §10 |
 
@@ -260,7 +264,7 @@ Détail et graphiques commentés : [`notebooks/01_analyse.ipynb`](notebooks/01_a
 |---|---|
 | Joueurs actifs par jour (DAU) | 141 en moyenne ; 160 → 139 → 123 sur les 3 semaines ; +18 % le week-end |
 | Durée moyenne de session | 50,1 min (médiane 45,2 min), 2,7 parties |
-| Rétention J+1 / J+7 | **63,2 % / 53,8 %** ; J+7 : EU 56 %, SA 50 %, **OCE 36 %** |
+| Rétention J+1 / J+7 | **63,2 % / 53,8 %** ; J+7 : EU 56 %, ASIA 57 %, NA 52 %, SA 50 %, **OCE 36 %** (la latence n'explique pas tout : l'ASIA retient autant que l'EU) |
 | Taux de crash par partie | **mobile 4,30 %**, console 1,08 %, PC 0,95 % |
 | Latence moyenne (p95) | EU 48 (75) ms, NA 62 (93), ASIA 87 (120), SA 109 (151), **OCE 131 (187)** |
 | Chiffre d'affaires | 1 603 EUR, 288 achats |
@@ -289,18 +293,29 @@ Neuf graphiques commentés (G1 à G9) ; **G2 montre les pics horaires en heure l
 | **`LogisticRegression` + `StandardScaler` (Pipeline)** | **83,8 %** | **66,7 %** | **80,0 %** | **0,727** (AUC 0,86) |
 
 - **Le rappel est la métrique clé pour le studio** : rater un joueur qui part coûte plus cher que relancer à tort un joueur qui serait resté.
-- **Facteurs principaux** :
+- **Limite principale, mesurée dans le notebook** : 46 des 78 churners n'avaient déjà plus joué depuis plus de 5 jours avant la coupure, ce sont des cas faciles. Sur les seuls **joueurs encore actifs**, le modèle reste meilleur que la règle et que la baseline, mais nettement moins bon.
+
+| Joueurs encore actifs avant la coupure | Rappel | Précision | F1 | AUC |
+|---|---|---|---|---|
+| Test (59 joueurs, 8 churners), régression logistique | 0,50 | 0,44 | 0,47 | 0,70 |
+| Test, règle de récence | 0,25 | 0,29 | 0,27 | — |
+| Validation croisée 10 × 5 sur les 231 joueurs actifs | 0,60 | 0,22 | 0,32 | 0,65 |
+
+- **Facteurs principaux (coefficients standardisés)** :
   - récence (+1,35) ;
   - achats (−0,56, protecteur) ;
+  - nombre de sessions (+0,38 : à récence égale, un joueur très actif qui s'arrête net décroche franchement) ;
   - ancienneté (−0,32) ;
   - **taux de crash (+0,30)**.
+
+  Les autres coefficients sont faibles et instables : colinéarité, 221 joueurs d'entraînement.
 - **Recommandation** (une page, en fin de notebook) :
-  - cibler les joueurs actifs dont le risque est supérieur à 0,6 (surreprésentés en SA et en OCE) ;
-  - les relancer sous 24 h avec une récompense ;
-  - compenser automatiquement après un crash et stabiliser le client mobile ;
-  - améliorer la latence en SA et en OCE ;
+  - cibler les 9 joueurs encore actifs dont le risque dépasse 0,6, puis les risques moyens. La répartition régionale de ces 9 joueurs est trop faible pour conclure ;
+  - les relancer sous 24 h avec une récompense peu coûteuse, adaptée à un modèle imprécis ;
+  - compenser automatiquement après un crash et stabiliser le client mobile (source : analyse G6 et coefficient du taux de crash) ;
+  - améliorer la latence en SA et en OCE (source : analyse G5 et G7, pas le modèle) ;
   - mesurer l'effet par un test A/B ;
-  - **limites** : données simulées, petit échantillon, biais, RGPD.
+  - **limites** : performance modeste sur les joueurs actifs, données simulées, petit échantillon, biais, RGPD.
 
 ## Reproductibilité
 
