@@ -5,12 +5,12 @@ Datacenter: dc1
 Status=Up/Down
 |/ State=Normal/Leaving/Joining/Moving
 --  Address     Load        Tokens  Owns (effective)  Host ID                               Rack 
-UN  172.19.0.2  272.39 KiB  16      100.0%            65f4a89e-44eb-4111-a425-e76d2b3f269f  rack1
-UN  172.19.0.3  274.19 KiB  16      100.0%            7982e55c-bd61-4ac1-abe3-569456303bbf  rack1
+UN  172.19.0.2  130.44 KiB  16      100.0%            97e983e9-fa0b-4859-91d8-abe35cd9af8c  rack1
+UN  172.19.0.3  119.67 KiB  16      100.0%            898855c0-e9f4-4402-bf73-e00c36ec890a  rack1
 
-> Repliques de la partition (WildWizard625, 2026-11-14) :
-172.19.0.3
+> Repliques de la partition (LuckyViper947, 2026-11-14) :
 172.19.0.2
+172.19.0.3
 > -> 2 adresses : la partition est stockee sur les 2 noeuds (RF = 2).
 
 === 1. Les 2 noeuds en ligne : ONE et QUORUM fonctionnent ===
@@ -18,34 +18,34 @@ Consistency level set to ONE.
 
  nb_evenements
 ---------------
-            42
+            44
 
 (1 rows)
 Consistency level set to QUORUM.
 
  nb_evenements
 ---------------
-            42
+            44
 
 (1 rows)
 
 === 2. Arret du noeud 2 (docker stop playpulse-cassandra2) ===
-UN  172.19.0.2  272.39 KiB  16      100.0%            65f4a89e-44eb-4111-a425-e76d2b3f269f  rack1
-DN  172.19.0.3  274.19 KiB  16      100.0%            7982e55c-bd61-4ac1-abe3-569456303bbf  rack1
+UN  172.19.0.2  130.44 KiB  16      100.0%            97e983e9-fa0b-4859-91d8-abe35cd9af8c  rack1
+DN  172.19.0.3  119.67 KiB  16      100.0%            898855c0-e9f4-4402-bf73-e00c36ec890a  rack1
 
 === 3. Noeud 2 arrete : lecture en CONSISTENCY ONE -> OK ===
 Consistency level set to ONE.
 
  nb_evenements
 ---------------
-            42
+            44
 
 (1 rows)
 > La replique du noeud 1 suffit : la donnee reste disponible.
 
 === 4. Noeud 2 arrete : lecture en CONSISTENCY QUORUM -> ECHEC attendu ===
-Consistency level set to QUORUM.
 <stdin>:1:NoHostAvailable: ('Unable to complete the operation against any hosts', {<Host: 127.0.0.1:9042 dc1>: Unavailable('Error from server: code=1000 [Unavailable exception] message="Cannot achieve consistency level QUORUM" info={\'consistency\': \'QUORUM\', \'required_replicas\': 2, \'alive_replicas\': 1}')})
+Consistency level set to QUORUM.
 > QUORUM exige 2 repliques vivantes, il n'y en a qu'une : Cassandra refuse
 > (Unavailable) plutot que de renvoyer une reponse dont la coherence n'est pas garantie.
 
@@ -54,25 +54,24 @@ Consistency level set to QUORUM.
 <stdin>:1:NoHostAvailable: ('Unable to complete the operation against any hosts', {<Host: 127.0.0.1:9042 dc1>: Unavailable('Error from server: code=1000 [Unavailable exception] message="Cannot achieve consistency level QUORUM" info={\'consistency\': \'QUORUM\', \'required_replicas\': 2, \'alive_replicas\': 1}')})
 > Meme regle en ecriture : 2 accuses de reception impossibles avec 1 noeud.
 Consistency level set to ONE.
-> En ONE l'ecriture est acceptee. Le noeud 1 garde un 'hint' (indice) a
-> rejouer vers le noeud 2 a son retour (hinted handoff). Les hints sont
-> ecrits sur disque toutes les 10 s :
-This node does not have any pending hints
+> En ONE l'ecriture est acceptee. Le noeud 1 garde un 'hint' (l'ecriture
+> manquee) qu'il rejouera vers le noeud 2 a son retour : c'est le hinted handoff.
+> La preuve qu'il a ete livre est faite a l'etape 7 (lecture sur le noeud 2 seul).
 
 === 6. Redemarrage du noeud 2 : il rejoint l'anneau et recoit les hints ===
-This node does not have any pending hints
-UN  172.19.0.2  272.39 KiB  16      100.0%            65f4a89e-44eb-4111-a425-e76d2b3f269f  rack1
-UN  172.19.0.3  1.49 MiB    16      100.0%            7982e55c-bd61-4ac1-abe3-569456303bbf  rack1
+> On laisse 15 s au noeud 1 pour rejouer ses hints vers le noeud 2...
+UN  172.19.0.2  135.91 KiB  16      100.0%            97e983e9-fa0b-4859-91d8-abe35cd9af8c  rack1
+UN  172.19.0.3  1.33 MiB    16      100.0%            898855c0-e9f4-4402-bf73-e00c36ec890a  rack1
 
 === 7. Preuve de la replication : on arrete le noeud 1 et on lit sur le noeud 2 seul ===
-DN  172.19.0.2  272.39 KiB  16      100.0%            65f4a89e-44eb-4111-a425-e76d2b3f269f  rack1
-UN  172.19.0.3  1.47 MiB    16      100.0%            7982e55c-bd61-4ac1-abe3-569456303bbf  rack1
+DN  172.19.0.2  130.44 KiB  16      100.0%            97e983e9-fa0b-4859-91d8-abe35cd9af8c  rack1
+UN  172.19.0.3  1.3 MiB     16      100.0%            898855c0-e9f4-4402-bf73-e00c36ec890a  rack1
 > Donnees du seed, lues sur le noeud 2 uniquement (ONE) :
 Consistency level set to ONE.
 
  nb_evenements
 ---------------
-            42
+            44
 
 (1 rows)
 > Ligne ecrite pendant que le noeud 2 etait arrete (livree par hinted handoff) :
@@ -80,8 +79,8 @@ Consistency level set to ONE.
 
  event_ts                        | event_type | ttl_s
 ---------------------------------+------------+-------
- 2026-11-26 21:00:00.000000+0000 |      debug |  3537
- 2026-11-26 20:15:00.000000+0000 |      debug |   511
+ 2026-11-26 21:00:00.000000+0000 |      debug |  3563
+ 2026-11-26 20:15:00.000000+0000 |      debug |   546
 
 (2 rows)
 > Et QUORUM echoue de nouveau (1 replique vivante sur 2) :
@@ -94,8 +93,8 @@ Datacenter: dc1
 Status=Up/Down
 |/ State=Normal/Leaving/Joining/Moving
 --  Address     Load      Tokens  Owns (effective)  Host ID                               Rack 
-UN  172.19.0.2  1.48 MiB  16      100.0%            65f4a89e-44eb-4111-a425-e76d2b3f269f  rack1
-UN  172.19.0.3  1.49 MiB  16      100.0%            7982e55c-bd61-4ac1-abe3-569456303bbf  rack1
+UN  172.19.0.2  1.3 MiB   16      100.0%            97e983e9-fa0b-4859-91d8-abe35cd9af8c  rack1
+UN  172.19.0.3  1.33 MiB  16      100.0%            898855c0-e9f4-4402-bf73-e00c36ec890a  rack1
 
 > Bilan : avec RF = 2, chaque noeud possede 100 % des donnees ('Owns 100%').
 > ONE privilegie la disponibilite ; QUORUM garantit la coherence (W + R > RF)

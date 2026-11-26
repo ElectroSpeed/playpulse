@@ -1,0 +1,46 @@
+PlayPulse seed : 300 joueurs, 21 jours (2026-11-02 -> 2026-11-22, jours UTC), graine 42
+Generation : 37 263 evenements en 0.4 s
+TRUNCATE des tables (--reset)...
+Insertion (consistency ONE, concurrence 64)...
+    events :  10 000 / 37 263
+    events :  20 000 / 37 263
+    events :  30 000 / 37 263
+    events :  37 263 / 37 263
+
+=== Temps d'insertion ===
+  players + players_by_region (batch logged)        300 lignes    0.14 s  (2 142 lignes/s)
+  events_by_player_day                           37 263 lignes    6.89 s  (5 409 lignes/s)
+  metrics_by_region_hour                          2 520 lignes    0.31 s  (8 128 lignes/s)
+  counters_by_region_day                            105 lignes    0.04 s  (2 700 lignes/s)
+  TOTAL                                          40 188 lignes    7.55 s
+
+=== Statistiques descriptives ===
+Joueurs : 300   Sessions : 5 050   Evenements : 37 263
+Joueurs par region     : EU 133 (44%), NA 81 (27%), ASIA 42 (14%), SA 28 (9%), OCE 16 (5%)
+Joueurs par plateforme : PC 129 (43%), mobile 110 (37%), console 61 (20%)
+Segments (verite terrain, jamais une feature) : fidele 107 (36%), occasionnel 133 (44%), decrocheur 60 (20%)
+Frustration : 17 joueurs decrochent apres un crash, 4 apres du lag
+Joueurs dont l'activite s'arrete avant la fin : 78 (26%)
+Bruit : 6 fideles arretent d'un coup, 13 font une pause, 8 decrocheurs reviennent, 28 inscrits pendant la periode (dont 5 dans les 5 derniers jours)
+
+Evenements par type :
+  login           5 050
+  match_start    13 586
+  match_end      13 289
+  purchase          288
+  crash             297
+  logout          4 753
+
+                        moyenne  ecart-type      min      max   mediane
+latency_ms (valides)       66.3        36.1        5      562      58.0
+match_duration_s         1036.0       467.7      120     2400    1117.0
+
+Latence par region (ms) : moyenne / mediane / p95
+  EU      48.3 /   46.0 /   75.0
+  NA      62.2 /   59.0 /   93.0
+  ASIA    86.5 /   83.0 /  120.0
+  SA     108.6 /  104.0 /  151.0
+  OCE    131.0 /  125.0 /  187.0
+
+Anomalies injectees (a nettoyer dans l'analyse) : latence absente 73, timeouts 9999 ms 94
+Sessions terminees par un crash : 297 (5.9%)

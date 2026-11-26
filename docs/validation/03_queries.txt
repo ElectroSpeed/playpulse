@@ -1,0 +1,1 @@
+32 instructions executees, 0 erreur(s) -> docs\queries_output.md

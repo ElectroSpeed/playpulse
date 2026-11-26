@@ -1,0 +1,90 @@
+
+[cluster] Demarrage du cluster (docker compose up -d)
+ Volume playpulse_cassandra2-data Creating 
+ Volume playpulse_cassandra1-data Creating 
+ Network playpulse-net Creating 
+ Volume playpulse_cassandra2-data Creating 
+ Volume playpulse_cassandra1-data Creating 
+ Network playpulse-net Creating 
+ Volume playpulse_cassandra2-data Created 
+ Volume playpulse_cassandra2-data Created 
+ Volume playpulse_cassandra1-data Created 
+ Volume playpulse_cassandra1-data Created 
+ Network playpulse-net Created 
+ Network playpulse-net Created 
+ Container playpulse-cassandra1 Creating 
+ Container playpulse-cassandra1 Created 
+ Container playpulse-cassandra2 Creating 
+ Container playpulse-cassandra2 Created 
+ Container playpulse-cassandra1 Starting 
+ Container playpulse-cassandra1 Started 
+ Container playpulse-cassandra1 Waiting 
+ Container playpulse-cassandra1 Healthy 
+ Container playpulse-cassandra2 Starting 
+ Container playpulse-cassandra2 Started 
+
+[cluster] Attente des 2 noeuds (UN + CQL), timeout 420s...
+  ...   1s ecoulees, noeuds UN : 1/2
+  ...  12s ecoulees, noeuds UN : 1/2
+  ...  22s ecoulees, noeuds UN : 1/2
+  ...  33s ecoulees, noeuds UN : 1/2
+  ...  44s ecoulees, noeuds UN : 1/2
+  ...  55s ecoulees, noeuds UN : 1/2
+  ...  67s ecoulees, noeuds UN : 2/2
+
+[cluster] Cluster pret : 2 noeuds UN en 79s.
+
+[cluster] nodetool status (vu depuis playpulse-cassandra1)
+Datacenter: dc1
+===============
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address     Load        Tokens  Owns (effective)  Host ID                               Rack 
+UN  172.19.0.2  119.83 KiB  16      100.0%            97e983e9-fa0b-4859-91d8-abe35cd9af8c  rack1
+UN  172.19.0.3  119.67 KiB  16      100.0%            898855c0-e9f4-4402-bf73-e00c36ec890a  rack1
+
+
+[cluster] nodetool describecluster (accord sur la version de schema)
+Cluster Information:
+	Name: PlayPulseCluster
+	Snitch: org.apache.cassandra.locator.GossipingPropertyFileSnitch
+	DynamicEndPointSnitch: enabled
+	Partitioner: org.apache.cassandra.dht.Murmur3Partitioner
+	Schema versions:
+		d03783d7-b468-3c1a-82f1-8e30b2edde8b: [172.19.0.3, 172.19.0.2]
+
+Stats for all nodes:
+	Live: 2
+	Joining: 0
+	Moving: 0
+	Leaving: 0
+	Unreachable: 0
+
+Data Centers: 
+	dc1 #Nodes: 2 #Down: 0
+
+Database versions:
+	5.0.9: [172.19.0.3:7000, 172.19.0.2:7000]
+
+Keyspaces:
+	system_traces -> Replication class: SimpleStrategy {replication_factor=2}
+	system_distributed -> Replication class: SimpleStrategy {replication_factor=3}
+	system_auth -> Replication class: SimpleStrategy {replication_factor=1}
+
+[cluster] Application de cql/schema.cql
+	Schema versions:
+		165fe627-d129-37a0-955b-7117d6507291: [172.19.0.3, 172.19.0.2]
+
+Stats for all nodes:
+
+[cluster] Tables du keyspace playpulse :
+
+counters_by_region_day  metrics_by_region_hour  players_by_region
+events_by_player_day    players               
+
+
+[cluster] Termine. Etape suivante : python ingest/seed.py --reset
+
+real	2m28.240s
+user	0m0.724s
+sys	0m1.273s

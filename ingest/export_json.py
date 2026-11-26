@@ -131,7 +131,7 @@ def main(argv=None) -> int:
     print(f"Export ecrit : output/{args.output.name} ({size} octets, {len(regions)} regions)")
     for r in regions:
         print(f"  {r['region']:<5} {r['players']:>4} joueurs  {r['matches']:>5} parties  "
-              f"latence {r['avg_latency_ms']:>6.1f} ms  CA {r['revenue_eur']:>8} EUR  "
+              f"latence {r['avg_latency_ms']:>6.1f} ms  CA {r['revenue_eur']:>8.2f} EUR  "
               f"pic {r['peak_players_online']} joueurs a {r['peak_hour_local']}h locale")
     return 0
 

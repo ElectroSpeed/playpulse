@@ -1,0 +1,6 @@
+[NbConvertApp] Writing 702881 bytes to notebooks\01_analyse.ipynb
+real	0m19.834s
+[NbConvertApp] Writing 165067 bytes to notebooks\02_churn.ipynb
+real	0m11.398s
+notebooks/01_analyse.ipynb cellules code 26 erreurs 0 images 9 executees True
+notebooks/02_churn.ipynb cellules code 14 erreurs 0 images 2 executees True

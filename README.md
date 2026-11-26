@@ -243,7 +243,7 @@ Les horodatages sont stockés **en UTC** ; **`day` est le jour UTC** de l'évén
 **Réplication** ([`scripts/replication_demo.sh`](scripts/replication_demo.sh), sortie dans [`docs/replication_demo_output.txt`](docs/replication_demo_output.txt))
 
 1. `nodetool getendpoints` : la partition (joueur, jour) est sur les **2 nœuds**.
-2. Nœud 2 arrêté : lecture en **`CONSISTENCY ONE` → OK** (42 lignes), car la réplique du nœud 1 suffit.
+2. Nœud 2 arrêté : lecture en **`CONSISTENCY ONE` → OK** (44 lignes), car la réplique du nœud 1 suffit.
 3. Lecture en **`CONSISTENCY QUORUM` → `Unavailable`** (`required_replicas: 2, alive_replicas: 1`). Une **écriture en QUORUM** échoue de la même façon.
 4. Écriture en ONE pendant la panne : acceptée. Le nœud 1 garde un *hint* et le rejoue au retour du nœud 2.
 5. Preuve : on arrête le nœud 1 et on lit **sur le nœud 2 seul**. Les données du seed **et** la ligne écrite pendant sa panne sont présentes.

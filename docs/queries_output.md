@@ -12,7 +12,7 @@ CONSISTENCY ONE;   -- ONE suffit : RF = 2, une replique repond (voir section 11)
 -- ---------------------------------------------------------------------------
 SELECT player_id, pseudo, country, region, platform, signup_date
 FROM players
-WHERE player_id = c01f36bf-3e6d-458b-b367-c28de1b294de;
+WHERE player_id = b6d1f6bb-f48f-409c-89a2-24410ac4de85;
 ```
 ```text
 Consistency level set to ONE.
@@ -28,56 +28,58 @@ Consistency level set to ONE.
 ```sql
 SELECT event_ts, event_type, game_mode, match_duration_s, score, latency_ms
 FROM events_by_player_day
-WHERE player_id = c01f36bf-3e6d-458b-b367-c28de1b294de
+WHERE player_id = b6d1f6bb-f48f-409c-89a2-24410ac4de85
   AND day = '2026-11-14';
 ```
 ```text
-event_ts                   | event_type  | game_mode | match_duration_s | score | latency_ms
----------------------------+-------------+-----------+------------------+-------+-----------
-2026-11-14 21:54:29.078000 | logout      | null      | null             | null  | 125       
-2026-11-14 21:53:33.972000 | match_end   | ranked    | 1222             | 669   | 22        
-2026-11-14 21:33:11.585000 | match_start | ranked    | null             | null  | 35        
-2026-11-14 21:31:46.860000 | match_end   | ranked    | 1176             | 1095  | 39        
-2026-11-14 21:12:11.134000 | match_start | ranked    | null             | null  | 40        
-2026-11-14 21:11:15.431000 | login       | null      | null             | null  | 29        
-2026-11-14 19:44:54.831000 | logout      | null      | null             | null  | 29        
-2026-11-14 19:44:17.533000 | match_end   | quick     | 456              | 792   | 32        
-2026-11-14 19:36:41.719000 | match_start | quick     | null             | null  | 43        
-2026-11-14 19:35:44.107000 | match_end   | quick     | 547              | 605   | 29        
-2026-11-14 19:26:36.577000 | match_start | quick     | null             | null  | 40        
-2026-11-14 19:25:56.243000 | login       | null      | null             | null  | 30        
-2026-11-14 18:26:22.423000 | logout      | null      | null             | null  | 47        
-2026-11-14 18:25:43.671000 | match_end   | coop      | 1589             | 981   | 36        
-2026-11-14 17:59:14.930000 | match_start | coop      | null             | null  | 44        
-2026-11-14 17:58:06.504000 | match_end   | ranked    | 855              | 1718  | 48        
-2026-11-14 17:43:52.331000 | match_start | ranked    | null             | null  | 42        
-2026-11-14 17:41:58.407000 | match_end   | coop      | 1248             | 735   | 45        
-2026-11-14 17:21:09.609000 | match_start | coop      | null             | null  | 58        
-2026-11-14 17:20:20.410000 | login       | null      | null             | null  | 56        
-2026-11-14 16:54:17.185000 | logout      | null      | null             | null  | 33        
-2026-11-14 16:53:38.282000 | match_end   | quick     | 549              | 696   | 47        
-2026-11-14 16:44:28.773000 | match_start | quick     | null             | null  | 40        
-2026-11-14 16:43:33.409000 | match_end   | quick     | 574              | 350   | 47        
-2026-11-14 16:33:59.160000 | match_start | quick     | null             | null  | 38        
-2026-11-14 16:33:06.864000 | match_end   | quick     | 503              | 578   | 41        
-2026-11-14 16:24:43.967000 | match_start | quick     | null             | null  | 89        
-2026-11-14 16:23:45.776000 | match_end   | coop      | 1780             | 2644  | 33        
-2026-11-14 15:54:06.091000 | match_start | coop      | null             | null  | 39        
-2026-11-14 15:52:23.418000 | login       | null      | null             | null  | 33        
-2026-11-14 14:56:28.682000 | logout      | null      | null             | null  | 44        
-2026-11-14 14:55:19.266000 | match_end   | ranked    | 1415             | 2154  | 47        
-2026-11-14 14:31:44.851000 | match_start | ranked    | null             | null  | 40        
-2026-11-14 14:29:52.808000 | match_end   | coop      | 1139             | 700   | 48        
-2026-11-14 14:10:53.812000 | match_start | coop      | null             | null  | 52        
-2026-11-14 14:09:25.040000 | login       | null      | null             | null  | 55        
-2026-11-14 03:03:58.698000 | logout      | null      | null             | null  | 25        
-2026-11-14 03:02:56.735000 | match_end   | quick     | 468              | 683   | 32        
-2026-11-14 02:55:08.036000 | match_start | quick     | null             | null  | 20        
-2026-11-14 02:53:35.769000 | match_end   | ranked    | 1386             | 2338  | 29        
-2026-11-14 02:30:30.010000 | match_start | ranked    | null             | null  | 15        
-2026-11-14 02:29:57.211000 | login       | null      | null             | null  | 20        
+event_ts                   | event_type  | game_mode     | match_duration_s | score | latency_ms
+---------------------------+-------------+---------------+------------------+-------+-----------
+2026-11-14 23:45:48.011000 | match_start | ranked        | null             | null  | 10        
+2026-11-14 23:44:04.315000 | login       | null          | null             | null  | 35        
+2026-11-14 23:25:04.359000 | logout      | null          | null             | null  | 38        
+2026-11-14 23:24:07.983000 | match_end   | battle_royale | 1098             | 1533  | 43        
+2026-11-14 23:05:49.473000 | match_start | battle_royale | null             | null  | 51        
+2026-11-14 23:03:46.571000 | match_end   | ranked        | 1016             | 3041  | 37        
+2026-11-14 22:46:50.804000 | match_start | ranked        | null             | null  | 39        
+2026-11-14 22:46:08.683000 | login       | null          | null             | null  | 43        
+2026-11-14 22:28:49.313000 | logout      | null          | null             | null  | 27        
+2026-11-14 22:27:35.760000 | match_end   | ranked        | 1078             | 2585  | 20        
+2026-11-14 22:09:37.467000 | match_start | ranked        | null             | null  | 19        
+2026-11-14 22:08:40.868000 | match_end   | battle_royale | 1342             | 2749  | 28        
+2026-11-14 21:46:18.115000 | match_start | battle_royale | null             | null  | 11        
+2026-11-14 21:45:29.982000 | match_end   | ranked        | 1307             | 2378  | 5         
+2026-11-14 21:23:42.709000 | match_start | ranked        | null             | null  | 5         
+2026-11-14 21:22:59.060000 | match_end   | ranked        | 1428             | 2713  | 12        
+2026-11-14 20:59:11.312000 | match_start | ranked        | null             | null  | 21        
+2026-11-14 20:58:15.150000 | match_end   | quick         | 431              | 1278  | 21        
+2026-11-14 20:51:04.595000 | match_start | quick         | null             | null  | 16        
+2026-11-14 20:49:15.694000 | login       | null          | null             | null  | 15        
+2026-11-14 19:08:56.115000 | logout      | null          | null             | null  | 22        
+2026-11-14 19:07:59.833000 | match_end   | ranked        | 973              | 2319  | 10        
+2026-11-14 18:51:47.089000 | match_start | ranked        | null             | null  | 9         
+2026-11-14 18:50:54.865000 | match_end   | battle_royale | 1446             | 2364  | 20        
+2026-11-14 18:26:49.123000 | match_start | battle_royale | null             | null  | 9         
+2026-11-14 18:25:18.549000 | match_end   | battle_royale | 1018             | 1647  | 18        
+2026-11-14 18:08:20.478000 | match_start | battle_royale | null             | null  | 28        
+2026-11-14 18:06:41.852000 | login       | null          | null             | null  | 23        
+2026-11-14 15:33:50.326000 | logout      | null          | null             | null  | 68        
+2026-11-14 15:32:44.159000 | match_end   | ranked        | 1266             | 4439  | 38        
+2026-11-14 15:11:38.290000 | match_start | ranked        | null             | null  | 34        
+2026-11-14 15:10:52.179000 | match_end   | quick         | 388              | 1233  | 22        
+2026-11-14 15:04:24.571000 | match_start | quick         | null             | null  | 29        
+2026-11-14 15:02:56.404000 | match_end   | ranked        | 1215             | 2874  | 88        
+2026-11-14 14:42:41.563000 | match_start | ranked        | null             | null  | 34        
+2026-11-14 14:40:19.843000 | match_end   | ranked        | 1347             | 4069  | 40        
+2026-11-14 14:17:52.935000 | match_start | ranked        | null             | null  | 34        
+2026-11-14 14:16:32.594000 | match_end   | quick         | 453              | 1347  | 35        
+2026-11-14 14:08:59.553000 | match_start | quick         | null             | null  | 51        
+2026-11-14 14:07:19.853000 | login       | null          | null             | null  | 31        
+2026-11-14 09:23:17.855000 | logout      | null          | null             | null  | 42        
+2026-11-14 09:22:32.206000 | match_end   | quick         | 278              | 719   | 40        
+2026-11-14 09:17:53.499000 | match_start | quick         | null             | null  | 40        
+2026-11-14 09:16:33.966000 | login       | null          | null             | null  | 41        
 
-(42 rows)
+(44 rows)
 ```
 
 > ---------------------------------------------------------------------------
@@ -92,24 +94,28 @@ event_ts                   | event_type  | game_mode | match_duration_s | score 
 ```sql
 SELECT event_ts, event_type, game_mode, score
 FROM events_by_player_day
-WHERE player_id = c01f36bf-3e6d-458b-b367-c28de1b294de
+WHERE player_id = b6d1f6bb-f48f-409c-89a2-24410ac4de85
   AND day = '2026-11-14'
   AND event_ts >= '2026-11-14 18:00:00+0000'
   AND event_ts <  '2026-11-14 21:00:00+0000';
 ```
 ```text
-event_ts                   | event_type  | game_mode | score
----------------------------+-------------+-----------+------
-2026-11-14 19:44:54.831000 | logout      | null      | null 
-2026-11-14 19:44:17.533000 | match_end   | quick     | 792  
-2026-11-14 19:36:41.719000 | match_start | quick     | null 
-2026-11-14 19:35:44.107000 | match_end   | quick     | 605  
-2026-11-14 19:26:36.577000 | match_start | quick     | null 
-2026-11-14 19:25:56.243000 | login       | null      | null 
-2026-11-14 18:26:22.423000 | logout      | null      | null 
-2026-11-14 18:25:43.671000 | match_end   | coop      | 981  
+event_ts                   | event_type  | game_mode     | score
+---------------------------+-------------+---------------+------
+2026-11-14 20:59:11.312000 | match_start | ranked        | null 
+2026-11-14 20:58:15.150000 | match_end   | quick         | 1278 
+2026-11-14 20:51:04.595000 | match_start | quick         | null 
+2026-11-14 20:49:15.694000 | login       | null          | null 
+2026-11-14 19:08:56.115000 | logout      | null          | null 
+2026-11-14 19:07:59.833000 | match_end   | ranked        | 2319 
+2026-11-14 18:51:47.089000 | match_start | ranked        | null 
+2026-11-14 18:50:54.865000 | match_end   | battle_royale | 2364 
+2026-11-14 18:26:49.123000 | match_start | battle_royale | null 
+2026-11-14 18:25:18.549000 | match_end   | battle_royale | 1647 
+2026-11-14 18:08:20.478000 | match_start | battle_royale | null 
+2026-11-14 18:06:41.852000 | login       | null          | null 
 
-(8 rows)
+(12 rows)
 ```
 
 > ---------------------------------------------------------------------------
@@ -122,18 +128,18 @@ event_ts                   | event_type  | game_mode | score
 ```sql
 SELECT event_ts, event_type, game_mode, score
 FROM events_by_player_day
-WHERE player_id = c01f36bf-3e6d-458b-b367-c28de1b294de
+WHERE player_id = b6d1f6bb-f48f-409c-89a2-24410ac4de85
   AND day = '2026-11-14'
 LIMIT 5;
 ```
 ```text
-event_ts                   | event_type  | game_mode | score
----------------------------+-------------+-----------+------
-2026-11-14 21:54:29.078000 | logout      | null      | null 
-2026-11-14 21:53:33.972000 | match_end   | ranked    | 669  
-2026-11-14 21:33:11.585000 | match_start | ranked    | null 
-2026-11-14 21:31:46.860000 | match_end   | ranked    | 1095 
-2026-11-14 21:12:11.134000 | match_start | ranked    | null 
+event_ts                   | event_type  | game_mode     | score
+---------------------------+-------------+---------------+------
+2026-11-14 23:45:48.011000 | match_start | ranked        | null 
+2026-11-14 23:44:04.315000 | login       | null          | null 
+2026-11-14 23:25:04.359000 | logout      | null          | null 
+2026-11-14 23:24:07.983000 | match_end   | battle_royale | 1533 
+2026-11-14 23:05:49.473000 | match_start | battle_royale | null 
 
 (5 rows)
 ```
@@ -145,7 +151,7 @@ event_ts                   | event_type  | game_mode | score
 ```sql
 SELECT event_ts, event_type
 FROM events_by_player_day
-WHERE player_id = c01f36bf-3e6d-458b-b367-c28de1b294de
+WHERE player_id = b6d1f6bb-f48f-409c-89a2-24410ac4de85
   AND day = '2026-11-14'
 ORDER BY event_ts ASC
 LIMIT 3;
@@ -153,9 +159,9 @@ LIMIT 3;
 ```text
 event_ts                   | event_type 
 ---------------------------+------------
-2026-11-14 02:29:57.211000 | login      
-2026-11-14 02:30:30.010000 | match_start
-2026-11-14 02:53:35.769000 | match_end  
+2026-11-14 09:16:33.966000 | login      
+2026-11-14 09:17:53.499000 | match_start
+2026-11-14 09:22:32.206000 | match_end  
 
 (3 rows)
 ```
@@ -170,7 +176,7 @@ event_ts                   | event_type
 
 ```sql
 INSERT INTO events_by_player_day (player_id, day, event_ts, event_type, session_id, latency_ms)
-VALUES (c01f36bf-3e6d-458b-b367-c28de1b294de, '2026-11-26', '2026-11-26 20:15:00.000+0000',
+VALUES (b6d1f6bb-f48f-409c-89a2-24410ac4de85, '2026-11-26', '2026-11-26 20:15:00.000+0000',
         'debug', 0b5c1d2e-3f40-4a51-8b62-7c83d94e5f60, 412)
 USING TTL 600;
 ```
@@ -185,14 +191,15 @@ USING TTL 600;
 SELECT event_ts, event_type, latency_ms, TTL(latency_ms) AS ttl_restant_s,
        WRITETIME(latency_ms) AS ecrit_a_us
 FROM events_by_player_day
-WHERE player_id = c01f36bf-3e6d-458b-b367-c28de1b294de AND day = '2026-11-26';
+WHERE player_id = b6d1f6bb-f48f-409c-89a2-24410ac4de85 AND day = '2026-11-26';
 ```
 ```text
 event_ts            | event_type | latency_ms | ttl_restant_s | ecrit_a_us      
 --------------------+------------+------------+---------------+-----------------
-2026-11-26 20:15:00 | debug      | 412        | 600           | 1795729795592724
+2026-11-26 20:16:00 | debug      | 388        | 2             | 1795732044310034
+2026-11-26 20:15:00 | debug      | 412        | 600           | 1795732047119951
 
-(1 rows)
+(2 rows)
 ```
 
 > Demonstration courte : TTL de 5 secondes. Relancez ce SELECT apres 5 s :
@@ -200,7 +207,7 @@ event_ts            | event_type | latency_ms | ttl_restant_s | ecrit_a_us
 
 ```sql
 INSERT INTO events_by_player_day (player_id, day, event_ts, event_type, session_id, latency_ms)
-VALUES (c01f36bf-3e6d-458b-b367-c28de1b294de, '2026-11-26', '2026-11-26 20:16:00.000+0000',
+VALUES (b6d1f6bb-f48f-409c-89a2-24410ac4de85, '2026-11-26', '2026-11-26 20:16:00.000+0000',
         'debug', 0b5c1d2e-3f40-4a51-8b62-7c83d94e5f60, 388)
 USING TTL 5;
 ```
@@ -210,7 +217,7 @@ USING TTL 5;
 
 ```sql
 SELECT event_ts, TTL(latency_ms) AS ttl_restant_s FROM events_by_player_day
-WHERE player_id = c01f36bf-3e6d-458b-b367-c28de1b294de AND day = '2026-11-26';
+WHERE player_id = b6d1f6bb-f48f-409c-89a2-24410ac4de85 AND day = '2026-11-26';
 ```
 ```text
 event_ts            | ttl_restant_s
@@ -243,12 +250,12 @@ WHERE region = 'EU' AND day = '2026-11-14'
 ```text
 hour | players_online | avg_latency_ms | p95_latency_ms
 -----+----------------+----------------+---------------
-17   | 19             | 48.45          | 68.85         
-18   | 28             | 48.85          | 74.9          
-19   | 25             | 43.98          | 67.0          
-20   | 25             | 43.02          | 66.4          
-21   | 25             | 49.31          | 85.6          
-22   | 14             | 43.16          | 67.0          
+17   | 19             | 45.73          | 73.95         
+18   | 21             | 44.62          | 67.6          
+19   | 25             | 43.91          | 64.0          
+20   | 24             | 47.47          | 70.1          
+21   | 28             | 47.33          | 70.0          
+22   | 21             | 45.75          | 73.8          
 
 (6 rows)
 ```
@@ -267,13 +274,13 @@ WHERE region = 'EU' AND day >= '2026-11-16' AND day <= '2026-11-22';
 ```text
 day        | sessions | matches | purchases | crashes | revenue_cents
 -----------+----------+---------+-----------+---------+--------------
-2026-11-22 | 125      | 357     | 11        | 8       | 3289         
-2026-11-21 | 154      | 441     | 12        | 10      | 10788        
-2026-11-20 | 104      | 272     | 3         | 5       | 3297         
-2026-11-19 | 96       | 279     | 5         | 4       | 1495         
-2026-11-18 | 102      | 285     | 9         | 1       | 2491         
-2026-11-17 | 94       | 254     | 6         | 6       | 5694         
-2026-11-16 | 92       | 274     | 2         | 6       | 598          
+2026-11-22 | 130      | 365     | 5         | 5       | 2395         
+2026-11-21 | 136      | 388     | 11        | 4       | 5689         
+2026-11-20 | 91       | 225     | 9         | 3       | 2691         
+2026-11-19 | 75       | 202     | 8         | 4       | 6692         
+2026-11-18 | 103      | 281     | 8         | 7       | 3292         
+2026-11-17 | 84       | 229     | 5         | 7       | 5295         
+2026-11-16 | 75       | 213     | 2         | 7       | 598          
 
 (7 rows)
 ```
@@ -326,7 +333,7 @@ SELECT region, day, matches FROM counters_by_region_day WHERE region = 'EU' AND 
 ```text
 region | day        | matches
 -------+------------+--------
-EU     | 2026-11-23 | 3      
+EU     | 2026-11-23 | 6      
 
 (1 rows)
 ```
@@ -374,12 +381,12 @@ WHERE region = 'OCE' AND platform = 'mobile';
 ```text
 region | platform | pseudo         | country | signup_date
 -------+----------+----------------+---------+------------
-OCE    | mobile   | LuckyWizard238 | AU      | 2026-11-03 
-OCE    | mobile   | RapidNinja944  | AU      | 2025-12-15 
-OCE    | mobile   | BraveLynx987   | AU      | 2025-11-16 
-OCE    | mobile   | MightyComet325 | AU      | 2026-06-04 
-OCE    | mobile   | SilentNinja617 | AU      | 2023-11-03 
-OCE    | mobile   | GoldenShark639 | AU      | 2026-08-18 
+OCE    | mobile   | LuckyWizard238 | AU      | 2026-10-31 
+OCE    | mobile   | RapidNinja944  | AU      | 2023-12-13 
+OCE    | mobile   | BraveLynx987   | AU      | 2026-08-05 
+OCE    | mobile   | MightyComet325 | AU      | 2026-01-06 
+OCE    | mobile   | SilentNinja617 | AU      | 2026-11-15 
+OCE    | mobile   | GoldenShark639 | AU      | 2026-05-18 
 
 (6 rows)
 ```
@@ -578,12 +585,12 @@ Consistency level set to QUORUM.
 ```
 
 ```sql
-SELECT pseudo, region FROM players WHERE player_id = c01f36bf-3e6d-458b-b367-c28de1b294de;
+SELECT pseudo, region FROM players WHERE player_id = b6d1f6bb-f48f-409c-89a2-24410ac4de85;
 ```
 ```text
 pseudo        | region
 --------------+-------
-WildWizard625 | EU    
+LuckyViper947 | EU    
 
 (1 rows)
 ```
