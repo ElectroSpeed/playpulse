@@ -14,7 +14,7 @@ Ce que le script simule (detail dans le README, section "Realisme du seed") :
   5. une latence tiree d'une loi normale propre a la region et a la plateforme ;
   6. des decrocheurs dont l'activite baisse jusqu'a s'arreter (churn predictible),
      plus des joueurs que les crashs ou le lag font decrocher ("frustration") :
-     au total ~30 % des joueurs arretent avant la fin de la periode ;
+     au total ~26 % des joueurs arretent avant la fin de la periode (defaut) ;
   7. du bruit pour que ce ne soit pas trivial : fideles qui arretent d'un coup
      ou font une pause, decrocheurs qui reviennent, nouveaux inscrits.
 Tous les tirages passent par deux generateurs initialises avec --seed :
@@ -43,7 +43,9 @@ import numpy as np
 # 1. Parametres du monde simule
 # =============================================================================
 
-# Regions : part des joueurs, decalage horaire (heure locale = UTC + offset),
+# Regions : part des joueurs, decalage horaire (heure locale = UTC + offset ;
+# simplification : un decalage fixe par region, sans heure d'ete, alors que
+# JP/KR sont a +9, IN a +5h30 et l'Australie de l'Est a +11 en novembre),
 # latence ~ N(moyenne, ecart-type) en ms, pays et repartition des plateformes.
 # Les serveurs du studio sont surtout en Europe et en Amerique du Nord :
 # l'Amerique du Sud et l'Oceanie sont plus loin, donc plus lentes.
@@ -703,7 +705,7 @@ def parse_args(argv=None) -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=42, help="graine aleatoire (defaut 42)")
     parser.add_argument("--churn-share", type=float, default=0.20,
                         help="part de decrocheurs programmes (defaut 0.20) ; la frustration "
-                             "(crashs, lag) en ajoute ~8 %%, soit ~30 %% de joueurs qui arretent")
+                             "(crashs, lag) en ajoute ~6 %%, soit ~26 %% de joueurs qui arretent")
     parser.add_argument("--contact-points", default=None,
                         help="noeuds Cassandra (defaut 127.0.0.1:9042,127.0.0.1:9043)")
     parser.add_argument("--keyspace", default="playpulse")

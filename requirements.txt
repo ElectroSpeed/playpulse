@@ -12,6 +12,7 @@ numpy==2.5.5
 pandas==3.1.1
 matplotlib==3.11.2
 folium==1.0.0
+branca==0.8.2          # legende de la carte (importee directement)
 
 # Machine learning
 scikit-learn==1.9.1

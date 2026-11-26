@@ -32,10 +32,13 @@ def split_statements(text: str) -> list[tuple[list[str], str]]:
                 continue
             if not stripped:
                 continue
-        current.append(line.rstrip())
-        if stripped.upper().startswith("BEGIN"):
+        # on retire un commentaire de fin de ligne ("CONSISTENCY ONE;  -- ...")
+        code = line.split("--", 1)[0].rstrip()
+        current.append(code)
+        code = code.strip()
+        if code.upper().startswith("BEGIN"):
             in_batch = True
-        if stripped.endswith(";") and (not in_batch or stripped.upper().startswith("APPLY BATCH")):
+        if code.endswith(";") and (not in_batch or code.upper().startswith("APPLY BATCH")):
             blocks.append((comment, "\n".join(current)))
             comment, current, in_batch = [], [], False
     return blocks

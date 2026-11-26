@@ -7,8 +7,8 @@
 --
 --   Q1  Profil d'un joueur a partir de son id ............ players
 --   Q2  Historique d'un joueur pour un jour donne ......... events_by_player_day
---   Q3  Evenements d'un joueur entre deux instants ........ events_by_player_day
---   Q4  Les N derniers evenements d'un joueur ............. events_by_player_day
+--   Q3  Evenements d'un joueur entre deux instants d'un jour events_by_player_day
+--   Q4  Les N derniers evenements d'un joueur un jour donne events_by_player_day
 --   Q5  Logs de debug d'un joueur, qui expirent seuls ..... events_by_player_day (TTL)
 --   Q6  Courbe horaire joueurs connectes + latence ........ metrics_by_region_hour
 --   Q7  Parties / achats / crashs / CA par region et jour . counters_by_region_day
@@ -69,8 +69,10 @@ CREATE TABLE IF NOT EXISTS players (
 -- Q2 a Q5 - events_by_player_day : historique d'un joueur
 --   Q2  SELECT * FROM events_by_player_day WHERE player_id = ? AND day = ?;
 --   Q3  ... AND event_ts >= ? AND event_ts < ?;           (plage temporelle)
---   Q4  ... LIMIT 10;                                      (N plus recents)
+--   Q4  ... LIMIT 10;                                      (N plus recents du jour)
 --   Q5  INSERT ... (event_type = 'debug') USING TTL 600;   (logs qui expirent)
+-- (Pour "les N derniers" toutes dates confondues, on lit le jour courant puis
+--  les jours precedents jusqu'a avoir N lignes.)
 -- Cle de partition COMPOSITE (player_id, day) :
 --   * un joueur actif produit des dizaines d'evenements par jour : sans le
 --     jour, sa partition grossirait sans fin (anti-pattern "partition non
@@ -84,9 +86,10 @@ CREATE TABLE IF NOT EXISTS players (
 -- garantit des horodatages distincts pour un meme joueur (sessions sequentielles).
 -- Colonnes optionnelles (amount_eur, score...) : non renseignees quand elles
 -- n'ont pas de sens -> le seed envoie UNSET (pas de null = pas de tombstone).
--- TimeWindowCompactionStrategy : strategie dediee aux series temporelles, elle
--- regroupe les SSTables par fenetre d'un jour et supprime d'un bloc les
--- fichiers dont toutes les lignes ont expire (logs de debug avec TTL).
+-- Compaction : strategie par defaut. TimeWindowCompactionStrategy (TWCS) serait
+-- interessante pour un flux reel, ecrit dans l'ordre du temps et dont toutes
+-- les lignes expirent (TTL) : ce n'est pas le cas ici (historique charge d'un
+-- coup par le seed, evenements sans TTL melanges aux logs de debug).
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS events_by_player_day (
     player_id         uuid,
@@ -100,10 +103,7 @@ CREATE TABLE IF NOT EXISTS events_by_player_day (
     amount_eur        decimal,     -- sur purchase uniquement
     latency_ms        int,         -- latence reseau mesuree par le client
     PRIMARY KEY ((player_id, day), event_ts)
-) WITH CLUSTERING ORDER BY (event_ts DESC)
-  AND compaction = {'class': 'TimeWindowCompactionStrategy',
-                    'compaction_window_unit': 'DAYS',
-                    'compaction_window_size': 1};
+) WITH CLUSTERING ORDER BY (event_ts DESC);
 
 
 -- ---------------------------------------------------------------------------

@@ -97,7 +97,9 @@ def test_pic_du_soir_en_heure_locale_pour_chaque_region(data):
 
 def test_week_end_plus_actif(data):
     _, _, sessions, _ = data
-    per_weekday = Counter(s.start.weekday() for s in sessions)
+    # jour de la semaine en heure LOCALE du joueur (c'est la que se joue le week-end)
+    per_weekday = Counter((s.start + timedelta(hours=seed.REGIONS[s.player.region]["utc_offset"])).weekday()
+                          for s in sessions)
     weekdays = np.mean([per_weekday[d] for d in range(5)])
     weekend = np.mean([per_weekday[d] for d in (5, 6)])
     assert weekend > 1.15 * weekdays

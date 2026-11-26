@@ -7,9 +7,10 @@
 -- Les identifiants viennent du seed par defaut (--seed 42) : les UUID sont tires
 -- avec un generateur seede, ils sont donc stables d'une execution a l'autre.
 --   LuckyViper947  b6d1f6bb-f48f-409c-89a2-24410ac4de85  (EU, PC, joueur fidele)
--- Le fichier est rejouable : les donnees de demonstration ajoutees ici
--- (compteurs, joueur de test, logs de debug) sont retirees ou expirent seules,
--- et elles sont datees hors de la periode analysee (02/11 -> 22/11).
+-- Le fichier est rejouable : les donnees de demonstration ajoutees ici sont
+-- retirees (joueur de test), remises a zero (compteurs, par decrement) ou
+-- expirent seules (logs de debug), et elles sont datees hors de la periode
+-- analysee (02/11 -> 22/11).
 -- ===========================================================================
 
 USE playpulse;
@@ -54,10 +55,14 @@ WHERE player_id = b6d1f6bb-f48f-409c-89a2-24410ac4de85
 
 
 -- ---------------------------------------------------------------------------
--- 4. EXPLOITATION DU CLUSTERING ORDER : LES N DERNIERS EVENEMENTS (Q4)
+-- 4. EXPLOITATION DU CLUSTERING ORDER : LES N DERNIERS EVENEMENTS D'UN JOUR (Q4)
 --    CLUSTERING ORDER BY (event_ts DESC) : les plus recents sont en tete de
 --    partition. LIMIT 5 lit les 5 premieres lignes et s'arrete : cout
 --    constant, quelle que soit la taille de la partition.
+--    La partition est (joueur, jour) : pour "les N derniers" toutes dates
+--    confondues, l'application lit le jour courant, puis la veille, etc.,
+--    jusqu'a avoir N lignes (une session qui passe minuit UTC est a cheval
+--    sur deux partitions).
 -- ---------------------------------------------------------------------------
 SELECT event_ts, event_type, game_mode, score
 FROM events_by_player_day
@@ -95,20 +100,21 @@ SELECT event_ts, event_type, latency_ms, TTL(latency_ms) AS ttl_restant_s,
 FROM events_by_player_day
 WHERE player_id = b6d1f6bb-f48f-409c-89a2-24410ac4de85 AND day = '2026-11-26';
 
--- Demonstration courte : TTL de 5 secondes. Relancez ce SELECT apres 5 s :
--- la ligne a disparu (0 rows).
+-- Demonstration courte : TTL de 5 secondes. Le SELECT qui suit cible
+-- exactement cette ligne (cle complete) : il renvoie 1 ligne avec un TTL de
+-- 5 s au plus. Relancez-le a la main apres 5 s : 0 rows, la ligne a expire.
 INSERT INTO events_by_player_day (player_id, day, event_ts, event_type, session_id, latency_ms)
 VALUES (b6d1f6bb-f48f-409c-89a2-24410ac4de85, '2026-11-26', '2026-11-26 20:16:00.000+0000',
         'debug', 0b5c1d2e-3f40-4a51-8b62-7c83d94e5f60, 388)
 USING TTL 5;
 SELECT event_ts, TTL(latency_ms) AS ttl_restant_s FROM events_by_player_day
-WHERE player_id = b6d1f6bb-f48f-409c-89a2-24410ac4de85 AND day = '2026-11-26';
+WHERE player_id = b6d1f6bb-f48f-409c-89a2-24410ac4de85 AND day = '2026-11-26'
+  AND event_ts = '2026-11-26 20:16:00.000+0000';
 
 -- A l'expiration : la ligne n'est plus renvoyee par les lectures. Sur disque,
 -- elle devient un TOMBSTONE (marqueur de suppression), conserve
 -- gc_grace_seconds (10 jours par defaut) pour que la suppression atteigne
--- toutes les repliques, puis purge a la compaction. Avec TWCS, une fenetre
--- dont toutes les lignes ont expire est supprimee d'un bloc.
+-- toutes les repliques, puis purge lors d'une compaction.
 -- Limite : beaucoup de tombstones dans une meme partition ralentissent ses
 -- lectures -> ici chaque partition (joueur, jour) reste petite.
 
@@ -145,10 +151,11 @@ SELECT day, matches, purchases, revenue_cents
 FROM counters_by_region_day
 WHERE region = 'EU' AND day = '2026-11-23';
 
--- Plusieurs compteurs d'un coup : BEGIN COUNTER BATCH. Un UPDATE de compteur
--- est REFUSE dans un BATCH normal ("Cannot include a counter statement in a
--- logged batch") : un increment n'est pas idempotent, le batchlog pourrait le
--- rejouer et compter deux fois. Le COUNTER BATCH n'utilise donc pas de batchlog.
+-- Un UPDATE de compteur s'execute tres bien seul (ci-dessus, et dans seed.py).
+-- Pour en GROUPER plusieurs, il faut un BEGIN COUNTER BATCH : un batch normal
+-- (logged) refuse les compteurs ("Cannot include a counter statement in a
+-- logged batch"), car un increment n'est pas idempotent et le batchlog
+-- pourrait le rejouer et compter deux fois.
 BEGIN COUNTER BATCH
   UPDATE counters_by_region_day SET matches = matches + 2 WHERE region = 'EU' AND day = '2026-11-23';
   UPDATE counters_by_region_day SET matches = matches + 1 WHERE region = 'NA' AND day = '2026-11-23';
@@ -157,11 +164,16 @@ APPLY BATCH;
 SELECT region, day, matches FROM counters_by_region_day WHERE region = 'EU' AND day = '2026-11-23';
 SELECT region, day, matches FROM counters_by_region_day WHERE region = 'NA' AND day = '2026-11-23';
 
--- Nettoyage : un compteur ne se remet pas a une valeur precise et ne se
--- "re-insere" pas ; on supprime la ligne (DELETE). Autres limites : pas
--- d'INSERT, pas de TTL, pas d'index -> a reserver aux statistiques.
-DELETE FROM counters_by_region_day WHERE region = 'EU' AND day = '2026-11-23';
-DELETE FROM counters_by_region_day WHERE region = 'NA' AND day = '2026-11-23';
+-- Remise a zero de la demonstration : un compteur ne se remet pas a une
+-- valeur precise, on le DECREMENTE du meme montant (le fichier reste
+-- rejouable). On evite DELETE : Cassandra deconseille de re-incrementer un
+-- compteur supprime (les nouveaux increments peuvent etre ignores).
+-- Autres limites : pas d'INSERT, pas de TTL, pas d'index -> statistiques.
+BEGIN COUNTER BATCH
+  UPDATE counters_by_region_day SET matches = matches - 3, purchases = purchases - 1,
+         revenue_cents = revenue_cents - 499 WHERE region = 'EU' AND day = '2026-11-23';
+  UPDATE counters_by_region_day SET matches = matches - 1 WHERE region = 'NA' AND day = '2026-11-23';
+APPLY BATCH;
 
 
 -- ---------------------------------------------------------------------------
@@ -269,8 +281,9 @@ WHERE region = 'OCE' AND platform = 'mobile';
 --   DROP INDEX IF EXISTS players_platform_sai;
 --   DROP INDEX IF EXISTS players_region_sai;
 -- Pour les achats : on lit les compteurs (purchases, revenue_cents) de
--- counters_by_region_day ; pour le detail, une table purchases_by_day
--- (PRIMARY KEY ((day), event_ts, player_id)).
+-- counters_by_region_day ; pour le detail, une table purchases_by_region_day
+-- (PRIMARY KEY ((region, day), event_ts, player_id)) : les achats sont rares
+-- (~15 par region et par jour ici), la partition reste petite.
 
 
 -- ---------------------------------------------------------------------------
