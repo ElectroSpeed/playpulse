@@ -283,7 +283,7 @@ WHERE region = 'OCE' AND platform = 'mobile';
 -- Pour les achats : on lit les compteurs (purchases, revenue_cents) de
 -- counters_by_region_day ; pour le detail, une table purchases_by_region_day
 -- (PRIMARY KEY ((region, day), event_ts, player_id)) : les achats sont rares
--- (~15 par region et par jour ici), la partition reste petite.
+-- (au plus une dizaine par jour en EU ici), la partition reste petite.
 
 
 -- ---------------------------------------------------------------------------

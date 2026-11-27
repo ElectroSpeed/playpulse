@@ -65,7 +65,14 @@
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
+// Les textes venant du serveur sont echappes avant d'etre inseres dans la page
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let hourlyChart, dailyChart;
+if (typeof Chart === "undefined") {
+  document.addEventListener("DOMContentLoaded", () => {
+    $("kpis").insertAdjacentHTML("beforebegin", '<p class="error">Chart.js n’a pas pu être chargé (connexion internet nécessaire pour le CDN) : les graphiques ne s’afficheront pas, les données restent disponibles.</p>');
+  });
+}
 
 async function getJSON(url) {
   const res = await fetch(url);
@@ -116,28 +123,33 @@ async function loadRegion() {
         y: { title: { display: true, text: "Parties" }, beginAtZero: true },
         y2: { position: "right", title: { display: true, text: "Achats et crashs" }, grid: { drawOnChartArea: false }, beginAtZero: true } } },
     });
-  } catch (e) { $("kpis").innerHTML = `<p class="error">Erreur : ${e.message}</p>`; }
+  } catch (e) { $("kpis").innerHTML = `<p class="error">Erreur : ${esc(e.message)}</p>`; }
 }
 
 async function loadAtRisk() {
   try {
     const rows = await getJSON("/api/players/at-risk?limit=10");
-    $("atrisk").innerHTML = rows.map(r => `<tr class="clickable" data-id="${r.player_id}"><td>${r.pseudo}</td><td>${r.region}</td><td>${r.platform}</td><td>${(r.churn_probability * 100).toFixed(0)} %</td></tr>`).join("");
+    $("atrisk").innerHTML = rows.map(r => `<tr class="clickable" data-id="${esc(r.player_id)}"><td>${esc(r.pseudo)}</td><td>${esc(r.region)}</td><td>${esc(r.platform)}</td><td>${(r.churn_probability * 100).toFixed(0)} %</td></tr>`).join("");
     document.querySelectorAll("#atrisk tr").forEach(tr => tr.addEventListener("click", () => { $("pid").value = tr.dataset.id; loadRisk(); }));
     if (rows.length && !$("pid").value) { $("pid").value = rows[0].player_id; loadRisk(); }   // panneau rempli d'emblee
-  } catch (e) { $("atrisk").innerHTML = `<tr><td colspan="4" class="error">${e.message}</td></tr>`; }
+  } catch (e) { $("atrisk").innerHTML = `<tr><td colspan="4" class="error">${esc(e.message)}</td></tr>`; }
 }
 
 async function loadRisk() {
   const pid = $("pid").value.trim() || $("pid").placeholder;
   try {
-    const r = await getJSON(`/api/players/${pid}/churn-risk`);
-    const top = r.explanation.slice(0, 4).map(e => `<tr><td><code>${e.feature}</code></td><td>${e.value}</td><td>${e.contribution > 0 ? "+" : ""}${e.contribution} (${e.contribution > 0 ? "augmente" : "diminue"} le risque)</td></tr>`).join("");
-    $("risk").innerHTML = `<p><b>${r.pseudo}</b> · ${r.region} · ${r.platform} — probabilité de churn sur les 5 prochains jours :
-      <span class="risk ${r.risk_level}">${(r.churn_probability * 100).toFixed(1)} % (risque ${r.risk_level})</span></p>
+    const r = await getJSON(`/api/players/${encodeURIComponent(pid)}/churn-risk`);
+    const who = `<b>${esc(r.pseudo)}</b> · ${esc(r.region)} · ${esc(r.platform)}`;
+    if (r.churn_probability === null) {            // inscrit trop recemment pour etre note
+      $("risk").innerHTML = `<p>${who} — <span class="risk moyen">${esc(r.risk_level)}</span></p><p class="kpi l">${esc(r.message)}</p>`;
+      return;
+    }
+    const top = r.explanation.slice(0, 4).map(e => `<tr><td><code>${esc(e.feature)}</code></td><td>${esc(e.value)}</td><td>${e.contribution > 0 ? "+" : ""}${esc(e.contribution)} (${e.contribution > 0 ? "augmente" : "diminue"} le risque)</td></tr>`).join("");
+    $("risk").innerHTML = `<p>${who} — probabilité de churn sur les 5 prochains jours :
+      <span class="risk ${esc(r.risk_level)}">${(r.churn_probability * 100).toFixed(1)} % (risque ${esc(r.risk_level)})</span></p>
       <table><thead><tr><th>Facteur</th><th>Valeur</th><th>Contribution</th></tr></thead><tbody>${top}</tbody></table>
-      <p class="kpi l">Fenêtre observée : ${r.window.start} → ${r.window.end}. Modèle : ${r.model.type}.</p>`;
-  } catch (e) { $("risk").innerHTML = `<p class="error">Erreur : ${e.message}</p>`; }
+      <p class="kpi l">Fenêtre observée : ${esc(r.window.start)} → ${esc(r.window.end)}. Modèle : ${esc(r.model.type)}.</p>`;
+  } catch (e) { $("risk").innerHTML = `<p class="error">Erreur : ${esc(e.message)}</p>`; }
 }
 
 $("region").addEventListener("change", loadRegion);

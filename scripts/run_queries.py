@@ -16,6 +16,17 @@ sys.path.insert(0, str(ROOT / "ingest"))
 from db import get_session  # noqa: E402
 
 
+def strip_comment(line: str) -> str:
+    """Retire un commentaire de fin de ligne ('--'), sauf s'il est dans une chaine '...'."""
+    in_string = False
+    for i, char in enumerate(line):
+        if char == "'":
+            in_string = not in_string
+        elif not in_string and line.startswith("--", i):
+            return line[:i]
+    return line
+
+
 def split_statements(text: str) -> list[tuple[list[str], str]]:
     """Decoupe le fichier CQL en (lignes de commentaire, requete).
 
@@ -33,7 +44,7 @@ def split_statements(text: str) -> list[tuple[list[str], str]]:
             if not stripped:
                 continue
         # on retire un commentaire de fin de ligne ("CONSISTENCY ONE;  -- ...")
-        code = line.split("--", 1)[0].rstrip()
+        code = strip_comment(line).rstrip()
         current.append(code)
         code = code.strip()
         if code.upper().startswith("BEGIN"):

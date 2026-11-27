@@ -355,7 +355,9 @@ curl "http://127.0.0.1:5000/api/regions/OCE/metrics?day=2026-11-21"
 curl "http://127.0.0.1:5000/api/players/b6d1f6bb-f48f-409c-89a2-24410ac4de85/churn-risk"
 ```
 
-- **Calcul en direct** : l'API recalcule les features du joueur avec les mêmes règles que le notebook. Un test vérifie que la probabilité obtenue est identique à celle du notebook pour 40 joueurs.
+- **Calcul en direct** : l'API recalcule les features du joueur avec les mêmes règles que le notebook. Un test vérifie que la probabilité obtenue est identique à celle du notebook, à 0,001 près, pour au moins 30 des 40 premiers joueurs. Ne sont pas comparés les joueurs sans aucune session sur la fenêtre : leur latence manquante est remplacée par la moyenne de la région, alors que le notebook prend la médiane.
+- **Nouveaux joueurs** : un joueur inscrit pendant les 5 derniers jours n'est pas noté (`"risk_level": "nouveau joueur"`), comme dans le notebook.
+- **Connexion internet** : le tableau de bord charge Chart.js depuis un CDN. Hors ligne, il affiche un message d'avertissement, et les captures de `docs/img/` servent de plan B.
 - **Erreurs** : une entrée invalide renvoie un JSON d'erreur clair. Région inconnue : 404. Date mal formée ou hors période : 400. Identifiant qui n'est pas un UUID : 400.
 
 ![Tableau de bord PlayPulse](docs/img/dashboard.png)

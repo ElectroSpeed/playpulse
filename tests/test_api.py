@@ -44,6 +44,17 @@ def test_churn_risk_erreurs(client):
     assert client.get("/api/players/00000000-0000-4000-8000-00000000dead/churn-risk").status_code == 404
 
 
+def test_nouveau_joueur_non_note(client):
+    """Comme dans le notebook, un inscrit des 5 derniers jours n'est pas note."""
+    sys.path.insert(0, str(ROOT / "ingest"))
+    import seed
+    args = seed.parse_args([])
+    players, _, _ = seed.generate(args)
+    newcomer = next(p for p in players if p.signup_index >= args.days - 5)
+    body = client.get(f"/api/players/{newcomer.player_id}/churn-risk").get_json()
+    assert body["churn_probability"] is None and body["risk_level"] == "nouveau joueur"
+
+
 def test_joueurs_a_risque_region_na_preservee(client):
     """Piege pandas : la chaine "NA" (Amerique du Nord) ne doit pas devenir NaN."""
     res = client.get("/api/players/at-risk?limit=50")

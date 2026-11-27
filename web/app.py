@@ -166,8 +166,19 @@ def churn_risk(player_id: str):
     if player is None:
         abort(404, "joueur inconnu")
 
-    # Meme fenetre que le scoring du notebook : les N derniers jours de la periode
+    # Comme dans le notebook : un joueur inscrit pendant les derniers jours n'a pas
+    # assez d'historique pour etre note -> pas de score, parcours d'accueil.
     window_end = datetime.combine(END + timedelta(days=1), time.min)
+    if player.signup_date.date() >= (window_end - timedelta(days=MODEL["target_days"])).date():
+        return jsonify({
+            "player_id": str(pid), "pseudo": player.pseudo, "region": player.region,
+            "platform": player.platform, "country": player.country,
+            "churn_probability": None, "risk_level": "nouveau joueur",
+            "message": f"inscrit le {player.signup_date.date()} : trop recent pour etre note "
+                       "(parcours d'accueil dedie, comme dans le notebook)",
+        })
+
+    # Meme fenetre que le scoring du notebook : les N derniers jours de la periode
     window_start = window_end - timedelta(days=MODEL["window_days"])
     days = [(window_start + timedelta(days=i)).date() for i in range(MODEL["window_days"])]
     results = execute_concurrent_with_args(session, stmts["events"], [(pid, d) for d in days])
@@ -178,7 +189,8 @@ def churn_risk(player_id: str):
         features["avg_latency_ms"] = region_latency()[player.region]
     x = pd.DataFrame([features])[MODEL["features"]]
     proba = float(MODEL["model"].predict_proba(x)[0, 1])
-    level = "faible" if proba < 0.3 else "moyen" if proba < 0.6 else "eleve"
+    # memes bornes que pd.cut dans le notebook : ]0 ; 0,3] faible, ]0,3 ; 0,6] moyen, au-dela eleve
+    level = "faible" if proba <= 0.3 else "moyen" if proba <= 0.6 else "eleve"
     return jsonify({
         "player_id": str(pid), "pseudo": player.pseudo, "region": player.region,
         "platform": player.platform, "country": player.country,

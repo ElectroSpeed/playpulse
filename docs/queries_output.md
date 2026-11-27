@@ -199,7 +199,7 @@ WHERE player_id = b6d1f6bb-f48f-409c-89a2-24410ac4de85 AND day = '2026-11-26';
 ```text
 event_ts            | event_type | latency_ms | ttl_restant_s | ecrit_a_us      
 --------------------+------------+------------+---------------+-----------------
-2026-11-26 20:15:00 | debug      | 412        | 600           | 1795733795333029
+2026-11-26 20:15:00 | debug      | 412        | 600           | 1795743980061351
 
 (1 rows)
 ```
@@ -561,7 +561,7 @@ GoldenShark639 | OCE    | mobile
 > Pour les achats : on lit les compteurs (purchases, revenue_cents) de
 > counters_by_region_day ; pour le detail, une table purchases_by_region_day
 > (PRIMARY KEY ((region, day), event_ts, player_id)) : les achats sont rares
-> (~15 par region et par jour ici), la partition reste petite.
+> (au plus une dizaine par jour en EU ici), la partition reste petite.
 > 11. NIVEAUX DE COHERENCE (demonstration complete : scripts/replication_demo.sh)
 > RF = 2, QUORUM = 2 repliques. Les 2 noeuds sont en ligne : QUORUM repond.
 > Avec un noeud arrete, ONE repond toujours, QUORUM echoue en lecture comme
