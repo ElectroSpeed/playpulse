@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlayPulse – Tableau de bord</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root { --ink:#14213D; --paper:#F7F5F0; --card:#FFFDF9; --line:#E2DDD2; --muted:#4A5568; --teal:#0E7C7B; --orange:#B4560B; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+  header { background: var(--ink); color: var(--paper); padding: 18px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+  header h1 { margin: 0; font-size: 22px; }
+  header p { margin: 0; color: #C9D3E0; font-size: 13px; }
+  main { max-width: 1200px; margin: 0 auto; padding: 20px 16px 40px; display: grid; gap: 18px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+  header label { color: #C9D3E0; }
+  .subtitle { margin: 0; font-size: 18px; font-weight: 600; }
+  .subtitle span { color: var(--muted); font-weight: 400; font-size: 14px; }
+  select, input, button { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
+  button { background: var(--teal); color: #fff; border-color: var(--teal); cursor: pointer; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .card h2 { margin: 0 0 10px; font-size: 17px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .kpi .v { font-size: 26px; font-weight: 700; color: var(--teal); }
+  .kpi .l { font-size: 13px; color: var(--muted); }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+  .chart { position: relative; height: 300px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  tr.clickable { cursor: pointer; } tr.clickable:hover { background: #EEF5F4; }
+  .risk { font-weight: 700; } .eleve { color: var(--orange); } .moyen { color: #8A6A00; } .faible { color: var(--teal); }
+  .error { color: var(--orange); }
+  code { font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>PlayPulse · tableau de bord</h1><p>Données lues en direct dans Cassandra · période du {{ start }} au {{ end }}</p></div>
+  <div class="controls">
+    <label>Région<select id="region">{% for r in regions %}<option value="{{ r }}">{{ r }}</option>{% endfor %}</select></label>
+    <label>Jour<input id="day" type="date" min="{{ start }}" max="{{ end }}" value="{{ end }}"></label>
+  </div>
+</header>
+<main>
+  <p class="subtitle" id="subtitle"></p>
+  <section class="kpis" id="kpis" aria-live="polite"></section>
+  <section class="grid2">
+    <div class="card"><h2>Joueurs connectés et latence, par heure locale</h2><div class="chart"><canvas id="hourly" aria-label="Courbe horaire des joueurs connectés et de la latence"></canvas></div></div>
+    <div class="card"><h2>Parties, achats et crashs par jour</h2><div class="chart"><canvas id="daily" aria-label="Compteurs quotidiens de la région"></canvas></div></div>
+  </section>
+  <section class="grid2">
+    <div class="card">
+      <h2>Joueurs encore actifs les plus à risque</h2>
+      <table><thead><tr><th>Pseudo</th><th>Région</th><th>Plateforme</th><th>Risque</th></tr></thead><tbody id="atrisk"></tbody></table>
+      <p class="kpi l">Cliquez sur une ligne pour détailler le risque.</p>
+    </div>
+    <div class="card">
+      <h2>Risque de churn d’un joueur</h2>
+      <div class="controls"><label style="flex:1">Identifiant du joueur (UUID)<input id="pid" placeholder="b6d1f6bb-f48f-409c-89a2-24410ac4de85"></label><button id="go">Calculer</button></div>
+      <div id="risk" style="margin-top:12px"></div>
+    </div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let hourlyChart, dailyChart;
+
+async function getJSON(url) {
+  const res = await fetch(url);
+  const body = await res.json();
+  if (!res.ok) throw new Error(body.error || res.statusText);
+  return body;
+}
+
+function kpi(label, value) {
+  return `<div class="card kpi"><div class="v">${value}</div><div class="l">${label}</div></div>`;
+}
+
+async function loadRegion() {
+  const region = $("region").value, day = $("day").value;
+  try {
+    const d = await getJSON(`/api/regions/${region}/metrics?day=${day}`);
+    const t = d.day_totals || {};
+    const dayFr = new Date(d.day + "T00:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+    $("subtitle").innerHTML = `Région ${region} · ${dayFr} <span>(heure locale UTC${d.utc_offset >= 0 ? "+" : ""}${d.utc_offset})</span>`;
+    $("kpis").innerHTML = kpi("sessions", t.sessions ?? 0) + kpi("parties", t.matches ?? 0)
+      + kpi("achats", t.purchases ?? 0) + kpi("crashs", t.crashes ?? 0) + kpi("chiffre d’affaires", `${(t.revenue_eur ?? 0).toFixed(2)} €`)
+      + kpi("pic de joueurs connectés", Math.max(...d.hourly.map(h => h.players_online)));
+    const byLocal = [...d.hourly].sort((a, b) => a.hour_local - b.hour_local);
+    hourlyChart?.destroy();
+    hourlyChart = new Chart($("hourly"), {
+      data: { labels: byLocal.map(h => `${h.hour_local}h`), datasets: [
+        { type: "bar", label: "Joueurs connectés", data: byLocal.map(h => h.players_online), backgroundColor: "#0E7C7B99", yAxisID: "y" },
+        { type: "line", label: "Latence moyenne (ms)", data: byLocal.map(h => h.avg_latency_ms), borderColor: "#B4560B", yAxisID: "y2", spanGaps: true },
+        { type: "line", label: "Latence p95 (ms)", data: byLocal.map(h => h.p95_latency_ms), borderColor: "#14213D", borderDash: [5, 4], yAxisID: "y2", spanGaps: true },
+      ]},
+      options: { maintainAspectRatio: false, scales: {
+        x: { title: { display: true, text: `Heure locale (UTC${d.utc_offset >= 0 ? "+" : ""}${d.utc_offset})` } },
+        y: { title: { display: true, text: "Joueurs connectés" }, beginAtZero: true },
+        y2: { position: "right", title: { display: true, text: "Latence (ms)" }, grid: { drawOnChartArea: false }, beginAtZero: true } } },
+    });
+    dailyChart?.destroy();
+    // Parties en barres (axe de gauche), achats et crashs en courbes (axe de droite,
+    // car 10 a 50 fois moins nombreux) ; le jour choisi est mis en evidence.
+    dailyChart = new Chart($("daily"), {
+      data: { labels: d.daily.map(x => x.day.slice(8) + "/" + x.day.slice(5, 7)), datasets: [
+        { type: "bar", label: "Parties", data: d.daily.map(x => x.matches), yAxisID: "y",
+          backgroundColor: d.daily.map(x => x.day === d.day ? "#0E7C7B" : "#0E7C7B66") },
+        { type: "line", label: "Achats", data: d.daily.map(x => x.purchases), yAxisID: "y2", borderColor: "#14213D", backgroundColor: "#14213D" },
+        { type: "line", label: "Crashs", data: d.daily.map(x => x.crashes), yAxisID: "y2", borderColor: "#B4560B", backgroundColor: "#B4560B" },
+      ]},
+      options: { maintainAspectRatio: false, scales: {
+        x: { title: { display: true, text: "Jour (le jour choisi est en couleur pleine)" } },
+        y: { title: { display: true, text: "Parties" }, beginAtZero: true },
+        y2: { position: "right", title: { display: true, text: "Achats et crashs" }, grid: { drawOnChartArea: false }, beginAtZero: true } } },
+    });
+  } catch (e) { $("kpis").innerHTML = `<p class="error">Erreur : ${e.message}</p>`; }
+}
+
+async function loadAtRisk() {
+  try {
+    const rows = await getJSON("/api/players/at-risk?limit=10");
+    $("atrisk").innerHTML = rows.map(r => `<tr class="clickable" data-id="${r.player_id}"><td>${r.pseudo}</td><td>${r.region}</td><td>${r.platform}</td><td>${(r.churn_probability * 100).toFixed(0)} %</td></tr>`).join("");
+    document.querySelectorAll("#atrisk tr").forEach(tr => tr.addEventListener("click", () => { $("pid").value = tr.dataset.id; loadRisk(); }));
+    if (rows.length && !$("pid").value) { $("pid").value = rows[0].player_id; loadRisk(); }   // panneau rempli d'emblee
+  } catch (e) { $("atrisk").innerHTML = `<tr><td colspan="4" class="error">${e.message}</td></tr>`; }
+}
+
+async function loadRisk() {
+  const pid = $("pid").value.trim() || $("pid").placeholder;
+  try {
+    const r = await getJSON(`/api/players/${pid}/churn-risk`);
+    const top = r.explanation.slice(0, 4).map(e => `<tr><td><code>${e.feature}</code></td><td>${e.value}</td><td>${e.contribution > 0 ? "+" : ""}${e.contribution} (${e.contribution > 0 ? "augmente" : "diminue"} le risque)</td></tr>`).join("");
+    $("risk").innerHTML = `<p><b>${r.pseudo}</b> · ${r.region} · ${r.platform} — probabilité de churn sur les 5 prochains jours :
+      <span class="risk ${r.risk_level}">${(r.churn_probability * 100).toFixed(1)} % (risque ${r.risk_level})</span></p>
+      <table><thead><tr><th>Facteur</th><th>Valeur</th><th>Contribution</th></tr></thead><tbody>${top}</tbody></table>
+      <p class="kpi l">Fenêtre observée : ${r.window.start} → ${r.window.end}. Modèle : ${r.model.type}.</p>`;
+  } catch (e) { $("risk").innerHTML = `<p class="error">Erreur : ${e.message}</p>`; }
+}
+
+$("region").addEventListener("change", loadRegion);
+$("day").addEventListener("change", loadRegion);
+$("go").addEventListener("click", loadRisk);
+loadRegion(); loadAtRisk();
+</script>
+</body>
+</html>
