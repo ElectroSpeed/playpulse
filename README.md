@@ -29,25 +29,27 @@ Il **prédit l'abandon des joueurs** (churn) avec scikit-learn et se termine par
 10. [Résultats de l'analyse](#résultats-de-lanalyse)
 11. [Modèle de churn et recommandation](#modèle-de-churn-et-recommandation)
 12. [Reproductibilité](#reproductibilité)
-13. [Comparaison avec MongoDB](#comparaison-avec-mongodb)
-14. [Difficultés et axes d'amélioration](#difficultés-et-axes-damélioration)
-15. [Usage de l'IA générative](#usage-de-lia-générative)
+13. [Bonus : API Flask et tableau de bord](#bonus--api-flask-et-tableau-de-bord)
+14. [Comparaison avec MongoDB](#comparaison-avec-mongodb)
+15. [Difficultés et axes d'amélioration](#difficultés-et-axes-damélioration)
+16. [Usage de l'IA générative](#usage-de-lia-générative)
 
 ---
 
 ## Équipe et rôles
 
-Le sujet prévoit des binômes. Ce projet a été réalisé **seul** : l'auteur a pris en charge chaque partie et peut l'expliquer en entier.
+Auteur : **Thomas ESPOSITO** (GitHub : ElectroSpeed). Le sujet prévoit des binômes. Ce projet a été réalisé **seul** : l'auteur a pris en charge chaque partie et peut l'expliquer en entier.
 La version initiale du dépôt a été produite pendant une seule session de travail assistée par IA (voir [Usage de l'IA générative](#usage-de-lia-générative)) : les premiers commits sont donc rapprochés dans le temps. Les vérifications et modifications suivantes sont commitées au fil de l'eau.
 
 | Rôle demandé par le sujet | Responsable | Fichiers principaux |
 |---|---|---|
-| Modèle CQL (query-first, clés, requêtes) | [Prénom NOM] | `cql/schema.cql`, `cql/queries.cql` |
-| Cluster (Docker, réplication, cohérence) | [Prénom NOM] | `docker-compose.yml`, `scripts/cluster.sh`, `scripts/replication_demo.sh` |
-| Ingestion (génération, insertion) | [Prénom NOM] | `ingest/seed.py`, `ingest/db.py`, `tests/test_seed.py` |
-| Analyse (pandas, graphiques, export JSON) | [Prénom NOM] | `notebooks/01_analyse.ipynb`, `ingest/export_json.py` |
-| Carte (Folium) | [Prénom NOM] | `notebooks/01_analyse.ipynb` §6, `output/carte_regions.html` |
-| Machine learning (churn) | [Prénom NOM] | `notebooks/02_churn.ipynb` |
+| Modèle CQL (query-first, clés, requêtes) | Thomas ESPOSITO | `cql/schema.cql`, `cql/queries.cql` |
+| Cluster (Docker, réplication, cohérence) | Thomas ESPOSITO | `docker-compose.yml`, `scripts/cluster.sh`, `scripts/replication_demo.sh` |
+| Ingestion (génération, insertion) | Thomas ESPOSITO | `ingest/seed.py`, `ingest/db.py`, `tests/test_seed.py` |
+| Analyse (pandas, graphiques, export JSON) | Thomas ESPOSITO | `notebooks/01_analyse.ipynb`, `ingest/export_json.py` |
+| Carte (Folium) | Thomas ESPOSITO | `notebooks/01_analyse.ipynb` §6, `output/carte_regions.html` |
+| Machine learning (churn) | Thomas ESPOSITO | `notebooks/02_churn.ipynb` |
+| Bonus : API Flask et tableau de bord | Thomas ESPOSITO | `web/app.py`, `web/templates/dashboard.html`, `tests/test_api.py` |
 
 ## Structure du dépôt
 
@@ -77,7 +79,12 @@ playpulse/
 │   ├── seed_manifest.json        paramètres du jeu de données (période, graine...)
 │   ├── churn_model.joblib        modèle entraîné
 │   └── churn_scores.csv          risque de churn des joueurs
-├── tests/test_seed.py            13 tests du générateur (reproductibilité et réalisme)
+├── web/
+│   ├── app.py                    bonus : API Flask (2 routes du sujet) + tableau de bord
+│   └── templates/dashboard.html  tableau de bord Chart.js
+├── tests/
+│   ├── test_seed.py              13 tests du générateur (reproductibilité et réalisme)
+│   └── test_api.py               5 tests de l'API (ignorés si le cluster est arrêté)
 └── docs/
     ├── soutenance.md             réponses aux 10 questions du jury, plan de la démonstration
     ├── queries_output.md         sortie commentée de queries.cql
@@ -137,7 +144,8 @@ Depuis la racine du dépôt, avec l'environnement virtuel activé :
 | 5 | `jupyter nbconvert --to notebook --execute --inplace notebooks/01_analyse.ipynb` | analyse, graphiques, carte, export JSON | environ 30 s |
 | 6 | `jupyter nbconvert --to notebook --execute --inplace notebooks/02_churn.ipynb` | modèle de churn | environ 15 s |
 | 7 | `python ingest/export_json.py` puis `python -m json.tool output/stats_regions.json` | export seul et vérification | 1 s |
-| 8 | `python -m pytest -q` | tests du générateur (sans Cassandra) | 1 s |
+| 8 | `python -m pytest -q` | 18 tests : générateur (sans Cassandra) et API | 5 s |
+| 9 | `python web/app.py` puis http://127.0.0.1:5000 | bonus : API et tableau de bord | — |
 
 - **`--reset` est indispensable pour rejouer le seed** : il vide les tables avant d'insérer. Sans lui, les compteurs s'additionneraient, car un `UPDATE n = n + x` n'est pas idempotent. Le script prévient s'il trouve déjà des compteurs.
 - `python ingest/seed.py --dry-run` génère et affiche les statistiques sans toucher à Cassandra.
@@ -323,7 +331,34 @@ Neuf graphiques commentés (G1 à G9) ; **G2 montre les pics horaires en heure l
 - **Modèle** : graine 42 pour la séparation train/test, la validation croisée et la régression logistique.
 - **Environnement** : versions Python figées (`requirements.txt`) ; image `cassandra:5.0.9` ; mémoire bornée (`MAX_HEAP_SIZE=768M`, `HEAP_NEWSIZE=128M`).
 - **Scripts** : les `.sh` sont forcés en fins de ligne LF (`.gitattributes`) pour tourner sous Windows comme dans les conteneurs Linux.
-- **Vérification** : `python -m pytest -q` lance 13 tests qui contrôlent la reproductibilité et le réalisme. La validation complète, partie de zéro (volumes Docker supprimés), est décrite dans `docs/soutenance.md`.
+- **Vérification** : `python -m pytest -q` lance 18 tests. 13 contrôlent la reproductibilité et le réalisme du générateur, 5 vérifient l'API : même probabilité de churn que le notebook, erreurs 400/404, région « NA » préservée. La validation complète, partie de zéro (volumes Docker supprimés), est décrite dans `docs/soutenance.md`.
+
+## Bonus : API Flask et tableau de bord
+
+```powershell
+python web/app.py
+```
+
+Le serveur écoute sur http://127.0.0.1:5000 (machine locale uniquement). Le cluster doit tourner et le notebook `02_churn` avoir été exécuté une fois, car il écrit `output/churn_model.joblib`.
+
+| Route | Rôle | Lecture Cassandra |
+|---|---|---|
+| `GET /api/regions/<region>/metrics?day=AAAA-MM-JJ` | courbe horaire du jour (joueurs connectés, latence moyenne et p95, heure UTC et locale) et compteurs de toute la période | 1 partition `(region, day)` + 1 partition `region` |
+| `GET /api/players/<player_id>/churn-risk` | probabilité de churn sur les 5 prochains jours, niveau de risque, features et contribution de chaque facteur | 1 partition `players` + 16 partitions `(player_id, day)` |
+| `GET /api/players/at-risk?limit=10` | joueurs encore actifs les plus à risque, d'après les scores du notebook | — (fichier `output/churn_scores.csv`) |
+| `GET /` | tableau de bord Chart.js | via les routes ci-dessus |
+
+Exemples :
+
+```powershell
+curl "http://127.0.0.1:5000/api/regions/OCE/metrics?day=2026-11-21"
+curl "http://127.0.0.1:5000/api/players/b6d1f6bb-f48f-409c-89a2-24410ac4de85/churn-risk"
+```
+
+- **Calcul en direct** : l'API recalcule les features du joueur avec les mêmes règles que le notebook. Un test vérifie que la probabilité obtenue est identique à celle du notebook pour 40 joueurs.
+- **Erreurs** : une entrée invalide renvoie un JSON d'erreur clair. Région inconnue : 404. Date mal formée ou hors période : 400. Identifiant qui n'est pas un UUID : 400.
+
+![Tableau de bord PlayPulse](docs/img/dashboard.png)
 
 ## Comparaison avec MongoDB
 

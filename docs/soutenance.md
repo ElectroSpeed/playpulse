@@ -23,6 +23,7 @@ Avant la soutenance : ouvrir Docker Desktop, un terminal Git Bash à la racine d
 | 3:00 | `./scripts/replication_demo.sh quick` | nœud arrêté : ONE répond, QUORUM échoue en lecture **et** en écriture |
 | 4:30 | Jupyter : `01_analyse.ipynb`, graphique G2, puis `output/carte_regions.html` | pics du soir en heure locale, carte (taille = actifs, couleur = latence) |
 | 5:30 | Jupyter : `02_churn.ipynb`, tableau des résultats, joueurs actifs, coefficients | le modèle bat la baseline ; sa limite honnête sur les joueurs actifs |
+| 6:30 | Bonus, s'il reste du temps : `python web/app.py`, puis http://127.0.0.1:5000 | tableau de bord en direct ; clic sur un joueur à risque, qui affiche ses facteurs |
 
 **Plan B** si Docker est lent : les sorties sont déjà enregistrées dans `docs/validation/`, `docs/queries_output.md` et `docs/replication_demo_output.txt`, et les notebooks sont rendus exécutés.
 
@@ -199,6 +200,9 @@ Avant la soutenance : ouvrir Docker Desktop, un terminal Git Bash à la racine d
 | `notebooks/01_analyse.ipynb` | qualité, indicateurs, 9 graphiques, carte, JSON | `load_partitions` (lectures concurrentes), définition de la rétention |
 | `notebooks/02_churn.ipynb` | annexe B, étapes 1 à 10 | coupure du 18/11, `build_features`, preuve anti-fuite, stratification, rappel, joueurs actifs |
 | `tests/test_seed.py` | 13 tests du générateur | reproductibilité, pic local, sessions cohérentes |
+| `tests/test_api.py` | 5 tests de l'API (ignorés si le cluster est arrêté) | même score que le notebook, erreurs 400/404, piège « NA » de pandas |
+| `web/app.py` | bonus : API Flask (2 routes du sujet) + tableau de bord | requêtes préparées par partition, features recalculées comme dans le notebook, `keep_default_na=False` |
+| `web/templates/dashboard.html` | tableau de bord Chart.js | appels `fetch` vers l'API, axes secondaires, mise en évidence du jour choisi |
 | `output/` | carte, JSON, manifeste, modèle, scores | `seed_manifest.json` relu par les notebooks |
 
 ## 4. Autres questions probables
@@ -211,4 +215,5 @@ Avant la soutenance : ouvrir Docker Desktop, un terminal Git Bash à la racine d
 - **Pourquoi le jour UTC dans `day` ?** C'est la convention serveur, unique pour toutes les régions. L'analyse reconvertit en heure locale.
 - **Pourquoi `class_weight="balanced"` ?** Les churners sont minoritaires (26 %). On leur donne plus de poids pour augmenter le rappel.
 - **Pourquoi standardiser ?** La régression logistique est sensible à l'échelle, et les coefficients deviennent comparables (effet d'un écart-type).
+- **Pourquoi `keep_default_na=False` dans l'API ?** Sinon, pandas lit la chaîne « NA » (Amérique du Nord) comme une valeur manquante : l'API renvoyait `NaN`, ce qui n'est pas du JSON valide. Bug trouvé en testant le tableau de bord, puis couvert par un test.
 - **Le modèle est-il utilisable tel quel ?** Non. Il est utile pour prioriser une relance peu coûteuse, mais modeste sur les joueurs encore actifs (F1 0,32 en validation croisée). Il faudrait le ré-entraîner sur de vraies données et le mesurer par un test A/B.
