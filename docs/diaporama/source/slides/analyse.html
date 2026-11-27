@@ -1,0 +1,17 @@
+<section id="analyse">
+<div class="head">
+<p class="eyebrow">§3.3 Analyse et carte</p>
+<h2>Un rythme local, une qualité de service inégale</h2>
+</div>
+<div class="row">
+<img class="shot rise" src="../img/g2_pics_horaires_local.png" alt="Graphique G2 : part des sessions par heure locale, pic de 18h à 23h dans les 5 régions" style="width:816px;height:400px">
+<img class="shot rise d1" src="../img/carte_regions.png" alt="Carte Folium : joueurs actifs sur 7 jours et latence moyenne par pays" style="width:816px;height:400px">
+</div>
+<div class="grid3" style="grid-template-columns:1fr 1fr 1fr 1fr">
+<div class="kpi rise d2"><p class="num">141</p><p class="label">joueurs actifs par jour, −23 % en 3 semaines</p></div>
+<div class="kpi rise d2"><p class="num">54 %</p><p class="label">rétention J+7 (EU 56 %, OCE 36 %)</p></div>
+<div class="kpi rise d3"><p class="bad">4,3 %</p><p class="label">des parties crashent sur mobile, contre 0,95 % sur PC</p></div>
+<div class="kpi rise d3"><p class="bad">187 ms</p><p class="label">de latence p95 en Océanie, contre 75 ms en EU</p></div>
+</div>
+<aside>Les données sont chargées depuis Cassandra partition par partition : 6 300 lectures en parallèle, en 3 secondes, sans ALLOW FILTERING. Après nettoyage des latences invalides (0,4 %), les sessions sont cohérentes à 100 %. Le graphique G2 montre le pic du soir en heure locale dans les 5 régions : entre 59 et 64 % des sessions démarrent entre 18h et 23h. La carte Folium montre en taille les joueurs actifs sur 7 jours et en couleur la latence moyenne : vert en Europe, rouge en Océanie. Les régions lentes retiennent moins bien leurs joueurs, et le client mobile plante 4 fois plus. L’export JSON des statistiques par région est validé par json.tool.</aside>
+</section>

@@ -1,0 +1,365 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>PlayPulse – Soutenance</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+@page { size: 1920px 1080px; margin: 0; }
+* { margin: 0; } body { font: 32px/1.2 sans-serif; }
+body > section { width: 1920px; height: 1080px; overflow: hidden; box-sizing: border-box; position: relative;
+                  page-break-after: always; break-after: page; }
+aside { display: none; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; border: solid #0003; border-width: 2px 0 0 2px; }
+th, td { padding: .35em .6em; text-align: left; border: solid #0003; border-width: 0 2px 2px 0; }
+</style><style>:root {
+  --ink: #14213D;
+  --paper: #F7F5F0;
+  --card: #FFFDF9;
+  --line: #E2DDD2;
+  --muted: #4A5568;
+  --teal: #0E7C7B;
+  --teal-light: #5CC8C2;
+  --orange: #B4560B;
+  --orange-light: #F2A65A;
+  --code: #E8F1F0;
+}
+
+section {
+  padding: 128px;
+  box-sizing: border-box;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+  font-size: 32px;
+  line-height: 1.4;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+h1, h2, h3 { font-family: 'Space Grotesk', 'Bahnschrift', 'Segoe UI', Arial, sans-serif; color: var(--ink); margin: 0; }
+h1 { font-size: 160px; font-weight: 700; line-height: 1; letter-spacing: -4px; }
+h2 { font-size: 60px; font-weight: 600; line-height: 1.1; }
+h3 { font-size: 36px; font-weight: 600; line-height: 1.2; }
+p { margin: 0; }
+
+.head { display: flex; flex-direction: column; gap: 12px; }
+.eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--teal); }
+.lead { font-size: 36px; color: var(--muted); line-height: 1.35; }
+.small { font-size: 24px; color: var(--muted); line-height: 1.4; }
+.spacer { flex: 1; }
+
+/* Variantes de fond */
+.dark { background: var(--ink); color: var(--paper); }
+.dark h1, .dark h2, .dark h3 { color: var(--paper); }
+.dark .eyebrow { color: var(--teal-light); }
+.dark .lead, .dark .small { color: #C9D3E0; }
+.accent { background: var(--teal); color: var(--paper); }
+.accent h2, .accent h3 { color: var(--paper); }
+.accent .eyebrow { color: #D7F2EF; }
+
+/* Couverture */
+.cover { justify-content: center; gap: 32px; }
+.cover .lead { max-width: 1300px; }
+.meta { font-size: 28px; color: #C9D3E0; }
+
+/* Cartes */
+.row { display: flex; gap: 32px; }
+.row > * { flex: 1; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.card { background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 14px; }
+.card p { font-size: 26px; color: var(--muted); line-height: 1.4; }
+.accent .card { background: #F5FBFA; border-color: #F5FBFA; }
+.accent .card h3 { color: var(--teal); }
+.accent .card p { color: var(--ink); }
+
+/* Chiffres clés */
+.kpi { background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 24px 28px; display: flex; flex-direction: column; gap: 6px; }
+.kpi .num { font-family: 'Space Grotesk', 'Bahnschrift', 'Segoe UI', Arial, sans-serif; font-size: 56px; font-weight: 700; color: var(--teal); line-height: 1.05; }
+.kpi .bad { font-family: 'Space Grotesk', 'Bahnschrift', 'Segoe UI', Arial, sans-serif; font-size: 56px; font-weight: 700; color: var(--orange); line-height: 1.05; }
+.kpi .label { font-size: 24px; color: var(--muted); line-height: 1.35; }
+
+/* Listes */
+ul.points { margin: 0; padding-left: 36px; display: flex; flex-direction: column; gap: 14px; }
+ul.points li { font-size: 28px; line-height: 1.4; color: var(--ink); }
+.dark ul.points li { color: var(--paper); }
+
+/* Code */
+.code { font-family: 'JetBrains Mono', 'Cascadia Mono', Consolas, 'Courier New', monospace; font-size: 24px; background: var(--code); color: var(--ink); border-radius: 10px; padding: 10px 14px; line-height: 1.45; }
+.card .code { font-size: 24px; color: var(--ink); }
+
+/* Repartition verticale et texte plus grand quand la slide a de la place */
+.spread { justify-content: space-between; }
+.roomy .card p { font-size: 30px; }
+
+/* Pipeline */
+.pipe { display: flex; align-items: center; gap: 14px; }
+.step { flex: 1; font-size: 24px; font-weight: 600; text-align: center; background: var(--ink); color: var(--paper); border-radius: 999px; padding: 14px 10px; }
+.arrow { font-size: 32px; color: var(--teal); font-weight: 600; }
+
+/* Tableaux */
+table.data { font-family: 'Inter', 'Segoe UI', Arial, sans-serif; font-size: 28px; color: var(--ink); width: 100%; }
+.dark table.data { color: var(--paper); }
+
+/* Images */
+.shot { background: #FFFFFF; border: 2px solid var(--line); border-radius: 16px; object-fit: contain; }
+
+/* Bandeau de bas de slide */
+.note { font-size: 26px; color: var(--ink); background: var(--code); border-left: 8px solid var(--teal); border-radius: 8px; padding: 18px 24px; }
+.dark .note { background: #1F2E52; color: var(--paper); border-left-color: var(--teal-light); }
+
+/* Noeuds du cluster */
+.node { background: #1F2E52; border: 2px solid var(--teal-light); border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 8px; }
+.node .small { color: #C9D3E0; }
+.node.down { border-color: var(--orange-light); border-style: dashed; }
+
+/* Apparition douce */
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+.rise { animation: rise 600ms ease-out both; }
+.d1 { animation-delay: 150ms; }
+.d2 { animation-delay: 300ms; }
+.d3 { animation-delay: 450ms; }
+</style><style>.rise { animation: none !important; }</style></head>
+<body><section id="cover" class="dark cover">
+<p class="eyebrow">Projet Python &amp; Cassandra · M1 Expert IT · La Horde</p>
+<h1 class="rise">PlayPulse</h1>
+<p class="lead rise d1">Stocker et analyser la télémétrie d’un jeu en ligne, puis prédire quels joueurs vont l’abandonner</p>
+<p class="meta rise d2">Thomas ESPOSITO · Soutenance du 4 décembre 2026</p>
+<aside>Bonjour. PlayPulse, c’est la plateforme data d’un studio de jeu en ligne. Le studio reçoit des millions d’événements par jour et veut remplacer ses fichiers de logs par une base Cassandra, puis comprendre pourquoi des joueurs abandonnent. Je vais présenter la génération des données, le modèle Cassandra, le cluster, l’analyse et le modèle de churn, puis faire une démonstration. J’ai réalisé le projet seul.</aside>
+</section>
+
+<section id="contexte">
+<div class="head">
+<p class="eyebrow">Contexte</p>
+<h2>Des millions d’événements par jour, et des joueurs qui décrochent</h2>
+</div>
+<div class="grid3">
+<div class="card rise"><h3>Le besoin</h3><p>Remplacer les fichiers de logs par une base faite pour écrire en masse des séries temporelles, répartie sur plusieurs serveurs : Apache Cassandra.</p></div>
+<div class="card rise d1"><h3>La donnée</h3><p>Connexions, parties, scores, achats, latence réseau, crashs. 5 régions (EU, NA, SA, ASIA, OCE) et 3 plateformes (PC, mobile, console).</p></div>
+<div class="card rise d2"><h3>La question</h3><p>Quels joueurs vont abandonner dans les 5 prochains jours, et que peut faire le studio pour les garder ?</p></div>
+</div>
+<div class="spacer"></div>
+<div class="pipe rise d3">
+<p class="step">seed.py</p><p class="arrow">→</p>
+<p class="step">Cassandra × 2</p><p class="arrow">→</p>
+<p class="step">CQL</p><p class="arrow">→</p>
+<p class="step">pandas · Folium</p><p class="arrow">→</p>
+<p class="step">scikit-learn</p><p class="arrow">→</p>
+<p class="step">Recommandation</p>
+</div>
+<aside>Le problème est le même pour toute plateforme à fort trafic : beaucoup d’événements horodatés, des agrégats par période et par région, et des utilisateurs qui décrochent. La chaîne du projet : un script Python génère la télémétrie, l’insère dans un cluster Cassandra de 2 nœuds, on l’interroge en CQL, on l’analyse en pandas avec une carte Folium, puis un modèle scikit-learn prédit le churn et débouche sur une recommandation.</aside>
+</section>
+
+<section id="generation">
+<div class="head">
+<p class="eyebrow">§3.1 Génération des données</p>
+<h2>Une télémétrie simulée, mais réaliste</h2>
+</div>
+<div class="row">
+<div class="grid2" style="flex:0 0 640px">
+<div class="kpi rise"><p class="num">300</p><p class="label">joueurs, 5 régions</p></div>
+<div class="kpi rise d1"><p class="num">21 j</p><p class="label">du 02/11 au 22/11</p></div>
+<div class="kpi rise d2"><p class="num">37 263</p><p class="label">événements</p></div>
+<div class="kpi rise d3"><p class="num">26 %</p><p class="label">de joueurs qui décrochent</p></div>
+</div>
+<ul class="points">
+<li><b>Pic de 18h à 23h en heure locale</b> : 59 à 64 % des sessions, dans les 5 régions</li>
+<li><b>Week-end plus actif</b> : 318 sessions le samedi contre 199 à 241 en semaine</li>
+<li><b>Latence en loi normale par région</b> : 48 ms en EU, 131 ms en OCE</li>
+<li><b>Sessions cohérentes</b> : login → parties → logout ; 4 fois plus de crashs sur mobile</li>
+<li><b>Décrocheurs</b> : baisse progressive puis arrêt, plus frustration après crash ou lag</li>
+<li><b>Graine 42</b> : mêmes données et mêmes UUID à chaque exécution</li>
+</ul>
+</div>
+<p class="note">Du bruit volontaire (fidèles qui arrêtent, décrocheurs qui reviennent, nouveaux inscrits) évite un churn trivial à 99 %.</p>
+<aside>Le script seed.py est paramétrable : nombre de joueurs, nombre de jours, date de début, graine. L’heure de début de chaque session est tirée avec des poids horaires en heure locale, puis convertie en UTC pour le stockage : c’est ce qui donne le pic du soir dans chaque région. La latence suit une loi normale propre à la région, avec un surcoût sur mobile. 20 % des joueurs sont des décrocheurs dont l’activité baisse linéairement jusqu’à s’arrêter ; en plus, chaque crash ou session très laggée peut faire décrocher un joueur. Au total 26 % des joueurs s’arrêtent avant la fin. Tout passe par deux générateurs initialisés avec la graine, y compris les UUID.</aside>
+</section>
+
+<section id="modele">
+<div class="head">
+<p class="eyebrow">§3.2 Modélisation query-first</p>
+<h2>D’abord les requêtes, ensuite une table par requête</h2>
+</div>
+<table class="data">
+<tr><th style="width:42%">Requête du studio</th><th style="width:24%">Table</th><th style="width:17%">Partition</th><th style="width:17%">Clustering</th></tr>
+<tr><td>Profil d’un joueur</td><td>players</td><td>player_id</td><td>—</td></tr>
+<tr><td>Historique d’un jour, plage horaire, N derniers, logs avec TTL</td><td>events_by_player_day</td><td>(player_id, day)</td><td>event_ts DESC</td></tr>
+<tr><td>Courbe horaire des connectés et de la latence d’une région</td><td>metrics_by_region_hour</td><td>(region, day)</td><td>hour</td></tr>
+<tr><td>Parties, achats, crashs, chiffre d’affaires par région et par jour</td><td>counters_by_region_day</td><td>region</td><td>day DESC</td></tr>
+<tr><td>Joueurs d’une région et d’une plateforme</td><td>players_by_region</td><td>region</td><td>platform, player_id</td></tr>
+</table>
+<p class="note"><b>(player_id, day)</b> : le jour borne la partition, l’UUID répartit les écritures. Jamais <b>region</b> seule : partition sans fin et nœud surchargé.</p>
+<aside>On liste d’abord les 8 requêtes du studio, puis on construit les tables pour que chaque lecture touche une seule partition, sans ALLOW FILTERING. Les 4 tables du sujet répondent aux besoins ; la cinquième, players_by_region, est celle qui évite ALLOW FILTERING sur players. La clé de partition décide sur quel nœud vit la donnée : il faut la donner en entier. La clé de clustering décide de l’ordre dans la partition : event_ts DESC donne les N derniers événements avec LIMIT et les plages temporelles. Les compteurs sont dans une table dédiée, car Cassandra interdit de les mélanger avec des colonnes normales.</aside>
+</section>
+
+<section id="cluster" class="dark spread">
+<div class="head">
+<p class="eyebrow">§3.2 Cluster et réplication</p>
+<h2>2 nœuds, RF = 2 : ONE résiste à la panne, QUORUM refuse</h2>
+</div>
+<div class="row">
+<div style="flex:0 0 560px; display:flex; flex-direction:column; gap:24px">
+<div class="node rise"><h3>Nœud 1 · seed</h3><p class="small">127.0.0.1:9042 · Up/Normal · 100 % des données</p></div>
+<div class="node down rise d1"><h3>Nœud 2 · arrêté</h3><p class="small">127.0.0.1:9043 · docker stop · Down</p></div>
+<p class="small">NetworkTopologyStrategy {'dc1': 2} : chaque ligne existe sur les 2 nœuds.</p>
+</div>
+<table class="data">
+<tr><th style="width:46%">Situation</th><th style="width:27%">ONE</th><th style="width:27%">QUORUM</th></tr>
+<tr><td>2 nœuds en ligne</td><td>OK</td><td>OK</td></tr>
+<tr><td>Nœud 2 arrêté, lecture</td><td>OK (44 lignes)</td><td>Échec : Unavailable</td></tr>
+<tr><td>Nœud 2 arrêté, écriture</td><td>OK (hint gardé)</td><td>Échec : Unavailable</td></tr>
+<tr><td>Nœud 1 arrêté, lecture sur le nœud 2</td><td>OK, hint livré</td><td>Échec : Unavailable</td></tr>
+</table>
+</div>
+<p class="note">QUORUM = ⌊RF/2⌋ + 1 = 2 répliques. Avec un seul nœud vivant, Cassandra refuse plutôt que de garantir une cohérence qu’il ne peut pas tenir : comportement attendu. Pour tolérer une panne en QUORUM, il faudrait RF = 3.</p>
+<aside>Le docker-compose lance deux conteneurs Cassandra 5. Le nœud 2 attend que le seed soit sain grâce au healthcheck. Le script cluster.sh attend vraiment les 2 nœuds UN, affiche nodetool status, puis applique le schéma. Démonstration : on arrête le nœud 2. En ONE, la lecture marche, car le nœud 1 a toutes les données. En QUORUM, il faut 2 répliques sur 2 : Cassandra répond Unavailable, en lecture comme en écriture. Une écriture en ONE pendant la panne est gardée en hint et rejouée au retour du nœud. On le prouve en arrêtant ensuite le nœud 1 et en relisant sur le nœud 2 seul.</aside>
+</section>
+
+<section id="requetes">
+<div class="head">
+<p class="eyebrow">§3.2 Requêtes CQL</p>
+<h2>La palette CQL, chaque lecture sur une seule partition</h2>
+</div>
+<div class="grid3">
+<div class="card rise"><h3>Plage temporelle</h3><p class="code">AND event_ts &gt;= '…18:00' AND event_ts &lt; '…21:00'</p><p>Une tranche contiguë de la partition, triée sur le disque.</p></div>
+<div class="card rise"><h3>N derniers</h3><p class="code">… LIMIT 5</p><p>event_ts DESC : on lit 5 lignes et on s’arrête.</p></div>
+<div class="card rise"><h3>TTL</h3><p class="code">USING TTL 600 · TTL(latency_ms)</p><p>Les logs de debug expirent seuls, puis deviennent des tombstones.</p></div>
+<div class="card rise d1"><h3>Compteurs</h3><p class="code">SET matches = matches + 1</p><p>Table dédiée, ni INSERT ni TTL. Groupés : COUNTER BATCH.</p></div>
+<div class="card rise d1"><h3>BATCH logged</h3><p class="code">BEGIN BATCH … APPLY BATCH</p><p>Cohérence entre players et players_by_region. Jamais pour charger en masse.</p></div>
+<div class="card rise d1"><h3>ALLOW FILTERING</h3><p class="code">WHERE region = 'OCE' AND platform = 'mobile'</p><p>Scan complet de la table, remplacé par players_by_region.</p></div>
+</div>
+<aside>Le fichier queries.cql est commenté section par section. Lecture par clé composite : on donne le joueur et le jour. Plage temporelle sur la colonne de clustering. LIMIT exploite l’ordre décroissant. TTL : les logs de debug disparaissent seuls ; à l’expiration, la ligne devient un tombstone, purgé à la compaction après gc_grace_seconds. Compteurs : incrément côté serveur, sans lecture préalable, dans une table dédiée. BATCH logged : pour écrire la même donnée dans deux tables dénormalisées, pas pour aller plus vite. ALLOW FILTERING : 300 lignes lues pour en garder 6 ; on l’évite avec la table players_by_region, ou avec un index SAI pour une requête occasionnelle.</aside>
+</section>
+
+<section id="ingestion" class="spread">
+<div class="head">
+<p class="eyebrow">§3.1 Ingestion</p>
+<h2>40 188 lignes insérées en 7,6 secondes</h2>
+</div>
+<div class="row">
+<ul class="points">
+<li><b>Requêtes préparées</b> : le CQL est analysé une seule fois, ensuite seules les valeurs circulent</li>
+<li><b>execute_concurrent_with_args</b> : 64 requêtes en vol, envoyées au nœud qui possède la partition</li>
+<li><b>Un petit BATCH LOGGED par joueur</b> : players et players_by_region restent cohérentes</li>
+<li><b>UNSET plutôt que null</b> : une colonne sans objet n’est pas écrite, donc pas de tombstone</li>
+<li><b>--reset</b> vide les tables : un compteur n’est pas idempotent</li>
+</ul>
+<table class="data" style="flex:0 0 640px">
+<tr><th style="width:52%">Table</th><th style="width:24%">Lignes</th><th style="width:24%">Temps</th></tr>
+<tr><td>players (+ by_region)</td><td>300</td><td>0,14 s</td></tr>
+<tr><td>events_by_player_day</td><td>37 263</td><td>6,89 s</td></tr>
+<tr><td>metrics_by_region_hour</td><td>2 520</td><td>0,31 s</td></tr>
+<tr><td>counters_by_region_day</td><td>105</td><td>0,04 s</td></tr>
+<tr><td>Total</td><td>40 188</td><td>7,55 s</td></tr>
+</table>
+</div>
+<p class="note">Le script affiche ensuite la moyenne, l’écart-type, le min, le max et la médiane de la latence et de la durée des parties, et le nombre d’événements par type.</p>
+<aside>Pour l’insertion, on prépare chaque requête une fois, puis on l’exécute en parallèle avec execute_concurrent_with_args : 64 requêtes en vol, routées directement vers le nœud propriétaire grâce à la TokenAwarePolicy. Les joueurs sont écrits dans un petit batch logged par joueur, pour garder les deux tables cohérentes. Les colonnes sans objet, comme le montant hors achat, sont envoyées en UNSET pour ne pas créer de tombstones. Les compteurs sont agrégés en Python : 105 incréments au lieu de 20 000. Comme un incrément n’est pas idempotent, l’option reset vide les tables avant de rejouer le seed.</aside>
+</section>
+
+<section id="analyse">
+<div class="head">
+<p class="eyebrow">§3.3 Analyse et carte</p>
+<h2>Un rythme local, une qualité de service inégale</h2>
+</div>
+<div class="row">
+<img class="shot rise" src="../img/g2_pics_horaires_local.png" alt="Graphique G2 : part des sessions par heure locale, pic de 18h à 23h dans les 5 régions" style="width:816px;height:400px">
+<img class="shot rise d1" src="../img/carte_regions.png" alt="Carte Folium : joueurs actifs sur 7 jours et latence moyenne par pays" style="width:816px;height:400px">
+</div>
+<div class="grid3" style="grid-template-columns:1fr 1fr 1fr 1fr">
+<div class="kpi rise d2"><p class="num">141</p><p class="label">joueurs actifs par jour, −23 % en 3 semaines</p></div>
+<div class="kpi rise d2"><p class="num">54 %</p><p class="label">rétention J+7 (EU 56 %, OCE 36 %)</p></div>
+<div class="kpi rise d3"><p class="bad">4,3 %</p><p class="label">des parties crashent sur mobile, contre 0,95 % sur PC</p></div>
+<div class="kpi rise d3"><p class="bad">187 ms</p><p class="label">de latence p95 en Océanie, contre 75 ms en EU</p></div>
+</div>
+<aside>Les données sont chargées depuis Cassandra partition par partition : 6 300 lectures en parallèle, en 3 secondes, sans ALLOW FILTERING. Après nettoyage des latences invalides (0,4 %), les sessions sont cohérentes à 100 %. Le graphique G2 montre le pic du soir en heure locale dans les 5 régions : entre 59 et 64 % des sessions démarrent entre 18h et 23h. La carte Folium montre en taille les joueurs actifs sur 7 jours et en couleur la latence moyenne : vert en Europe, rouge en Océanie. Les régions lentes retiennent moins bien leurs joueurs, et le client mobile plante 4 fois plus. L’export JSON des statistiques par région est validé par json.tool.</aside>
+</section>
+
+<section id="churn" class="spread">
+<div class="head">
+<p class="eyebrow">§3.4 Modèle de churn</p>
+<h2>Le modèle retrouve 16 départs sur 20, la baseline aucun</h2>
+</div>
+<div class="row">
+<div style="display:flex; flex-direction:column; gap:24px">
+<table class="data">
+<tr><th style="width:46%">Test : 74 joueurs</th><th style="width:18%">Rappel</th><th style="width:18%">Précision</th><th style="width:18%">F1</th></tr>
+<tr><td>Classe majoritaire</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>Règle : 4 jours sans session</td><td>0,70</td><td>0,64</td><td>0,67</td></tr>
+<tr><td>Régression logistique</td><td>0,80</td><td>0,67</td><td>0,73</td></tr>
+</table>
+<p class="small">Exactitude : 73 %, 81 % et 84 % (AUC 0,86). Le rappel compte le plus : rater un départ coûte plus cher qu’une relance de trop.</p>
+<p class="small"><b>Limite :</b> 46 churners sur 78 étaient déjà partis avant la coupure. Sur les joueurs encore actifs : F1 0,47 sur le test, 0,32 en validation croisée. C’est un outil pour prioriser, pas pour décider seul.</p>
+</div>
+<img class="shot rise" src="../img/churn_coefficients.png" alt="Coefficients de la régression logistique : la récence augmente le risque, les achats et l’ancienneté le diminuent, les crashs l’augmentent" style="width:800px;height:460px;flex:0 0 800px">
+</div>
+<p class="note"><b>Sans fuite de données</b> : 9 features calculées avant le 18/11, cible sur les 5 derniers jours, inscrits tardifs exclus, segment interdit (assert).</p>
+<aside>Le notebook suit les dix étapes de l’annexe B. La cible vaut 1 si le joueur n’a aucune session pendant les 5 derniers jours ; les features sont calculées uniquement avant la coupure du 18 novembre, sinon le modèle verrait la réponse et afficherait 99 %. La séparation est stratifiée avec une graine fixe. La baseline DummyClassifier atteint 73 % d’exactitude sans trouver un seul churner : l’exactitude seule ne veut rien dire. La régression logistique, standardisée dans un Pipeline, retrouve 16 churners sur 20 et bat aussi une règle de récence. Les facteurs principaux sont la récence, les achats, qui protègent, l’ancienneté, et le taux de crash, qui augmente le risque. Limite à dire franchement : beaucoup de churners avaient déjà arrêté avant la coupure. Sur les seuls joueurs encore actifs, le modèle reste meilleur que la règle mais il est modeste, avec un F1 de 0,32 en validation croisée. Il sert à prioriser une relance peu coûteuse.</aside>
+</section>
+
+<section id="recommandation" class="accent spread roomy">
+<div class="head">
+<p class="eyebrow">§3.4 Recommandation au studio</p>
+<h2>Cibler tôt, réparer les crashs, mesurer l’effet</h2>
+</div>
+<div class="grid3">
+<div class="card rise"><h3>Qui cibler</h3><p>Les joueurs encore actifs dont le risque dépasse 0,6 : 9 sur 228 aujourd’hui, puis les risques moyens.</p><p>Profil : 4 à 7 jours sans session, activité en baisse. 3 sur 9 ont eu un crash récent.</p></div>
+<div class="card rise d1"><h3>Quelle action</h3><p>Relance sous 24 h avec une récompense en jeu, peu coûteuse.</p><p>D’après l’analyse : geste après un crash et client mobile stabilisé (G6), latence en SA et OCE (G5, G7). Test A/B.</p></div>
+<div class="card rise d2"><h3>Quelles limites</h3><p>Modèle modeste sur les joueurs actifs (F1 0,32). Données simulées, 295 joueurs, une période.</p><p>RGPD : base légale, droit d’opposition au profilage, pas de décision lourde automatisée, conservation limitée.</p></div>
+</div>
+<p class="note" style="background:#F5FBFA; border-left-color:#14213D">Le seuil se règle selon le budget : à 0,5, on cible 24 joueurs du test et on détecte 80 % des départs ; à 0,7, on n’en cible plus que 14, avec 86 % de précision.</p>
+<aside>Qui cibler : les joueurs encore actifs dont la probabilité de churn dépasse 0,6, soit 9 sur 228 aujourd’hui ; leur répartition par région est trop faible pour conclure. Quelle action : une relance personnalisée sous 24 heures, avec une récompense en jeu. Les faux positifs coûtent peu, donc on privilégie le rappel. En parallèle, compenser automatiquement après un crash et stabiliser le client mobile : c’est le facteur de risque sur lequel le studio a la main. Mesurer l’effet avec un groupe témoin avant de généraliser. Limites : les données sont simulées, l’échantillon est petit, la définition de 5 jours confond pauses et départs, et la télémétrie rattachée à un joueur est une donnée personnelle au sens du RGPD.</aside>
+</section>
+
+<section id="bonus">
+<div class="head">
+<p class="eyebrow">Bonus §3.5 · API Flask et tableau de bord</p>
+<h2>Les données et le modèle, en direct dans le navigateur</h2>
+</div>
+<div class="row">
+<div style="flex:1; display:flex; flex-direction:column; gap:24px">
+<div class="card rise"><h3>GET /api/regions/&lt;region&gt;/metrics</h3><p>Courbe horaire d’un jour (connectés, latence moyenne et p95, heure locale) et compteurs de la période : 2 partitions lues.</p></div>
+<div class="card rise d1"><h3>GET /api/players/&lt;id&gt;/churn-risk</h3><p>Features recalculées sur 16 partitions, probabilité et contribution de chaque facteur. Même score que le notebook (testé sur 40 joueurs).</p></div>
+<p class="small">Entrées invalides : erreurs 400 et 404 en JSON. 18 tests automatiques au total.</p>
+</div>
+<img class="shot rise d2" src="../img/dashboard.png" alt="Tableau de bord PlayPulse : indicateurs du jour, courbe horaire, compteurs quotidiens, joueurs à risque et détail du risque d’un joueur" style="width:660px;height:660px;flex:0 0 660px">
+</div>
+<aside>En bonus, une petite API Flask expose les deux routes demandées par le sujet. La première lit la partition région-jour des métriques et la partition région des compteurs. La seconde recalcule en direct les features d’un joueur sur les 16 derniers jours et applique le modèle entraîné dans le notebook ; un test vérifie qu’elle donne exactement le même score que le notebook. Le tableau de bord en Chart.js permet de choisir une région et un jour, et de cliquer sur un joueur à risque pour voir pourquoi le modèle l’a signalé. En le testant, j’ai trouvé un piège pandas : la région NA était lue comme une valeur manquante.</aside>
+</section>
+
+<section id="difficultes">
+<div class="head">
+<p class="eyebrow">Bilan</p>
+<h2>Difficultés rencontrées et axes d’amélioration</h2>
+</div>
+<div class="grid2">
+<div class="card rise"><h3>Difficultés</h3>
+<ul class="points">
+<li>Atteindre les 2 nœuds depuis Windows : chaque nœud annonce 127.0.0.1 avec son propre port (9042 et 9043)</li>
+<li>Python 3.12 sans asyncore pour le driver, et chemins Windows trop longs</li>
+<li>Rendre le churn prédictible sans le rendre trivial : bruit et frustration liée aux crashs</li>
+<li>Index SAI construit en arrière-plan : requête refusée juste après sa création</li>
+</ul></div>
+<div class="card rise d1"><h3>Améliorations</h3>
+<ul class="points">
+<li>Ingestion en flux (Kafka vers Cassandra) et table par région bucketée par heure</li>
+<li>Métriques horaires calculées en continu (Spark Structured Streaming)</li>
+<li>Modèle ré-entraîné chaque mois sur de vraies données, mesuré par test A/B</li>
+<li>3 nœuds et RF = 3 pour tolérer une panne même en QUORUM</li>
+</ul></div>
+</div>
+<aside>La principale difficulté technique a été l’accès aux deux nœuds depuis Windows : le driver découvrait le second nœud à une adresse Docker interne, injoignable. Chaque nœud annonce maintenant 127.0.0.1 avec son propre port. Côté données, il a fallu trouver l’équilibre : assez de signal pour que le churn soit prévisible, assez de bruit pour éviter un modèle à 99 % qui trahirait une fuite. Pour aller plus loin : une vraie ingestion en flux, des métriques calculées en continu, un modèle ré-entraîné et évalué par test A/B, et un troisième nœud pour garder QUORUM pendant une panne.</aside>
+</section>
+
+<section id="fin" class="dark cover">
+<p class="eyebrow">Démonstration</p>
+<h2 class="rise">Merci. Place à la démonstration et aux questions.</h2>
+<div class="pipe rise d1">
+<p class="step" style="background:#1F2E52">cluster.sh</p><p class="arrow" style="color:#5CC8C2">→</p>
+<p class="step" style="background:#1F2E52">nodetool status</p><p class="arrow" style="color:#5CC8C2">→</p>
+<p class="step" style="background:#1F2E52">seed.py</p><p class="arrow" style="color:#5CC8C2">→</p>
+<p class="step" style="background:#1F2E52">queries.cql</p><p class="arrow" style="color:#5CC8C2">→</p>
+<p class="step" style="background:#1F2E52">nœud arrêté</p><p class="arrow" style="color:#5CC8C2">→</p>
+<p class="step" style="background:#1F2E52">notebooks · carte</p>
+</div>
+<p class="lead rise d2">Dépôt : README (installation, ordre d’exécution), docs/soutenance.md, sorties dans docs/validation/</p>
+<aside>Démonstration en 5 à 7 minutes : cluster.sh et nodetool status avec 2 nœuds UN, seed.py avec ses statistiques, quelques requêtes de queries.cql, arrêt d’un nœud pour comparer ONE et QUORUM, puis le notebook d’analyse, la carte et le notebook de churn. Si Docker est lent, toutes les sorties sont enregistrées dans le dossier docs/validation et les notebooks sont rendus exécutés.</aside>
+</section>
+</body></html>

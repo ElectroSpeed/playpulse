@@ -1,0 +1,16 @@
+<section id="modele">
+<div class="head">
+<p class="eyebrow">§3.2 Modélisation query-first</p>
+<h2>D’abord les requêtes, ensuite une table par requête</h2>
+</div>
+<table class="data">
+<tr><th style="width:42%">Requête du studio</th><th style="width:24%">Table</th><th style="width:17%">Partition</th><th style="width:17%">Clustering</th></tr>
+<tr><td>Profil d’un joueur</td><td>players</td><td>player_id</td><td>—</td></tr>
+<tr><td>Historique d’un jour, plage horaire, N derniers, logs avec TTL</td><td>events_by_player_day</td><td>(player_id, day)</td><td>event_ts DESC</td></tr>
+<tr><td>Courbe horaire des connectés et de la latence d’une région</td><td>metrics_by_region_hour</td><td>(region, day)</td><td>hour</td></tr>
+<tr><td>Parties, achats, crashs, chiffre d’affaires par région et par jour</td><td>counters_by_region_day</td><td>region</td><td>day DESC</td></tr>
+<tr><td>Joueurs d’une région et d’une plateforme</td><td>players_by_region</td><td>region</td><td>platform, player_id</td></tr>
+</table>
+<p class="note"><b>(player_id, day)</b> : le jour borne la partition, l’UUID répartit les écritures. Jamais <b>region</b> seule : partition sans fin et nœud surchargé.</p>
+<aside>On liste d’abord les 8 requêtes du studio, puis on construit les tables pour que chaque lecture touche une seule partition, sans ALLOW FILTERING. Les 4 tables du sujet répondent aux besoins ; la cinquième, players_by_region, est celle qui évite ALLOW FILTERING sur players. La clé de partition décide sur quel nœud vit la donnée : il faut la donner en entier. La clé de clustering décide de l’ordre dans la partition : event_ts DESC donne les N derniers événements avec LIMIT et les plages temporelles. Les compteurs sont dans une table dédiée, car Cassandra interdit de les mélanger avec des colonnes normales.</aside>
+</section>

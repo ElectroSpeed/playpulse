@@ -56,13 +56,16 @@ La version initiale du dépôt a été produite pendant une seule session de tra
 ```
 playpulse/
 ├── README.md                     ce document
+├── CLAUDE.md                     contexte pour reprendre le projet avec Claude Code
 ├── docker-compose.yml            cluster Cassandra 5.0 : cassandra1 (seed) + cassandra2
 ├── requirements.txt              dépendances Python, versions figées
 ├── scripts/
 │   ├── cluster.sh                démarre le cluster, attend 2 nœuds UN, nodetool status, applique le schéma
 │   ├── run_queries.sh            exécute cql/queries.cql dans cqlsh (démonstration)
 │   ├── run_queries.py            idem, chaque requête suivie de son résultat -> docs/queries_output.md
-│   └── replication_demo.sh       arrêt d'un nœud : lecture/écriture en ONE puis en QUORUM
+│   ├── replication_demo.sh       arrêt d'un nœud : lecture/écriture en ONE puis en QUORUM
+│   ├── setup.ps1                 installation de l'environnement (Windows)
+│   └── build_docs.py             génère les PDF (note de cadrage, diaporama)
 ├── cql/
 │   ├── schema.cql                keyspace (NetworkTopologyStrategy, RF = 2) et 5 tables commentées
 │   └── queries.cql               palette de requêtes commentées (plage, LIMIT, TTL, compteurs, BATCH, ALLOW FILTERING)
@@ -88,6 +91,8 @@ playpulse/
 └── docs/
     ├── soutenance.md             réponses aux 10 questions du jury, plan de la démonstration
     ├── planification.md          planning prévisionnel (Gantt), déroulé réel, découpage en sessions IA
+    ├── note_de_cadrage.md / .pdf jalon du 13/11 (2 pages)
+    ├── diaporama/                diaporama : PlayPulse_soutenance.pdf / .html et sources éditables
     ├── queries_output.md         sortie commentée de queries.cql
     ├── queries_output.txt        sortie brute de cqlsh
     ├── replication_demo_output.txt
@@ -103,10 +108,11 @@ et Python 3.12.
 ```powershell
 git clone <url-du-depot> playpulse
 cd playpulse
-python -m venv .venv
+powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
 ```
+
+`scripts/setup.ps1` crée le `.venv`, installe `requirements.txt`, vérifie Docker et télécharge l'image `cassandra:5.0.9`. Pour le faire à la main : `python -m venv .venv`, puis `.\.venv\Scripts\Activate.ps1` et `pip install -r requirements.txt`.
 
 > Python 3.12 a supprimé le module `asyncore` dont le driver Cassandra a besoin sous Windows.
 > `requirements.txt` installe donc `pyasyncore`, qui le remplace. Gardez le projet dans un chemin court

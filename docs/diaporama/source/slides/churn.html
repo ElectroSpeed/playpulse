@@ -1,0 +1,21 @@
+<section id="churn" class="spread">
+<div class="head">
+<p class="eyebrow">§3.4 Modèle de churn</p>
+<h2>Le modèle retrouve 16 départs sur 20, la baseline aucun</h2>
+</div>
+<div class="row">
+<div style="display:flex; flex-direction:column; gap:24px">
+<table class="data">
+<tr><th style="width:46%">Test : 74 joueurs</th><th style="width:18%">Rappel</th><th style="width:18%">Précision</th><th style="width:18%">F1</th></tr>
+<tr><td>Classe majoritaire</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>Règle : 4 jours sans session</td><td>0,70</td><td>0,64</td><td>0,67</td></tr>
+<tr><td>Régression logistique</td><td>0,80</td><td>0,67</td><td>0,73</td></tr>
+</table>
+<p class="small">Exactitude : 73 %, 81 % et 84 % (AUC 0,86). Le rappel compte le plus : rater un départ coûte plus cher qu’une relance de trop.</p>
+<p class="small"><b>Limite :</b> 46 churners sur 78 étaient déjà partis avant la coupure. Sur les joueurs encore actifs : F1 0,47 sur le test, 0,32 en validation croisée. C’est un outil pour prioriser, pas pour décider seul.</p>
+</div>
+<img class="shot rise" src="../img/churn_coefficients.png" alt="Coefficients de la régression logistique : la récence augmente le risque, les achats et l’ancienneté le diminuent, les crashs l’augmentent" style="width:800px;height:460px;flex:0 0 800px">
+</div>
+<p class="note"><b>Sans fuite de données</b> : 9 features calculées avant le 18/11, cible sur les 5 derniers jours, inscrits tardifs exclus, segment interdit (assert).</p>
+<aside>Le notebook suit les dix étapes de l’annexe B. La cible vaut 1 si le joueur n’a aucune session pendant les 5 derniers jours ; les features sont calculées uniquement avant la coupure du 18 novembre, sinon le modèle verrait la réponse et afficherait 99 %. La séparation est stratifiée avec une graine fixe. La baseline DummyClassifier atteint 73 % d’exactitude sans trouver un seul churner : l’exactitude seule ne veut rien dire. La régression logistique, standardisée dans un Pipeline, retrouve 16 churners sur 20 et bat aussi une règle de récence. Les facteurs principaux sont la récence, les achats, qui protègent, l’ancienneté, et le taux de crash, qui augmente le risque. Limite à dire franchement : beaucoup de churners avaient déjà arrêté avant la coupure. Sur les seuls joueurs encore actifs, le modèle reste meilleur que la règle mais il est modeste, avec un F1 de 0,32 en validation croisée. Il sert à prioriser une relance peu coûteuse.</aside>
+</section>
