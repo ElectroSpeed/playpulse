@@ -87,6 +87,7 @@ playpulse/
 │   └── test_api.py               5 tests de l'API (ignorés si le cluster est arrêté)
 └── docs/
     ├── soutenance.md             réponses aux 10 questions du jury, plan de la démonstration
+    ├── planification.md          planning prévisionnel (Gantt), déroulé réel, découpage en sessions IA
     ├── queries_output.md         sortie commentée de queries.cql
     ├── queries_output.txt        sortie brute de cqlsh
     ├── replication_demo_output.txt
@@ -400,6 +401,7 @@ Déclaration demandée par le sujet (§4).
   - rédaction des commentaires et de la documentation (README, `docs/soutenance.md`) ;
   - exécution de la chaîne complète (cluster, seed, requêtes, notebooks), des tests et d'une revue de code par un agent indépendant.
 - **Traçabilité** : les commits produits avec l'aide de l'IA portent la mention `Co-Authored-By: Claude`.
+- **Planification et nombre de sessions** : voir [`docs/planification.md`](docs/planification.md). On y trouve le planning prévisionnel sur le calendrier du sujet, le déroulé réel (1 session principale, 5 consignes, 2 revues indépendantes) et un découpage du projet en 7 sessions d'IA.
 
 **Ce qui a été vérifié ou modifié par moi** *(à compléter par l'étudiant)* :
 
