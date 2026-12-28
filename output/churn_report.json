@@ -1,0 +1,150 @@
+{
+  "cutoff": "2026-11-18",
+  "validation_date": "2026-11-13",
+  "test_players": 74,
+  "test_churners": 20,
+  "rule_days": 4,
+  "campaign_threshold": 0.6,
+  "auc_train": 0.8553,
+  "comparison": [
+    {
+      "name": "Baseline (classe majoritaire)",
+      "exactitude": 0.7297,
+      "precision": 0.0,
+      "rappel": 0.0,
+      "F1": 0.0,
+      "ROC AUC": null
+    },
+    {
+      "name": "Regle (recence >= 4 j)",
+      "exactitude": 0.8108,
+      "precision": 0.6364,
+      "rappel": 0.7,
+      "F1": 0.6667,
+      "ROC AUC": 0.8741
+    },
+    {
+      "name": "Regression logistique",
+      "exactitude": 0.8378,
+      "precision": 0.6667,
+      "rappel": 0.8,
+      "F1": 0.7273,
+      "ROC AUC": 0.8574
+    }
+  ],
+  "active_only": [
+    {
+      "name": "Baseline (classe majoritaire)",
+      "exactitude": 0.8644,
+      "precision": 0.0,
+      "rappel": 0.0,
+      "F1": 0.0,
+      "ROC AUC": null
+    },
+    {
+      "name": "Regle (recence >= 4 j)",
+      "exactitude": 0.8136,
+      "precision": 0.2857,
+      "rappel": 0.25,
+      "F1": 0.2667,
+      "ROC AUC": 0.7623
+    },
+    {
+      "name": "Regression logistique",
+      "exactitude": 0.8475,
+      "precision": 0.4444,
+      "rappel": 0.5,
+      "F1": 0.4706,
+      "ROC AUC": 0.701
+    }
+  ],
+  "active_test_players": 59,
+  "active_test_churners": 8,
+  "thresholds": [
+    {
+      "name": 0.3,
+      "F1 validation": 0.4712,
+      "test : joueurs cibles": 45.0,
+      "test : precision": 0.3778,
+      "test : rappel": 0.85,
+      "test : F1": 0.5231
+    },
+    {
+      "name": 0.4,
+      "F1 validation": 0.4967,
+      "test : joueurs cibles": 35.0,
+      "test : precision": 0.4857,
+      "test : rappel": 0.85,
+      "test : F1": 0.6182
+    },
+    {
+      "name": 0.5,
+      "F1 validation": 0.4724,
+      "test : joueurs cibles": 24.0,
+      "test : precision": 0.6667,
+      "test : rappel": 0.8,
+      "test : F1": 0.7273
+    },
+    {
+      "name": 0.6,
+      "F1 validation": 0.5192,
+      "test : joueurs cibles": 18.0,
+      "test : precision": 0.7778,
+      "test : rappel": 0.7,
+      "test : F1": 0.7368
+    },
+    {
+      "name": 0.7,
+      "F1 validation": 0.4651,
+      "test : joueurs cibles": 14.0,
+      "test : precision": 0.8571,
+      "test : rappel": 0.6,
+      "test : F1": 0.7059
+    }
+  ],
+  "leak": [
+    {
+      "name": "Modele honnete (avant le 18/11)",
+      "exactitude": 0.8378,
+      "precision": 0.6667,
+      "rappel": 0.8,
+      "F1": 0.7273,
+      "ROC AUC": 0.8574
+    },
+    {
+      "name": "Tricheur 1 : features sur 21 jours",
+      "exactitude": 0.9595,
+      "precision": 0.9048,
+      "rappel": 0.95,
+      "F1": 0.9268,
+      "ROC AUC": 0.9981
+    },
+    {
+      "name": "Tricheur 2 : avec segment",
+      "exactitude": 0.8919,
+      "precision": 0.8,
+      "rappel": 0.8,
+      "F1": 0.8,
+      "ROC AUC": 0.8759
+    }
+  ],
+  "calibration": [
+    {
+      "name": "test, tous",
+      "departs observes": 0.2703,
+      "score brut moyen": 0.4258,
+      "probabilite corrigee moyenne": 0.2685
+    },
+    {
+      "name": "test, encore actifs",
+      "departs observes": 0.1356,
+      "score brut moyen": 0.3116,
+      "probabilite corrigee moyenne": 0.1511
+    }
+  ],
+  "hypotheses": {
+    "offer_cost_eur": 2.0,
+    "save_rate": 0.25,
+    "value_mult": 3
+  }
+}
