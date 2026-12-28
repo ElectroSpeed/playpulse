@@ -75,3 +75,32 @@ def test_churn_risk_identique_au_notebook(client):
         assert body["churn_probability"] == pytest.approx(row.churn_proba, abs=1e-3)
         compared += 1
     assert compared >= 30
+
+
+def test_jour_de_calcul_du_risque(client):
+    """Le risque demande 16 jours d'historique : possible a partir du 17/11 seulement."""
+    assert client.get("/api/players/at-risk?day=2026-11-10").status_code == 400
+    rows = client.get("/api/players/at-risk?day=2026-11-19&limit=500").get_json()
+    probas = [r["churn_probability"] for r in rows]
+    assert len(rows) > 200 and probas == sorted(probas, reverse=True)
+    assert all(r["days_since_last_session"] <= 7 for r in rows)
+
+
+def test_probabilite_corrigee_et_depense(client):
+    """La fiche (calculee en direct) et la liste (ecrite par le notebook) donnent les memes valeurs."""
+    rows = client.get("/api/players/at-risk?limit=500").get_json()
+    assert all(r["corrected_probability"] <= r["churn_probability"] for r in rows)
+    payers = [r for r in rows if r["spend_eur"] > 0][:10]
+    assert payers
+    for row in payers:
+        sheet = client.get(f"/api/players/{row['player_id']}/churn-risk").get_json()
+        assert sheet["spend_eur"] == pytest.approx(row["spend_eur"])
+        assert sheet["corrected_probability"] == pytest.approx(row["corrected_probability"], abs=1e-3)
+
+
+def test_rapport_du_modele(client):
+    """Le rapport existe, et la demonstration de fuite montre bien un score trop beau pour etre vrai."""
+    report = client.get("/api/churn/model").get_json()
+    honest, cheat = report["leak"][0]["ROC AUC"], report["leak"][1]["ROC AUC"]
+    assert honest < 0.95 < cheat
+    assert report["validation_date"] < report["cutoff"]      # le seuil est choisi avant la periode de test

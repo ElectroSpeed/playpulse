@@ -4,158 +4,1408 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PlayPulse – Tableau de bord</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<!-- Copie locale de Chart.js 4.4.1 (licence MIT) : les graphiques marchent sans internet -->
+<script src="/static/chart.umd.js"></script>
 <style>
-  :root { --ink:#14213D; --paper:#F7F5F0; --card:#FFFDF9; --line:#E2DDD2; --muted:#4A5568; --teal:#0E7C7B; --orange:#B4560B; }
+  /* Code couleur :
+     teal   = marque PlayPulse, selection, donnees "neutres"
+     vert   = amelioration / bon        rouge = degradation / mauvais
+     ambre  = intermediaire             orange = serie "latence" et "crashs" dans les graphiques */
+  :root {
+    /* echelle d'espacement unique : 4, 8, 12, 16, 24, 32, 40 */
+    --bg: #0B0F17; --surface: #111723; --surface-2: #161D2C; --surface-3: #1B2333; --border: #232B3D; --border-2: #2F3950;
+    --text: #ECEEF2; --muted: #A3ABBC; --faint: #6E778B;
+    --teal: #5CC8C2; --teal-2: #14948E; --teal-soft: rgba(92, 200, 194, .14);
+    --green: #34D399; --green-soft: rgba(52, 211, 153, .14);
+    --red: #F87171; --red-soft: rgba(248, 113, 113, .14);
+    --amber: #E0B84C; --amber-soft: rgba(224, 184, 76, .14);
+    --orange: #F2A65A; --orange-soft: rgba(242, 166, 90, .14);
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
-  header { background: var(--ink); color: var(--paper); padding: 18px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
-  header h1 { margin: 0; font-size: 22px; }
-  header p { margin: 0; color: #C9D3E0; font-size: 13px; }
-  main { max-width: 1200px; margin: 0 auto; padding: 20px 16px 40px; display: grid; gap: 18px; }
-  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
-  label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
-  header label { color: #C9D3E0; }
-  .subtitle { margin: 0; font-size: 18px; font-weight: 600; }
-  .subtitle span { color: var(--muted); font-weight: 400; font-size: 14px; }
-  select, input, button { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
-  button { background: var(--teal); color: #fff; border-color: var(--teal); cursor: pointer; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
-  .card h2 { margin: 0 0 10px; font-size: 17px; }
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-  .kpi .v { font-size: 26px; font-weight: 700; color: var(--teal); }
-  .kpi .l { font-size: 13px; color: var(--muted); }
-  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
-  .chart { position: relative; height: 300px; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
-  tr.clickable { cursor: pointer; } tr.clickable:hover { background: #EEF5F4; }
-  .risk { font-weight: 700; } .eleve { color: var(--orange); } .moyen { color: #8A6A00; } .faible { color: var(--teal); }
-  .error { color: var(--orange); }
-  code { font-size: 12px; }
+  html { color-scheme: dark; scrollbar-color: var(--border-2) var(--bg); }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 10px; border: 2px solid var(--bg); }
+  ::-webkit-scrollbar-thumb:hover { background: #3C4866; }
+  ::selection { background: rgba(92, 200, 194, .3); }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, h4 { margin: 0; letter-spacing: -0.015em; font-weight: 600; }
+  p { margin: 0; }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .good { color: var(--green); } .bad { color: var(--red); } .muted { color: var(--muted); } .faint { color: var(--faint); }
+
+  /* Barre de progression en haut de page pendant les appels a l'API */
+  #progress { position: fixed; top: 0; left: 0; height: 2px; width: 0; z-index: 100; background: linear-gradient(90deg, var(--teal-2), var(--teal));
+              transition: width .25s ease, opacity .3s; opacity: 0; }
+  #progress.on { opacity: 1; width: 70%; transition: width 4s cubic-bezier(.1, .7, .2, 1); }
+  #progress.done { opacity: 0; width: 100%; }
+
+  /* ------------------------------------------------ structure */
+  .app { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+  .side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 24px;
+          padding: 32px 16px; border-right: 1px solid var(--border); background: var(--bg); overflow-y: auto; }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px; height: 38px; }
+  .brand b { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .tag { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 4px; background: var(--green-soft); color: var(--green); }
+  .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .tag.off { background: var(--red-soft); color: var(--red); }
+  .nav { display: flex; flex-direction: column; gap: 2px; }
+  .nav a { display: flex; align-items: center; gap: 12px; height: 36px; padding: 0 8px; border-radius: 6px; color: var(--muted); text-decoration: none; font-weight: 500; transition: background .12s, color .12s; }
+  .nav a:hover { background: var(--surface-2); color: var(--text); }
+  .nav a[aria-current="page"] { background: var(--surface-2); color: var(--text); }
+  .nav a[aria-current="page"] svg { color: var(--teal); }
+  .nav svg { width: 16px; height: 16px; flex: none; }
+  .side-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 8px 8px; }
+  .side-card { border: 1px solid var(--border); border-radius: 6px; padding: 16px; background: var(--surface); display: grid; gap: 12px; }
+  .node { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+  .node code { font-family: var(--mono); font-size: 12px; }
+  .node span:last-child { margin-left: auto; font-weight: 600; font-size: 11px; }
+  .led { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex: none; }
+  .led.down { background: var(--red); }
+  .kv { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .kv b { color: var(--text); font-weight: 500; }
+  .side-foot { margin-top: auto; font-size: 12px; color: var(--faint); padding: 0 8px; line-height: 1.5; }
+  .side-foot p + p { margin-top: 8px; }
+
+  .main { min-width: 0; padding: 32px 40px 64px; display: grid; gap: 24px; align-content: start; }
+  .topbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; }
+  .topbar h1 { font-size: 26px; }
+  .topbar p { color: var(--muted); margin-top: 4px; }
+  .sync { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--faint); margin-top: 8px; }
+  .sync b { color: var(--muted); font-weight: 500; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  /* ------------------------------------------------ controles */
+  .seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; gap: 2px; padding: 3px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+  .seg button { border: 0; background: none; padding: 5px 12px; border-radius: 4px; cursor: pointer; color: var(--muted); font-weight: 500; font-size: 13px; transition: color .12s, background .12s; }
+  .seg button:hover { color: var(--text); background: rgba(255, 255, 255, .03); }
+  .seg button[aria-pressed="true"] { background: var(--surface-3); color: var(--text); box-shadow: 0 0 0 1px var(--border-2); }
+  .seg-full { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 16px; }
+  .seg-full button { padding: 5px 4px; }
+
+  .datepick { position: relative; display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+  .datepick > button { border: 0; background: none; height: 36px; cursor: pointer; color: var(--muted); border-radius: 4px; }
+  .datepick .arrow { width: 34px; font-size: 16px; }
+  .datepick > button:hover:not(:disabled) { color: var(--text); background: var(--surface-2); }
+  .datepick > button:disabled { opacity: .3; cursor: default; }
+  .datepick .open { display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--text); font-weight: 500; min-width: 172px; justify-content: center; }
+  .datepick .open svg { width: 15px; height: 15px; color: var(--faint); }
+  .cal { position: absolute; top: calc(100% + 8px); right: 0; z-index: 50; width: 300px; padding: 14px; background: var(--surface-2); border: 1px solid var(--border-2);
+         border-radius: 6px; box-shadow: 0 10px 28px rgba(0, 0, 0, .4); display: none; }
+  .cal.on { display: block; animation: pop .14s ease-out; }
+  @keyframes pop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  .cal-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+  .cal-head b { font-weight: 600; text-transform: capitalize; }
+  .cal-head span { font-size: 11px; color: var(--faint); }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal-grid .dow { font-size: 11px; color: var(--faint); text-align: center; padding-bottom: 4px; }
+  .cal-grid button { position: relative; height: 36px; border: 1px solid transparent; border-radius: 4px; background: none; cursor: pointer; font-size: 13px; color: var(--text);
+                     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+  .cal-grid button i { display: block; width: 18px; height: 3px; border-radius: 2px; background: var(--teal); }
+  .cal-grid button:hover:not(:disabled) { border-color: var(--border-2); background: var(--surface-3); }
+  .cal-grid button:disabled { color: #3A4458; cursor: default; }
+  .cal-grid button[aria-pressed="true"] { background: var(--teal-2); color: #fff; }
+  .cal-grid button[aria-pressed="true"] i { background: #fff !important; opacity: .9 !important; }
+  .cal-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 11px; color: var(--faint); }
+  .cal-foot button { border: 0; background: none; color: var(--teal); cursor: pointer; font-size: 12px; font-weight: 600; padding: 2px 4px; border-radius: 4px; }
+  .cal-foot button:hover { background: var(--teal-soft); }
+
+  .input { width: 100%; height: 38px; padding: 0 12px; border: 1px solid var(--border-2); border-radius: 6px; background: var(--surface-2); font-family: var(--mono); font-size: 13px; transition: border-color .12s, box-shadow .12s; }
+  .input:focus { outline: none; border-color: var(--teal-2); }
+  .input.invalid { border-color: var(--red); }
+  .input::placeholder { color: var(--faint); }
+  .btn { height: 38px; padding: 0 16px; border: 0; border-radius: 6px; background: var(--teal-2); color: #fff; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background .12s, transform .06s; }
+  .btn:hover { background: #18aaa3; }
+  .btn:active { transform: translateY(1px); }
+  /* Interrupteur (remplace la case a cocher native) */
+  .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; }
+  .switch input { appearance: none; -webkit-appearance: none; width: 28px; height: 16px; margin: 0; border-radius: 999px; background: var(--border-2); position: relative; cursor: pointer; transition: background .15s; }
+  .switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--text); transition: transform .15s; }
+  .switch input:checked { background: var(--teal-2); }
+  .switch input:checked::after { transform: translateX(12px); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 4px; background: rgba(255, 255, 255, .06); color: var(--muted); white-space: nowrap; }
+  .chip.teal { background: var(--teal-soft); color: var(--teal); }
+  .chip.green { background: var(--green-soft); color: var(--green); }
+  .chip.red { background: var(--red-soft); color: var(--red); }
+  .chip.amber { background: var(--amber-soft); color: var(--amber); }
+  /* Ecart (badge vert = amelioration, rouge = degradation, gris = stable) */
+  .delta { white-space: nowrap; flex: none; display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: rgba(255, 255, 255, .06); color: var(--muted); }
+  .delta.good { background: var(--green-soft); color: var(--green); }
+  .delta.bad { background: var(--red-soft); color: var(--red); }
+
+  /* ------------------------------------------------ cartes */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 24px; min-width: 0; display: flex; flex-direction: column; }
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 16px; margin-bottom: 16px; flex-wrap: wrap; min-height: 40px; }
+  .card-head h3 { font-size: 15px; }
+  .card-head p { font-size: 12px; color: var(--faint); margin-top: 4px; }
+  .grid { display: grid; gap: 24px; }
+  .g-3-1 { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); }
+  .g-1-1 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g-players { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .chart { position: relative; height: 272px; min-width: 0; }
+  .chart canvas { max-width: 100%; }
+  .chart.grow { flex: 1 1 auto; height: auto; min-height: 240px; }
+  .loading { position: relative; }
+  .loading::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+                    background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .04) 50%, transparent 70%) 0 0 / 200% 100%; animation: shimmer 1.1s linear infinite; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  .error { font-size: 13px; color: var(--red); background: var(--red-soft); border: 1px solid rgba(248, 113, 113, .3); border-radius: 6px; padding: 12px 16px; }
+  .stats-line { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+  .stats-line b { color: var(--text); font-weight: 600; }
+
+  /* Lecture au survol : les valeurs s'affichent dans ce bandeau, au-dessus du graphique,
+     au lieu d'une info-bulle qui cacherait les donnees. */
+  .readout { display: flex; flex-wrap: nowrap; align-items: center; gap: 16px; height: 36px; padding: 0 12px; margin-bottom: 16px; white-space: nowrap; overflow: hidden;
+             border: 1px solid var(--border); border-radius: 6px; background: var(--bg); font-size: 12px; color: var(--muted); }
+  .readout b { color: var(--text); font-weight: 600; }
+  .readout > * { flex: none; }
+  .readout b.bad { color: var(--red); } .readout b.good { color: var(--green); }
+  .readout .when { color: var(--text); font-weight: 600; min-width: 42px; }
+  .readout .sw { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+  .readout .hint { color: var(--faint); }
+
+  /* ------------------------------------------------ panneau d'accroche */
+  .hero { border-radius: 10px; padding: 32px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; align-items: end;
+          background: linear-gradient(135deg, #16264A 0%, #111B33 55%, #0F1A2C 100%); border: 1px solid #22314F; min-height: 190px; }
+  .hero .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgba(236, 238, 242, .7); }
+  .hero h2 { font-size: 28px; line-height: 1.25; margin: 8px 0 16px; max-width: 580px; }
+  .hero h2 em { font-style: normal; color: var(--teal); }
+  .hero .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero .chip { background: rgba(255, 255, 255, .06); color: var(--text); border: 1px solid rgba(255, 255, 255, .1); font-size: 12px; padding: 4px 10px; border-radius: 4px; font-weight: 500; }
+  .hero .chip.good { background: rgba(52, 211, 153, .18); border-color: rgba(52, 211, 153, .35); color: #B9F5DB; }
+  .hero .chip.bad { background: rgba(248, 113, 113, .18); border-color: rgba(248, 113, 113, .35); color: #FECACA; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .tile { background: rgba(7, 11, 22, .3); border: 1px solid rgba(255, 255, 255, .08); border-radius: 6px; padding: 16px; }
+  .tile small { display: block; font-size: 11px; color: rgba(236, 238, 242, .65); }
+  .tile b { display: block; font-size: 20px; font-weight: 600; margin: 4px 0 8px; }
+  .tile .delta { background: rgba(7, 11, 22, .45); }
+  .tile .delta.good { color: #6EE7B7; } .tile .delta.bad { color: #FCA5A5; }
+
+  /* ------------------------------------------------ chiffres cles */
+  .kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+  .kpi { padding: 24px; display: grid; gap: 4px; }
+  .kpi .l { font-size: 12px; color: var(--muted); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kpi .v { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+  .kpi .v small { font-size: 12px; font-weight: 500; color: var(--faint); margin-left: 6px; letter-spacing: 0; }
+  .kpi .d { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--faint); min-height: 20px; white-space: nowrap; overflow: hidden; }
+  .kpi svg { width: 100%; height: 32px; margin-top: 8px; display: block; }
+
+  /* ------------------------------------------------ comparaison des regions */
+  .bars { display: grid; gap: 4px; }
+  .bar-row { display: grid; grid-template-columns: 40px 1fr 72px 64px; gap: 12px; align-items: center; font-size: 13px; cursor: pointer; padding: 8px; border-radius: 6px; border: 0; background: none; text-align: left; transition: background .12s; }
+  .bar-row:hover { background: var(--surface-2); }
+  .bar-row[aria-pressed="true"] { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border-2); }
+  .bar-row b { font-weight: 600; }
+  .bar-row .val { text-align: right; color: var(--text); }
+  .bar-row .delta { justify-self: end; }
+  .track { position: relative; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .06); overflow: visible; }
+  .track i { display: block; height: 100%; border-radius: 4px; background: var(--teal); opacity: .5; transition: width .35s ease; }
+  .track s { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--muted); border-radius: 1px; }
+  .bar-row[aria-pressed="true"] .track i { opacity: 1; }
+  .note { font-size: 12px; color: var(--faint); margin-top: 16px; line-height: 1.6; }
+  .note b { color: var(--muted); font-weight: 600; }
+
+  /* ------------------------------------------------ joueurs */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 0 12px 12px; border-bottom: 1px solid var(--border); }
+  td { padding: 12px; border-bottom: 1px solid var(--border); transition: background .12s; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tr.pick { cursor: pointer; }
+  tr.pick:hover td { background: rgba(255, 255, 255, .03); }
+  tr.pick[aria-selected="true"] td { background: var(--teal-soft); }
+  .riskcell { display: flex; align-items: center; gap: 12px; }
+  .riskcell .track { flex: 1; height: 6px; min-width: 60px; overflow: hidden; }
+  .riskcell .track i { opacity: 1; }
+  .riskcell b { width: 38px; text-align: right; }
+  .c-faible { color: var(--green); } .b-faible { background: var(--green) !important; }
+  .c-moyen { color: var(--amber); } .b-moyen { background: var(--amber) !important; }
+  .c-eleve { color: var(--red); } .b-eleve { background: var(--red) !important; }
+  .search { display: flex; gap: 8px; }
+  /* Liste complete des joueurs actifs : filtre + tableau defilant, en-tete fixe */
+  .filter { font-family: var(--font); height: 36px; margin-bottom: 12px; }
+  .table-scroll { height: 488px; overflow-y: auto; margin: 0 -8px; padding: 0 8px; scrollbar-width: thin; scrollbar-color: var(--border-2) transparent; }
+  .table-scroll::-webkit-scrollbar { width: 6px; }
+  .table-scroll::-webkit-scrollbar-track { background: transparent; }
+  .table-scroll::-webkit-scrollbar-thumb { background: var(--border-2); border: 0; border-radius: 3px; }
+  /* Colonnes de largeur fixe : toutes les lignes ont la meme hauteur, un pseudo trop long est coupe */
+  .players-table { table-layout: fixed; }
+  .players-table td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 45px; padding-top: 0; padding-bottom: 0; }
+  .players-table .rank { width: 40px; padding-right: 0; color: var(--faint); }
+  .players-table .riskcell .track { min-width: 32px; }
+  .table-scroll thead th { position: sticky; top: 0; z-index: 1; background: var(--surface); border-bottom: 0; box-shadow: inset 0 -1px 0 var(--border); padding-top: 4px; }
+  .list-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 12px; color: var(--faint); }
+  .sheet { display: grid; grid-template-columns: minmax(240px, .9fr) minmax(0, 1.2fr) minmax(0, 1.1fr); gap: 32px; margin-top: 8px; }
+  .sheet > div { min-width: 0; }
+  .sheet h4 { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 12px; min-height: 18px; }
+  .who { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .who h3 { font-size: 20px; margin-right: 4px; }
+  .tags { display: flex; gap: 8px; margin-top: 8px; }
+  .copy { border: 0; background: none; color: var(--faint); cursor: pointer; padding: 3px; border-radius: 4px; display: inline-flex; }
+  .copy:hover { color: var(--text); background: var(--surface-2); }
+  .copy svg { width: 14px; height: 14px; }
+  .score { display: flex; align-items: baseline; gap: 12px; margin: 16px 0 8px; }
+  .score b { font-size: 44px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+  .gauge { position: relative; height: 8px; border-radius: 4px; margin: 12px 0 6px;
+           background: linear-gradient(90deg, rgba(52, 211, 153, .35) 0 30%, rgba(224, 184, 76, .35) 30% 60%, rgba(248, 113, 113, .35) 60%); }
+  .gauge i { position: absolute; top: -4px; width: 4px; height: 16px; border-radius: 2px; background: var(--text); transform: translateX(-50%); box-shadow: 0 0 0 3px var(--surface); transition: left .4s ease; }
+  .gauge-scale { position: relative; height: 14px; font-size: 11px; color: var(--faint); }
+  .gauge-scale span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .gauge-scale span:first-child { transform: none; } .gauge-scale span:last-child { transform: translateX(-100%); }
+  .verdict { margin-top: 16px; font-size: 13px; color: var(--muted); line-height: 1.55; }
+  .verdict b { color: var(--text); font-weight: 600; }
+  .verdict b.bad { color: var(--red); } .verdict b.good { color: var(--green); }
+  .actions { margin-top: 12px; display: grid; gap: 8px; }
+  .action { display: flex; gap: 8px; font-size: 12px; color: var(--muted); padding: 8px 12px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); }
+  .action::before { content: "→"; color: var(--teal); font-weight: 700; }
+  .contrib { display: grid; grid-template-columns: minmax(0, 1fr) 96px 44px; gap: 8px 12px; align-items: center; font-size: 12px; }
+  .contrib .lab { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .contrib .lab small { color: var(--faint); margin-left: 4px; }
+  .axis { display: grid; grid-template-columns: 1fr 1fr; height: 10px; }
+  .axis > div:first-child { display: flex; justify-content: flex-end; border-right: 1px solid var(--border-2); }
+  .axis i { display: block; height: 100%; }
+  .axis .neg { background: var(--green); border-radius: 3px 0 0 3px; }
+  .axis .pos { background: var(--red); border-radius: 0 3px 3px 0; }
+  .contrib .v { text-align: right; font-weight: 600; }
+  .contrib-legend { display: flex; justify-content: space-between; font-size: 11px; margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--border); }
+  .empty { padding: 32px 0; text-align: center; color: var(--faint); }
+
+  /* ------------------------------------------------ modele et campagne */
+  .g-camp { grid-template-columns: minmax(300px, 2fr) minmax(0, 3fr); }
+  .g-list { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); }
+  .g-proof { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 4fr); }
+  .hypos { display: grid; gap: 20px; }
+  .hypo { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: baseline; }
+  .hypo label { font-weight: 500; }
+  .hypo output { font-weight: 600; font-size: 15px; }
+  .hypo small { grid-column: 1 / -1; font-size: 12px; color: var(--faint); line-height: 1.45; }
+  .hypo input { grid-column: 1 / -1; appearance: none; -webkit-appearance: none; width: 100%; height: 16px; margin: 0; background: none; cursor: pointer; }
+  /* --p = part remplie du curseur, en %, mise a jour en JavaScript */
+  .hypo input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--teal-2) var(--p), var(--border-2) var(--p)); }
+  .hypo input::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--teal-2) var(--p), var(--border-2) var(--p)); }
+  .hypo input::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5px; border-radius: 4px; border: 2px solid var(--surface); background: var(--text); }
+  .hypo input::-moz-range-thumb { width: 12px; height: 12px; border-radius: 4px; border: 2px solid var(--surface); background: var(--text); }
+  .btn-ghost { height: 32px; padding: 0 12px; border: 1px solid var(--border-2); border-radius: 6px; background: none; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .btn-ghost:hover:not(:disabled) { color: var(--text); background: var(--surface-2); }
+  .btn-ghost:disabled { opacity: .4; cursor: default; }
+  .right { text-align: right; }
+  .fit th { white-space: nowrap; letter-spacing: .04em; } .fit th:first-child, .fit td:first-child { padding-left: 0; } .fit th:last-child, .fit td:last-child { padding-right: 0; }
+  .fit td.num { white-space: nowrap; }
+  .tile b { white-space: nowrap; }
+  .fit tr.main-row td { font-weight: 600; } .fit td small { display: block; font-size: 12px; font-weight: 400; color: var(--faint); margin-top: 2px; }
+  .proofs { display: grid; gap: 20px; }
+  .proof .top { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; font-size: 13px; }
+  .proof .track i { opacity: 1; } .proof small { display: block; margin-top: 8px; font-size: 12px; color: var(--faint); }
+
+  /* ------------------------------------------------ notifications */
+  .toasts { position: fixed; right: 24px; bottom: 24px; z-index: 200; display: grid; gap: 8px; }
+  .toast { display: flex; align-items: center; gap: 10px; min-width: 240px; max-width: 360px; padding: 10px 14px; border-radius: 6px; font-size: 13px;
+           background: var(--surface-3); border: 1px solid var(--border-2); box-shadow: 0 6px 18px rgba(0, 0, 0, .3); animation: pop .18s ease-out; }
+  .toast::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--teal); flex: none; }
+  .toast.good::before { background: var(--green); } .toast.bad::before { background: var(--red); }
+  .toast.out { opacity: 0; transform: translateY(6px); transition: .25s; }
+
+  /* ------------------------------------------------ vues */
+  .view { display: none; gap: 24px; }
+  .view.on { display: grid; animation: fade .2s ease-out; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  #view-carte { height: calc(100vh - 168px); min-height: 520px; }
+  #view-carte iframe { width: 100%; height: 100%; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+
+  @media (max-width: 1100px) {
+    .readout { flex-wrap: wrap; height: auto; min-height: 36px; padding: 8px 12px; gap: 4px 12px; white-space: normal; }
+    .readout > * { flex: 0 1 auto; min-width: 0; }
+    .hero { grid-template-columns: 1fr; align-items: start; }
+  }
+  @media (max-width: 1280px) {
+    .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .sheet { grid-template-columns: 1fr 1fr; }
+    .sheet > div:last-child { grid-column: 1 / -1; }
+    .g-proof { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .g-proof > .card:first-child { grid-column: 1 / -1; }
+    .g-list { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 1020px) {
+    .app { grid-template-columns: 1fr; }
+    .side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 12px 16px; gap: 12px; border-right: 0; border-bottom: 1px solid var(--border); }
+    .nav { flex-direction: row; }
+    .nav kbd, .side-block, .side-foot { display: none; }
+    .main { padding: 20px 16px 40px; }
+    .g-3-1, .g-1-1, .g-players, .g-camp, .hero { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sheet { grid-template-columns: 1fr; }
+    .hero h2 { font-size: 22px; }
+    .g-proof { grid-template-columns: 1fr; }
+    .fit th, .fit td { padding-left: 5px; padding-right: 5px; font-size: 12px; } .fit th { font-size: 10px; letter-spacing: 0; }
+    .hide-sm { display: none; }
+    /* les selecteurs defilent a l'horizontale plutot que de passer sur deux lignes */
+    .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .seg::-webkit-scrollbar { display: none; }
+    .seg button { flex: none; }
+    .tiles { grid-template-columns: 1fr; }
+    .hero { padding: 24px; }
+    .filters { width: 100%; }
+    .nav a span { display: none; }
+    .cal { right: auto; left: 0; }
+    .datepick .open { min-width: 0; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <div><h1>PlayPulse · tableau de bord</h1><p>Données lues en direct dans Cassandra · période du {{ start }} au {{ end }}</p></div>
-  <div class="controls">
-    <label>Région<select id="region">{% for r in regions %}<option value="{{ r }}">{{ r }}</option>{% endfor %}</select></label>
-    <label>Jour<input id="day" type="date" min="{{ start }}" max="{{ end }}" value="{{ end }}"></label>
-  </div>
-</header>
-<main>
-  <p class="subtitle" id="subtitle"></p>
-  <section class="kpis" id="kpis" aria-live="polite"></section>
-  <section class="grid2">
-    <div class="card"><h2>Joueurs connectés et latence, par heure locale</h2><div class="chart"><canvas id="hourly" aria-label="Courbe horaire des joueurs connectés et de la latence"></canvas></div></div>
-    <div class="card"><h2>Parties, achats et crashs par jour</h2><div class="chart"><canvas id="daily" aria-label="Compteurs quotidiens de la région"></canvas></div></div>
-  </section>
-  <section class="grid2">
-    <div class="card">
-      <h2>Joueurs encore actifs les plus à risque</h2>
-      <table><thead><tr><th>Pseudo</th><th>Région</th><th>Plateforme</th><th>Risque</th></tr></thead><tbody id="atrisk"></tbody></table>
-      <p class="kpi l">Cliquez sur une ligne pour détailler le risque.</p>
+<div id="progress"></div>
+<div class="app">
+  <!-- ============================================================ barre laterale -->
+  <aside class="side">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14948E"/><stop offset="1" stop-color="#14213D"/></linearGradient></defs><rect width="28" height="28" rx="7" fill="url(#lg)"/><path d="M4 15h4.5l2.8-6.5 3.7 12 2.8-7.5 1.7 2h4.5" fill="none" stroke="#ECEEF2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <b>PlayPulse</b><span class="tag" id="live">Live</span>
     </div>
-    <div class="card">
-      <h2>Risque de churn d’un joueur</h2>
-      <div class="controls"><label style="flex:1">Identifiant du joueur (UUID)<input id="pid" placeholder="b6d1f6bb-f48f-409c-89a2-24410ac4de85"></label><button id="go">Calculer</button></div>
-      <div id="risk" style="margin-top:12px"></div>
+    <nav class="nav" aria-label="Vues">
+      <a href="#tableau" data-view="tableau"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="5" height="5" rx="1.2"/><rect x="9" y="2" width="5" height="5" rx="1.2"/><rect x="2" y="9" width="5" height="5" rx="1.2"/><rect x="9" y="9" width="5" height="5" rx="1.2"/></svg><span>Vue d’ensemble</span></a>
+      <a href="#joueurs" data-view="joueurs"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="5.5" r="2.5"/><path d="M1.8 13.5c.6-2.3 2.2-3.5 4.2-3.5s3.6 1.2 4.2 3.5"/><path d="M11 3.2a2.4 2.4 0 0 1 0 4.6M12.4 10.2c1 .5 1.6 1.6 1.9 3.3"/></svg><span>Joueurs et churn</span></a>
+      <a href="#decision" data-view="decision"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2.5"/><path d="M8 .8v2.4M8 12.8v2.4M.8 8h2.4M12.8 8h2.4"/></svg><span>Modèle et campagne</span></a>
+      <a href="#carte" data-view="carte"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c1.8 1.7 2.6 3.7 2.6 6S9.8 12.3 8 14C6.2 12.3 5.4 10.3 5.4 8S6.2 3.7 8 2z"/></svg><span>Carte des régions</span></a>
+    </nav>
+    <div class="side-block">
+      <div class="side-label">Cluster Cassandra</div>
+      <div class="side-card" id="cluster"><span class="faint">Connexion…</span></div>
     </div>
-  </section>
-</main>
+    <div class="side-block">
+      <div class="side-label">Période simulée</div>
+      <div class="side-card">
+        <div class="kv"><span>Du</span><b class="num">{{ start }}</b></div>
+        <div class="kv"><span>Au</span><b class="num">{{ end }}</b></div>
+      </div>
+    </div>
+    <div class="side-foot">
+      <p>Raccourcis : flèches gauche et droite pour changer de jour, touches 1 à 4 pour changer de vue.</p>
+      <p>Chaque appel lit des partitions complètes, avec des requêtes préparées et sans ALLOW FILTERING.</p>
+    </div>
+  </aside>
+
+  <!-- ============================================================ contenu -->
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="title">Vue d’ensemble</h1><p id="subtitle"></p>
+        <span class="sync" id="sync"></span>
+      </div>
+      <div class="filters" id="filters">
+        <div class="seg" id="regions" role="group" aria-label="Région">
+          <button type="button" data-region="ALL" aria-pressed="true">Toutes</button>{% for r in regions %}<button type="button" data-region="{{ r }}" aria-pressed="false">{{ r }}</button>{% endfor %}
+        </div>
+        <div class="datepick" id="daypicker" data-min="{{ start }}" data-max="{{ end }}" data-score-min="{{ score_start }}">
+          <button type="button" class="arrow" id="prev" aria-label="Jour précédent">‹</button>
+          <button type="button" class="open" id="open-cal" aria-haspopup="dialog" aria-expanded="false">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>
+            <span id="day-label" class="num"></span>
+          </button>
+          <button type="button" class="arrow" id="next" aria-label="Jour suivant">›</button>
+          <div class="cal" id="cal" role="dialog" aria-label="Choisir un jour"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ---------------------------------------------------- vue d'ensemble -->
+    <section class="view" id="view-tableau">
+      <div class="hero" id="hero"></div>
+      <div class="kpis" id="kpis" aria-live="polite"></div>
+
+      <div class="grid g-3-1">
+        <div class="card" id="hourly-card">
+          <div class="card-head">
+            <div><h3>Joueurs connectés et latence, heure par heure</h3><p id="hourly-sub">heure locale</p></div>
+            <label class="switch"><input type="checkbox" id="show-prev" checked> comparer à la veille</label>
+          </div>
+          <div class="readout" id="hourly-readout"></div>
+          <div class="chart grow"><canvas id="hourly" aria-label="Joueurs connectés et latence par heure"></canvas></div>
+          <div class="stats-line" id="hourly-stats"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h3>Comparaison des régions</h3><p>sur toute la période · cliquez pour changer de région</p></div></div>
+          <div class="seg seg-full" id="cmp-metric">
+            <button type="button" data-m="latency" aria-pressed="true">Latence</button>
+            <button type="button" data-m="crash" aria-pressed="false">Crashs</button>
+            <button type="button" data-m="arpu" aria-pressed="false">Revenu</button>
+            <button type="button" data-m="spp" aria-pressed="false">Activité</button>
+          </div>
+          <div class="bars" id="cmp"></div>
+          <p class="note" id="cmp-note"></p>
+        </div>
+      </div>
+
+      <div class="card" id="trend-card">
+        <div class="card-head">
+          <div><h3>Tendance sur la période</h3><p>barre pleine = jour choisi · cliquez sur une barre pour changer de jour</p></div>
+          <div class="seg" id="trend-metric">
+            <button type="button" data-m="matches" aria-pressed="true">Parties</button>
+            <button type="button" data-m="sessions" aria-pressed="false">Sessions</button>
+            <button type="button" data-m="purchases" aria-pressed="false">Achats</button>
+            <button type="button" data-m="revenue_eur" aria-pressed="false">CA</button>
+            <button type="button" data-m="crashes" aria-pressed="false">Crashs</button>
+          </div>
+        </div>
+        <div class="readout" id="trend-readout"></div>
+        <div class="chart" style="height:240px"><canvas id="trend" aria-label="Évolution quotidienne sur la période"></canvas></div>
+        <div class="stats-line" id="trend-stats"></div>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------- joueurs et churn -->
+    <section class="view" id="view-joueurs">
+      <div class="grid g-players">
+        <div class="card">
+          <div class="card-head"><div><h3>Répartition du risque de churn</h3><p>joueurs notés par le modèle, par région</p></div><div id="risk-totals" style="display:flex; gap:6px; flex-wrap:wrap"></div></div>
+          <div class="readout" id="riskdist-readout"></div>
+          <div class="chart grow"><canvas id="riskdist" aria-label="Nombre de joueurs par niveau de risque et par région"></canvas></div>
+        </div>
+        <div class="card" id="atrisk-card">
+          <div class="card-head">
+            <div><h3>Joueurs actifs, du plus au moins à risque</h3><p id="atrisk-sub">actifs sur les 7 jours précédents · cliquez sur un joueur</p></div>
+          </div>
+          <input class="input filter" id="filter" type="search" placeholder="Filtrer par pseudo, région ou plateforme" aria-label="Filtrer la liste des joueurs" autocomplete="off">
+          <div class="table-scroll">
+            <table class="players-table">
+              <thead><tr><th class="rank">#</th><th>Joueur</th><th style="width:72px">Région</th><th style="width:96px">Plateforme</th><th style="width:72px">Inactif</th><th style="width:26%">Risque</th></tr></thead>
+              <tbody id="atrisk"></tbody>
+            </table>
+          </div>
+          <div class="list-foot"><span id="atrisk-count"></span><span id="atrisk-levels"></span></div>
+        </div>
+      </div>
+
+      <div class="card" id="sheet-card">
+        <div class="card-head">
+          <div><h3>Fiche churn d’un joueur</h3><p>risque de ne plus jouer pendant les 5 prochains jours, recalculé en direct</p></div>
+          <form class="search" id="search" style="flex:1; max-width:560px">
+            <input class="input" id="pid" placeholder="Identifiant du joueur (UUID)" aria-label="Identifiant du joueur (UUID)" autocomplete="off" spellcheck="false">
+            <button class="btn" type="submit">Analyser</button>
+          </form>
+        </div>
+        <div id="sheet"><p class="empty">Choisissez un joueur dans la liste.</p></div>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------- modele et campagne -->
+    <section class="view" id="view-decision">
+      <div class="hero" id="camp-hero"></div>
+      <div class="grid g-camp">
+        <div class="card">
+          <div class="card-head"><div><h3>Hypothèses de la campagne</h3><p>tout le gain en dépend</p></div><button type="button" class="btn-ghost" id="hypo-reset">Réinitialiser</button></div>
+          <div class="hypos" id="hypos"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h3>Combien d’offres envoyer ?</h3><p>gain net cumulé, offre après offre, selon l’ordre d’envoi</p></div></div>
+          <div class="readout" id="gain-readout"></div>
+          <div class="chart grow"><canvas id="gain" aria-label="Gain net cumulé selon le nombre d'offres envoyées"></canvas></div>
+        </div>
+      </div>
+      <div class="grid g-list">
+        <div class="card">
+          <div class="card-head"><div><h3>Comparer les stratégies</h3><p>mêmes hypothèses, joueurs actifs sur les 7 jours précédents</p></div></div>
+          <table class="fit"><thead><tr><th>Qui cibler</th><th class="right">Offres</th><th class="right hide-sm">Coût</th><th class="right hide-sm">Sans effet</th><th class="right">Gain espéré</th></tr></thead><tbody id="strategies"></tbody></table>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h3>Joueurs à cibler</h3><p id="targets-sub">gain espéré positif · cliquez pour ouvrir la fiche</p></div><button type="button" class="btn-ghost" id="export">Exporter en CSV</button></div>
+          <div class="table-scroll" style="height:248px"><table class="players-table fit"><thead><tr><th>Joueur</th><th class="right" style="width:80px">Départ</th><th class="right" style="width:92px">Dépense</th><th class="right" style="width:84px">Gain</th></tr></thead><tbody id="targets"></tbody></table></div>
+        </div>
+      </div>
+      <div class="grid g-proof" id="proofs">
+        <div class="card">
+          <div class="card-head"><div><h3>Le modèle face à la règle simple</h3><p id="cmp-model-sub"></p></div></div>
+          <table class="fit"><thead><tr><th>Méthode</th><th class="right">Précision</th><th class="right">Rappel</th><th class="right">F1</th><th class="right">AUC</th></tr></thead><tbody id="cmp-model"></tbody></table>
+          <p class="note" id="cmp-model-note"></p>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h3>Le seuil, choisi avant le test</h3><p id="thr-sub"></p></div></div>
+          <div class="readout" id="thr-readout"></div>
+          <div class="chart grow" style="min-height:180px"><canvas id="thr" aria-label="F1 de validation selon le seuil"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h3>La fuite de données, démontrée</h3><p>AUC de modèles qui trichent exprès, puis jetés</p></div></div>
+          <div class="proofs" id="leak"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------- carte -->
+    <section class="view" id="view-carte">
+      <iframe id="map" title="Carte des joueurs actifs et de la latence par pays"></iframe>
+    </section>
+  </main>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
 <script>
 const $ = (id) => document.getElementById(id);
 // Les textes venant du serveur sont echappes avant d'etre inseres dans la page
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-let hourlyChart, dailyChart;
+const fmt = (n, d = 0) => Number(n ?? 0).toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const dayLabel = (iso) => iso.slice(8) + "/" + iso.slice(5, 7);
+const isoOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const dateOf = (iso) => new Date(iso + "T12:00:00");
+
+const REGION_NAMES = { EU: "Europe", NA: "Amérique du Nord", ASIA: "Asie", SA: "Amérique du Sud", OCE: "Océanie" };
+const REGION_LIST = Object.keys(REGION_NAMES);
+REGION_NAMES.ALL = "Toutes les régions";
+const tzOf = (d) => (d.region === "ALL" ? "UTC" : `UTC${d.utc_offset >= 0 ? "+" : ""}${d.utc_offset}`);
+// Libelles des features du modele (memes noms que dans notebooks/02_churn.ipynb)
+const FEATURES = {
+  n_sessions: "Sessions sur la fenêtre", days_since_last_session: "Jours sans session",
+  avg_session_min: "Durée moy. de session", sessions_last7_share: "Part des sessions sur 7 j",
+  crash_rate: "Taux de crash", n_purchases: "Achats", avg_latency_ms: "Latence moyenne",
+  tenure_days: "Ancienneté", is_mobile: "Joue sur mobile",
+};
+// Piste d'action quand un facteur fait monter le risque (meme esprit que la recommandation du notebook)
+const ACTIONS = {
+  days_since_last_session: "Relance personnalisée : notification ou récompense de retour.",
+  crash_rate: "Prioriser la stabilité du client sur sa plateforme et offrir un geste commercial.",
+  n_purchases: "Proposer une offre de bienvenue ciblée (premier achat).",
+  avg_latency_ms: "Vérifier le serveur ou le routage réseau de sa région.",
+  sessions_last7_share: "Proposer un défi hebdomadaire pour relancer l'activité.",
+  n_sessions: "Mettre en avant les nouveautés et événements à venir.",
+  avg_session_min: "Proposer des modes de jeu plus courts.",
+  tenure_days: "Parcours d'accompagnement des premières semaines.",
+  is_mobile: "Surveiller les performances du client mobile.",
+};
+// espace insecable entre le nombre et l'unite : jamais de retour a la ligne au milieu
+const UNITS = { avg_session_min: " min", avg_latency_ms: " ms", tenure_days: " j", days_since_last_session: " j" };
+const LEVEL = { faible: "faible", moyen: "moyen", eleve: "élevé" };
+const C = { teal: "#5CC8C2", tealSoft: "rgba(92,200,194,.38)", tealHover: "rgba(92,200,194,.6)", orange: "#F2A65A", amber: "#E0B84C",
+            green: "#34D399", red: "#F87171", text: "#ECEEF2", muted: "#A3ABBC", faint: "#6E778B", grid: "rgba(255,255,255,.06)", surface: "#111723" };
+
+const MIN = $("daypicker").dataset.min, MAX = $("daypicker").dataset.max;
+// Le risque de churn se calcule sur les 16 jours qui precedent : premier jour possible = SCORE_MIN
+const SCORE_MIN = $("daypicker").dataset.scoreMin;
+const scoreView = () => state.view === "joueurs" || state.view === "decision";   // vues qui notent les joueurs
+const pickerMin = () => (scoreView() ? SCORE_MIN : MIN);
+const longDay = (iso) => dateOf(iso).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+const state = { region: "EU", day: MAX, view: "tableau", metrics: null, prev: null, regions: null, trend: "matches", cmp: "latency" };
+const charts = {};
+
+// ------------------------------------------------------------------ retours visuels
+let pending = 0;
+function busy(on) {
+  pending += on ? 1 : -1;
+  const bar = $("progress");
+  if (pending > 0) { bar.className = ""; void bar.offsetWidth; bar.className = "on"; }
+  else { bar.className = "done"; }
+}
+
+function toast(msg, kind = "") {
+  const t = document.createElement("div");
+  t.className = "toast " + kind;
+  t.textContent = msg;
+  $("toasts").append(t);
+  setTimeout(() => { t.classList.add("out"); setTimeout(() => t.remove(), 300); }, 2600);
+}
+
+function setLive(ok) {
+  $("live").classList.toggle("off", !ok);
+  $("live").textContent = ok ? "Live" : "Hors ligne";
+}
+
+// Appel a l'API, avec la duree mesuree (affichee sous le titre)
+async function getJSON(url) {
+  busy(true);
+  const t0 = performance.now();
+  try {
+    const res = await fetch(url);
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.error || res.statusText);
+    setLive(true);
+    return { body, ms: performance.now() - t0 };
+  } catch (e) {
+    if (e instanceof TypeError) setLive(false);   // serveur injoignable
+    throw e;
+  } finally { busy(false); }
+}
+const api = async (url) => (await getJSON(url)).body;
+
+function makeChart(id, config) {
+  charts[id]?.destroy();
+  charts[id] = new Chart($(id), config);
+}
+
+function level(p) { return p <= 0.3 ? "faible" : p <= 0.6 ? "moyen" : "eleve"; }   // memes bornes que l'API
+
+// Ecart en % sous forme de badge : vert si c'est une amelioration, rouge sinon
+function badge(cur, ref, upIsGood, suffix = "") {
+  if (ref === undefined || ref === null || cur === undefined) return `<span class="delta">–</span>`;
+  if (!ref) return cur ? `<span class="delta ${upIsGood ? "good" : "bad"}">nouveau</span>` : `<span class="delta">= 0</span>`;
+  const pct = (cur - ref) / ref * 100;
+  if (Math.abs(pct) < 0.5) return `<span class="delta">= stable${suffix}</span>`;
+  const up = pct > 0, cls = up === upIsGood ? "good" : "bad";
+  return `<span class="delta ${cls}">${up ? "▲" : "▼"} ${fmt(Math.abs(pct))} %${suffix}</span>`;
+}
+
+// Mini-courbe SVG (21 jours) ; le point du jour choisi est mis en evidence
+function sparkline(values, selected, color) {
+  const w = 120, h = 30, max = Math.max(...values, 1), min = Math.min(...values, 0);
+  const x = (i) => (i / (values.length - 1)) * w;
+  const y = (v) => h - 3 - ((v - min) / (max - min || 1)) * (h - 6);
+  const pts = values.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+    <polyline points="0,${h} ${pts} ${w},${h}" fill="${color}" fill-opacity=".08" stroke="none"/>
+    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+    ${selected >= 0 ? `<line x1="${x(selected)}" x2="${x(selected)}" y1="0" y2="${h}" stroke="${color}" stroke-opacity=".35" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/>` : ""}
+  </svg>`;
+}
+
+// ------------------------------------------------------------------ graphiques
 if (typeof Chart === "undefined") {
-  document.addEventListener("DOMContentLoaded", () => {
-    $("kpis").insertAdjacentHTML("beforebegin", '<p class="error">Chart.js n’a pas pu être chargé (connexion internet nécessaire pour le CDN) : les graphiques ne s’afficheront pas, les données restent disponibles.</p>');
+  document.querySelector(".main").insertAdjacentHTML("afterbegin", '<p class="error">Chart.js n’a pas pu être chargé (fichier web/static/chart.umd.js absent ?) : les graphiques ne s’afficheront pas, les données restent disponibles.</p>');
+} else {
+  Object.assign(Chart.defaults, { color: C.faint, borderColor: C.grid });
+  Chart.defaults.font.family = "Inter, system-ui, 'Segoe UI', sans-serif";
+  Chart.defaults.font.size = 11;
+  Chart.defaults.maintainAspectRatio = false;
+  Chart.defaults.interaction = { mode: "index", intersect: false };
+  Object.assign(Chart.defaults.plugins.legend.labels, { usePointStyle: true, boxWidth: 6, boxHeight: 6, color: C.muted, padding: 14 });
+  Chart.defaults.plugins.legend.align = "end";
+  Chart.defaults.plugins.tooltip.enabled = false;        // remplace par le bandeau de lecture
+  Chart.defaults.elements.bar.borderRadius = 4;
+  Chart.defaults.elements.point.radius = 0;
+  Chart.defaults.elements.point.hoverRadius = 4;
+  Chart.defaults.elements.point.hoverBorderWidth = 2;
+  Chart.defaults.elements.point.hoverBorderColor = C.surface;
+  // Ligne verticale discrete sous le curseur : repere la colonne lue sans rien cacher
+  Chart.register({
+    id: "crosshair",
+    afterDatasetsDraw(chart) {
+      const active = chart.tooltip?.getActiveElements?.() || [];
+      if (!active.length || chart.config.options.indexAxis === "y") return;
+      const { ctx, chartArea } = chart, x = active[0].element.x;
+      ctx.save();
+      ctx.strokeStyle = "rgba(236,238,242,.25)";
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(x, chartArea.top); ctx.lineTo(x, chartArea.bottom); ctx.stroke();
+      ctx.restore();
+    },
   });
 }
+const noGridX = { grid: { display: false }, border: { display: false }, ticks: { maxRotation: 0, autoSkipPadding: 10 } };
+const yAxis = (extra) => Object.assign({ beginAtZero: true, border: { display: false }, ticks: { maxTicksLimit: 5 } }, extra);
 
-async function getJSON(url) {
-  const res = await fetch(url);
-  const body = await res.json();
-  if (!res.ok) throw new Error(body.error || res.statusText);
-  return body;
+// Branche un graphique sur son bandeau de lecture : render(i) pour une colonne, render(null) au repos
+function readout(id, render) {
+  $(id).innerHTML = render(null);
+  return (ctx) => {
+    const t = ctx.tooltip;
+    $(id).innerHTML = t.opacity === 0 || !t.dataPoints?.length ? render(null) : render(t.dataPoints[0].dataIndex);
+  };
+}
+const sw = (color, dashed) => `<span class="sw" style="background:${dashed ? "transparent" : color};${dashed ? `border:1px dashed ${color}` : ""}"></span>`;
+
+// ------------------------------------------------------------------ vue d'ensemble
+function selectedIndex() { return state.metrics.daily.findIndex(x => x.day === state.metrics.day); }
+function periodMean(key) { const d = state.metrics.daily; return d.reduce((s, x) => s + x[key], 0) / d.length; }
+
+function renderHero() {
+  const d = state.metrics, t = d.day_totals || {}, all = state.regions?.regions || [];
+  const isAll = state.region === "ALL";
+  const avg = (f) => all.reduce((s, x) => s + f(x), 0) / (all.length || 1);
+  const sum = (f) => all.reduce((s, x) => s + f(x), 0);
+  // "Toutes" : inscrits additionnes, latence ponderee par les joueurs, crashs / parties sur le total
+  const r = isAll ? (all.length ? { players: sum(x => x.players), avg_latency_ms: sum(x => x.avg_latency_ms * x.players) / sum(x => x.players),
+                                    crash_rate_per_match: sum(x => x.crashes) / sum(x => x.matches) } : null)
+                  : all.find(x => x.region === state.region);
+  const vsAvg = (html) => (isAll ? `<span class="delta">5 régions</span>` : html);
+  const h = d.hourly, peak = h.reduce((a, b) => (b.players_online > a.players_online ? b : a), h[0]);
+  const p95 = h.filter(x => x.p95_latency_ms != null).reduce((a, b) => (b.p95_latency_ms > a.p95_latency_ms ? b : a), { p95_latency_ms: 0, hour_local: 0 });
+  const tz = tzOf(d);
+  const dayFr = dateOf(d.day).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  const vsMean = t.sessions !== undefined ? (t.sessions - periodMean("sessions")) / periodMean("sessions") * 100 : 0;
+  $("hero").innerHTML = `
+    <div>
+      <p class="eyebrow">${esc(REGION_NAMES[state.region])} · ${dayFr}</p>
+      <h2><em>${fmt(t.sessions)}</em> sessions et <em>${fmt(t.matches)}</em> parties, pour <em>${fmt(t.revenue_eur, 2)} €</em> de chiffre d’affaires</h2>
+      <div class="chips">
+        <span class="chip ${vsMean >= 0 ? "good" : "bad"}">${vsMean >= 0 ? "▲" : "▼"} ${fmt(Math.abs(vsMean))} % de sessions vs moyenne de la période</span>
+        <span class="chip">Pic : ${fmt(peak.players_online)} joueurs à ${peak.hour_local} h</span>
+        ${isAll ? `<span class="chip">p95 : à voir région par région</span>` : `<span class="chip">p95 max : ${fmt(p95.p95_latency_ms)} ms à ${p95.hour_local} h</span>`}
+        <span class="chip">${isAll ? "Heures en UTC" : tz}</span>
+      </div>
+    </div>
+    <div class="tiles">
+      <div class="tile"><small>Joueurs inscrits</small><b class="num">${r ? fmt(r.players) : "–"}</b>${r ? vsAvg(badge(r.players, avg(x => x.players), true, " vs moy.")) : ""}</div>
+      <div class="tile"><small>Latence moyenne</small><b class="num">${r ? fmt(r.avg_latency_ms, 1) + " ms" : "–"}</b>${r ? vsAvg(badge(r.avg_latency_ms, avg(x => x.avg_latency_ms), false, " vs moy.")) : ""}</div>
+      <div class="tile"><small>Crashs / partie</small><b class="num">${r ? fmt(r.crash_rate_per_match * 100, 1) + " %" : "–"}</b>${r ? vsAvg(badge(r.crash_rate_per_match, avg(x => x.crash_rate_per_match), false, " vs moy.")) : ""}</div>
+    </div>`;
+  if (state.view === "tableau") $("subtitle").textContent = `${REGION_NAMES[state.region]} · ${dayFr} · ${isAll ? "heures en UTC" : `heure locale ${tz}`}`;
 }
 
-function kpi(label, value) {
-  return `<div class="card kpi"><div class="v">${value}</div><div class="l">${label}</div></div>`;
+function renderKpis() {
+  const d = state.metrics, i = selectedIndex(), t = d.daily[i] || {}, p = d.daily[i - 1];
+  const crashShare = t.matches ? t.crashes / t.matches * 100 : 0;
+  const peak = Math.max(...d.hourly.map(x => x.players_online));
+  const peakPrev = state.prev ? Math.max(...state.prev.hourly.map(x => x.players_online)) : undefined;
+  const card = (label, value, key, upIsGood, color = C.teal, note = "") => {
+    const cur = key ? t[key] : peak, ref = key ? p?.[key] : peakPrev;
+    const spark = key ? sparkline(d.daily.map(x => x[key]), i, color)
+                      : sparkline([...d.hourly].sort((a, b) => a.hour_local - b.hour_local).map(x => x.players_online), -1, color);
+    const sub = key ? `<span class="d">${badge(cur, ref, upIsGood)} vs veille</span><span class="d">${badge(cur, periodMean(key), upIsGood)} vs moy.<span class="hide-sm"> 21 j</span></span>`
+                    : `<span class="d">${badge(cur, ref, true)} vs veille</span><span class="d">joueurs simultanés</span>`;
+    return `<div class="card kpi"><span class="l">${label}${note ? ` <span class="faint">· ${note}</span>` : ""}</span><b class="v num">${value}</b>${sub}${spark}</div>`;
+  };
+  $("kpis").innerHTML =
+      card("Sessions", fmt(t.sessions), "sessions", true)
+    + card("Parties", fmt(t.matches), "matches", true)
+    + card("Achats", fmt(t.purchases), "purchases", true)
+    + card("Chiffre d’affaires", `${fmt(t.revenue_eur, 2)} €`, "revenue_eur", true)
+    + card("Crashs", fmt(t.crashes), "crashes", false, C.orange, `<span title="part des parties terminées par un crash">${fmt(crashShare, 1)} %</span>`)
+    + card("Pic de connectés", fmt(peak), null, true);
 }
 
-async function loadRegion() {
-  const region = $("region").value, day = $("day").value;
+function renderHourly() {
+  const d = state.metrics, tz = tzOf(d);
+  const h = [...d.hourly].sort((a, b) => a.hour_local - b.hour_local);
+  const peak = Math.max(...h.map(x => x.players_online));
+  const prev = $("show-prev").checked && state.prev ? [...state.prev.hourly].sort((a, b) => a.hour_local - b.hour_local) : null;
+  $("hourly-sub").textContent = d.region === "ALL" ? "heure UTC, 5 régions additionnées · le p95 s'affiche en choisissant une région"
+                                                    : `heure locale (${tz}) · barre pleine = heure de pointe`;
+  const sets = [
+    { type: "bar", label: "Joueurs connectés", data: h.map(x => x.players_online), yAxisID: "y", order: 3,
+      backgroundColor: h.map(x => x.players_online === peak ? C.teal : C.tealSoft), hoverBackgroundColor: h.map(x => x.players_online === peak ? C.teal : C.tealHover) },
+    { type: "line", label: "Latence moyenne", data: h.map(x => x.avg_latency_ms), yAxisID: "y2", spanGaps: true, order: 1,
+      borderColor: C.orange, backgroundColor: C.orange, borderWidth: 2, tension: .35 },
+  ];
+  if (d.region !== "ALL") sets.push({ type: "line", label: "Latence p95", data: h.map(x => x.p95_latency_ms), yAxisID: "y2", spanGaps: true, order: 2,
+      borderColor: C.muted, backgroundColor: C.muted, borderWidth: 1.2, borderDash: [4, 4], tension: .35 });
+  if (prev) sets.push({ type: "line", label: "Connectés la veille", data: prev.map(x => x.players_online), yAxisID: "y", order: 4,
+    borderColor: "rgba(236,238,242,.45)", backgroundColor: "rgba(236,238,242,.45)", borderWidth: 1.5, stepped: "middle" });
+
+  const render = (i) => {
+    if (i === null) return `<span>${sw(C.teal)}Pic <b>${fmt(peak)}</b> joueurs à <b>${h.find(x => x.players_online === peak).hour_local} h</b></span>`;
+    const x = h[i], pv = prev ? prev[i] : null;
+    return `<span class="when">${x.hour_local} h</span>
+      <span>${sw(C.teal)}Connectés <b>${fmt(x.players_online)}</b> ${pv ? badge(x.players_online, pv.players_online, true, " vs veille") : ""}</span>
+      <span>${sw(C.orange)}Latence moy. <b>${x.avg_latency_ms != null ? fmt(x.avg_latency_ms) + " ms" : "–"}</b></span>
+      ${d.region === "ALL" ? "" : `<span>${sw(C.muted, true)}p95 <b>${x.p95_latency_ms != null ? fmt(x.p95_latency_ms) + " ms" : "–"}</b></span>`}
+`;
+  };
+  makeChart("hourly", { data: { labels: h.map(x => `${x.hour_local} h`), datasets: sets },
+    options: { plugins: { tooltip: { external: readout("hourly-readout", render) } },
+      scales: { x: noGridX, y: yAxis({ title: { display: true, text: "joueurs" } }),
+                y2: yAxis({ position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "latence (ms)" } }) } } });
+
+  const lat = h.filter(x => x.avg_latency_ms != null);
+  const avgLat = lat.reduce((s, x) => s + x.avg_latency_ms, 0) / (lat.length || 1);
+  const low = h.reduce((a, b) => (b.players_online < a.players_online ? b : a));
+  const prevPeak = state.prev ? Math.max(...state.prev.hourly.map(x => x.players_online)) : null;
+  $("hourly-stats").innerHTML = `<span>Heure creuse <b>${low.hour_local} h</b> (${fmt(low.players_online)})</span>
+    <span>Latence moyenne des heures <b>${fmt(avgLat)} ms</b></span>
+    ${prevPeak !== null ? `<span>Pic de la veille <b>${fmt(prevPeak)}</b> ${badge(peak, prevPeak, true)}</span>` : ""}`;
+}
+
+const TREND = { matches: "Parties", sessions: "Sessions", purchases: "Achats", revenue_eur: "Chiffre d’affaires", crashes: "Crashs" };
+
+function renderTrend() {
+  const d = state.metrics, key = state.trend, vals = d.daily.map(x => x[key]);
+  const upIsGood = key !== "crashes", dec = key === "revenue_eur" ? 2 : 0, unit = key === "revenue_eur" ? " €" : "";
+  const color = key === "crashes" ? C.orange : C.teal, soft = key === "crashes" ? "rgba(242,166,90,.35)" : C.tealSoft;
+  // Moyenne mobile sur 7 jours : lisse les variations entre semaine et week-end
+  const mm7 = vals.map((_, i) => i < 6 ? null : vals.slice(i - 6, i + 1).reduce((a, b) => a + b, 0) / 7);
+  const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+  const render = (i) => {
+    if (i === null) {
+      const s = selectedIndex();
+      return `<span>Jour choisi <b>${dayLabel(d.day)}</b> : <b>${fmt(vals[s], dec)}${unit}</b> ${badge(vals[s], mean, upIsGood, " vs moyenne")}</span>`;
+    }
+    const x = d.daily[i];
+    return `<span class="when">${dateOf(x.day).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })}</span>
+      <span>${sw(color)}${TREND[key]} <b>${fmt(x[key], dec)}${unit}</b></span>
+      ${badge(x[key], mean, upIsGood, " vs moyenne")}
+      ${i > 0 ? `${badge(x[key], d.daily[i - 1][key], upIsGood, " vs veille")}` : ""}
+      ${mm7[i] !== null ? `<span>${sw(C.text)}Moyenne 7 j <b>${fmt(mm7[i], 1)}</b></span>` : ""}
+      <span class="faint">clic = choisir ce jour</span>`;
+  };
+  makeChart("trend", { data: { labels: d.daily.map(x => dayLabel(x.day)), datasets: [
+      { type: "bar", label: TREND[key], data: vals, order: 2, backgroundColor: d.daily.map(x => x.day === d.day ? color : soft),
+        hoverBackgroundColor: d.daily.map(x => x.day === d.day ? color : (key === "crashes" ? "rgba(242,166,90,.6)" : C.tealHover)) },
+      { type: "line", label: "Moyenne mobile 7 j", data: mm7, order: 1, borderColor: C.text, backgroundColor: C.text, borderWidth: 1.5, tension: .35 },
+      { type: "line", label: "Moyenne de la période", data: vals.map(() => mean), order: 0, borderColor: C.faint, backgroundColor: C.faint, borderWidth: 1, borderDash: [3, 4], pointHoverRadius: 0 },
+    ]},
+    options: {
+      onClick: (_, items) => { if (items.length) setDay(d.daily[items[0].index].day); },
+      onHover: (e, items) => { e.native.target.style.cursor = items.length ? "pointer" : "default"; },
+      plugins: { tooltip: { external: readout("trend-readout", render) } },
+      scales: { x: noGridX, y: yAxis({}) } } });
+
+  const best = d.daily.reduce((a, b) => (upIsGood ? b[key] > a[key] : b[key] < a[key]) ? b : a);
+  const worst = d.daily.reduce((a, b) => (upIsGood ? b[key] < a[key] : b[key] > a[key]) ? b : a);
+  const isWe = (x) => [0, 6].includes(dateOf(x.day).getDay());
+  const avg = (rows) => rows.reduce((s, x) => s + x[key], 0) / (rows.length || 1);
+  const we = avg(d.daily.filter(isWe)), wd = avg(d.daily.filter(x => !isWe(x)));
+  const firstWeek = avg(d.daily.slice(0, 7)), lastWeek = avg(d.daily.slice(-7));
+  $("trend-stats").innerHTML = `<span>Total <b>${fmt(vals.reduce((a, b) => a + b, 0), dec)}${unit}</b></span>
+    <span>Moyenne <b>${fmt(mean, 1)}</b> / jour</span>
+    <span class="good">Meilleur jour <b class="good">${dayLabel(best.day)}</b> (${fmt(best[key], dec)})</span>
+    <span class="bad">Moins bon <b class="bad">${dayLabel(worst.day)}</b> (${fmt(worst[key], dec)})</span>
+    <span>Week-end vs semaine ${badge(we, wd, upIsGood)}</span>
+    <span>Dernière semaine vs première ${badge(lastWeek, firstWeek, upIsGood)}</span>`;
+}
+
+const CMP = {
+  latency: { label: "Latence moyenne", unit: " ms", dec: 1, get: (r) => r.avg_latency_ms, upIsGood: false,
+             note: "Plus la barre est longue, plus le jeu est lent pour les joueurs de la région." },
+  crash:   { label: "Crashs par partie", unit: " %", dec: 1, get: (r) => r.crash_rate_per_match * 100, upIsGood: false,
+             note: "Part des parties terminées par un crash du client." },
+  arpu:    { label: "Chiffre d’affaires par joueur", unit: " €", dec: 2, get: (r) => r.revenue_eur / r.players, upIsGood: true,
+             note: "Chiffre d’affaires de la période divisé par le nombre de joueurs inscrits." },
+  spp:     { label: "Sessions par joueur", unit: "", dec: 1, get: (r) => r.sessions / r.players, upIsGood: true,
+             note: "Nombre moyen de sessions par joueur inscrit sur les 21 jours." },
+};
+
+function renderCompare() {
+  if (!state.regions) return;
+  const m = CMP[state.cmp], rows = state.regions.regions;
+  const max = Math.max(...rows.map(m.get)), mean = rows.reduce((s, r) => s + m.get(r), 0) / rows.length;
+  $("cmp").innerHTML = rows.map(r => {
+    const v = m.get(r), good = (v >= mean) === m.upIsGood;
+    return `<button type="button" class="bar-row" data-region="${esc(r.region)}" aria-pressed="${r.region === state.region}" title="${esc(REGION_NAMES[r.region])}">
+      <b>${esc(r.region)}</b>
+      <span class="track"><i style="width:${v / max * 100}%;background:${good ? "var(--green)" : "var(--red)"}"></i><s style="left:${mean / max * 100}%"></s></span>
+      <span class="val num">${fmt(v, m.dec)}${m.unit}</span>${badge(v, mean, m.upIsGood)}</button>`;
+  }).join("");
+  const sel = rows.find(r => r.region === state.region);
+  const rank = [...rows].sort((a, b) => m.upIsGood ? m.get(b) - m.get(a) : m.get(a) - m.get(b)).findIndex(r => r.region === state.region) + 1;
+  $("cmp-note").innerHTML = `${m.note} Le trait vertical marque la moyenne des régions (${fmt(mean, m.dec)}${m.unit}). `
+    + (sel ? `<b>${esc(REGION_NAMES[sel.region])}</b> est ${rank === 1 ? "<b class=\"good\">1re</b>" : `<b class="${rank >= 4 ? "bad" : ""}">${rank}e</b>`} sur 5.` : "");
+  document.querySelectorAll("#cmp .bar-row").forEach(b => b.addEventListener("click", () => setRegion(b.dataset.region)));
+}
+
+// "Toutes" : la route du sujet reste par region ; on appelle les 5 regions et on additionne,
+// heure par heure en UTC (les heures locales des regions ne se superposent pas).
+function combineRegions(list) {
+  const hourly = Array.from({ length: 24 }, (_, h) => {
+    const rows = list.map(m => m.hourly.find(x => x.hour_utc === h)).filter(Boolean);
+    const online = rows.reduce((s, x) => s + x.players_online, 0);
+    const lat = rows.filter(x => x.avg_latency_ms != null && x.players_online > 0);
+    const weight = lat.reduce((s, x) => s + x.players_online, 0);
+    return { hour_utc: h, hour_local: h, players_online: online,
+             // latence moyenne ponderee par le nombre de joueurs connectes de chaque region
+             avg_latency_ms: weight ? lat.reduce((s, x) => s + x.avg_latency_ms * x.players_online, 0) / weight : null,
+             p95_latency_ms: null };   // un p95 ne s'additionne pas : il s'affiche region par region
+  });
+  const keys = ["sessions", "matches", "purchases", "crashes", "revenue_eur"];
+  const daily = list[0].daily.map(d0 => {
+    const row = { day: d0.day };
+    keys.forEach(k => { row[k] = list.reduce((s, m) => s + (m.daily.find(x => x.day === d0.day)?.[k] ?? 0), 0); });
+    row.revenue_eur = Math.round(row.revenue_eur * 100) / 100;
+    return row;
+  });
+  return { region: "ALL", day: list[0].day, utc_offset: 0, hourly, daily, day_totals: daily.find(x => x.day === list[0].day) || null };
+}
+
+async function fetchMetrics(region, day) {
+  if (region !== "ALL") return { ...(await getJSON(`/api/regions/${region}/metrics?day=${day}`)), calls: 1 };
+  const parts = await Promise.all(REGION_LIST.map(r => getJSON(`/api/regions/${r}/metrics?day=${day}`)));
+  return { body: combineRegions(parts.map(x => x.body)), ms: Math.max(...parts.map(x => x.ms)), calls: parts.length };
+}
+
+async function loadRegion(announce = false) {
+  const day = state.day;
+  renderDayPicker();
+  $("view-tableau").classList.add("loading");
   try {
-    const d = await getJSON(`/api/regions/${region}/metrics?day=${day}`);
-    const t = d.day_totals || {};
-    const dayFr = new Date(d.day + "T00:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
-    $("subtitle").innerHTML = `Région ${region} · ${dayFr} <span>(heure locale UTC${d.utc_offset >= 0 ? "+" : ""}${d.utc_offset})</span>`;
-    $("kpis").innerHTML = kpi("sessions", t.sessions ?? 0) + kpi("parties", t.matches ?? 0)
-      + kpi("achats", t.purchases ?? 0) + kpi("crashs", t.crashes ?? 0) + kpi("chiffre d’affaires", `${(t.revenue_eur ?? 0).toFixed(2)} €`)
-      + kpi("pic de joueurs connectés", Math.max(...d.hourly.map(h => h.players_online)));
-    const byLocal = [...d.hourly].sort((a, b) => a.hour_local - b.hour_local);
-    hourlyChart?.destroy();
-    hourlyChart = new Chart($("hourly"), {
-      data: { labels: byLocal.map(h => `${h.hour_local}h`), datasets: [
-        { type: "bar", label: "Joueurs connectés", data: byLocal.map(h => h.players_online), backgroundColor: "#0E7C7B99", yAxisID: "y" },
-        { type: "line", label: "Latence moyenne (ms)", data: byLocal.map(h => h.avg_latency_ms), borderColor: "#B4560B", yAxisID: "y2", spanGaps: true },
-        { type: "line", label: "Latence p95 (ms)", data: byLocal.map(h => h.p95_latency_ms), borderColor: "#14213D", borderDash: [5, 4], yAxisID: "y2", spanGaps: true },
-      ]},
-      options: { maintainAspectRatio: false, scales: {
-        x: { title: { display: true, text: `Heure locale (UTC${d.utc_offset >= 0 ? "+" : ""}${d.utc_offset})` } },
-        y: { title: { display: true, text: "Joueurs connectés" }, beginAtZero: true },
-        y2: { position: "right", title: { display: true, text: "Latence (ms)" }, grid: { drawOnChartArea: false }, beginAtZero: true } } },
-    });
-    dailyChart?.destroy();
-    // Parties en barres (axe de gauche), achats et crashs en courbes (axe de droite,
-    // car 10 a 50 fois moins nombreux) ; le jour choisi est mis en evidence.
-    dailyChart = new Chart($("daily"), {
-      data: { labels: d.daily.map(x => x.day.slice(8) + "/" + x.day.slice(5, 7)), datasets: [
-        { type: "bar", label: "Parties", data: d.daily.map(x => x.matches), yAxisID: "y",
-          backgroundColor: d.daily.map(x => x.day === d.day ? "#0E7C7B" : "#0E7C7B66") },
-        { type: "line", label: "Achats", data: d.daily.map(x => x.purchases), yAxisID: "y2", borderColor: "#14213D", backgroundColor: "#14213D" },
-        { type: "line", label: "Crashs", data: d.daily.map(x => x.crashes), yAxisID: "y2", borderColor: "#B4560B", backgroundColor: "#B4560B" },
-      ]},
-      options: { maintainAspectRatio: false, scales: {
-        x: { title: { display: true, text: "Jour (le jour choisi est en couleur pleine)" } },
-        y: { title: { display: true, text: "Parties" }, beginAtZero: true },
-        y2: { position: "right", title: { display: true, text: "Achats et crashs" }, grid: { drawOnChartArea: false }, beginAtZero: true } } },
-    });
-  } catch (e) { $("kpis").innerHTML = `<p class="error">Erreur : ${esc(e.message)}</p>`; }
+    const prevDay = dateOf(day); prevDay.setDate(prevDay.getDate() - 1);
+    const prevIso = isoOf(prevDay);
+    // La veille sert a la comparaison (meme route, autre partition)
+    const [cur, p] = await Promise.all([
+      fetchMetrics(state.region, day),
+      prevIso >= MIN ? fetchMetrics(state.region, prevIso) : Promise.resolve(null),
+    ]);
+    state.metrics = cur.body; state.prev = p ? p.body : null;
+    const now = new Date().toLocaleTimeString("fr-FR");
+    $("sync").innerHTML = `<span class="led"></span> Lu dans Cassandra à <b>${now}</b> · ${(cur.calls + (p ? p.calls : 0)) * 2} partitions · <b>${fmt(Math.max(cur.ms, p ? p.ms : 0))} ms</b>`;
+    renderHero(); renderKpis(); renderCompare(); renderDayPicker();
+    if (typeof Chart !== "undefined") { renderHourly(); renderTrend(); }
+    if (announce) toast(`${REGION_NAMES[state.region]} · ${dateOf(day).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })} chargé`, "good");
+  } catch (e) {
+    $("hero").innerHTML = `<p class="error">Erreur : ${esc(e.message)}</p>`;
+    $("sync").innerHTML = `<span class="led down"></span> Lecture impossible`;
+    toast(`Lecture impossible : ${e.message}`, "bad");
+  } finally {
+    $("view-tableau").classList.remove("loading");
+  }
+}
+
+// ------------------------------------------------------------------ choix du jour (calendrier maison)
+function renderDayPicker() {
+  $("day-label").textContent = dateOf(state.day).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  const lo = pickerMin();
+  $("prev").disabled = state.day <= lo;
+  $("next").disabled = state.day >= MAX;
+  // Grille du lundi precedant le debut au dimanche suivant la fin ; intensite = sessions du jour
+  const start = dateOf(MIN), end = dateOf(MAX);
+  start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+  end.setDate(end.getDate() + (7 - end.getDay()) % 7);
+  const daily = state.metrics ? Object.fromEntries(state.metrics.daily.map(x => [x.day, x.sessions])) : {};
+  const maxS = Math.max(1, ...Object.values(daily));
+  let cells = ["lu", "ma", "me", "je", "ve", "sa", "di"].map(d => `<span class="dow">${d}</span>`).join("");
+  for (const d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+    const iso = isoOf(d), inside = iso >= lo && iso <= MAX, s = daily[iso];
+    const why = iso < lo && iso >= MIN ? "moins de 16 jours d'historique" : "hors période";
+    cells += `<button type="button" data-day="${iso}" ${inside ? "" : "disabled"} aria-pressed="${iso === state.day}" title="${inside ? (s !== undefined ? `${s} sessions` : "") : why}">
+      ${d.getDate()}${inside && s !== undefined ? `<i style="opacity:${(.25 + .75 * s / maxS).toFixed(2)}"></i>` : "<i style=\"opacity:0\"></i>"}</button>`;
+  }
+  $("cal").innerHTML = `<div class="cal-head"><b>${dateOf(MIN).toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}</b><span>barre = sessions ${state.region === "ALL" ? "toutes régions" : esc(state.region)}</span></div>
+    <div class="cal-grid">${cells}</div>
+    <div class="cal-foot"><span>${scoreView() ? "Risque calculable du 17 au 22/11" : "Période simulée : 21 jours"}</span><button type="button" data-day="${MAX}">Dernier jour</button></div>`;
+  $("cal").querySelectorAll("button[data-day]").forEach(b => b.addEventListener("click", () => { toggleCal(false); setDay(b.dataset.day); }));
+}
+
+function toggleCal(open) {
+  const on = open ?? !$("cal").classList.contains("on");
+  $("cal").classList.toggle("on", on);
+  $("open-cal").setAttribute("aria-expanded", on);
+}
+
+function setDay(iso) {
+  if (iso < pickerMin() || iso > MAX || iso === state.day) return;
+  state.day = iso;
+  if (state.view === "joueurs") loadPlayers(true); else if (state.view === "decision") loadCampaign(); else loadRegion();
+}
+
+function shiftDay(n) {
+  const d = dateOf(state.day);
+  d.setDate(d.getDate() + n);
+  const iso = isoOf(d);
+  if (iso < pickerMin() || iso > MAX) {
+    toast(n > 0 ? "Fin de la période simulée" : scoreView() ? "Le risque se calcule à partir du 17/11 (16 jours d'historique)" : "Début de la période simulée");
+    return;
+  }
+  setDay(iso);
+}
+
+function setRegion(r) {
+  if (r === state.region) return;
+  state.region = r;
+  document.querySelectorAll("#regions button").forEach(x => x.setAttribute("aria-pressed", x.dataset.region === r));
+  if (state.view === "joueurs") { playersSubtitle(); loadAtRisk(); }
+  else if (state.view === "decision") loadCampaign();
+  else loadRegion(true);
+}
+
+// ------------------------------------------------------------------ joueurs et churn
+function playersSubtitle() {
+  $("subtitle").textContent = `Risque calculé au ${longDay(state.day)} · ${REGION_NAMES[state.region]}`;
+}
+
+// Recharge toute la page Joueurs pour le jour choisi (liste, repartition, fiche)
+async function loadPlayers(announce = false) {
+  state.playersDay = state.day;
+  playersSubtitle(); renderDayPicker();
+  const t0 = performance.now();
+  await Promise.all([loadRiskSummary(), loadAtRisk(), $("pid").value ? loadSheet() : Promise.resolve()]);
+  if (announce) toast(`Risque recalculé au ${dateOf(state.day).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })} en ${fmt(performance.now() - t0)} ms`, "good");
+}
+
+async function loadRiskSummary() {
+  try {
+    const s = await api(`/api/churn/summary?day=${state.day}`);
+    const regs = Object.keys(REGION_NAMES).filter(r => r in s.by_region);   // ordre EU, NA, ASIA, SA, OCE
+    const n = s.total.faible + s.total.moyen + s.total.eleve;
+    $("risk-totals").innerHTML = `<span class="chip green">${s.total.faible} faible</span><span class="chip amber">${s.total.moyen} moyen</span><span class="chip red">${s.total.eleve} élevé</span>`;
+    if (typeof Chart === "undefined") return;
+    const ds = (lv, color) => ({ label: `risque ${LEVEL[lv]}`, data: regs.map(r => s.by_region[r][lv]), backgroundColor: color, hoverBackgroundColor: color, borderRadius: 3, barThickness: 18 });
+    const render = (i) => {
+      const global = s.total.eleve / n;
+      if (i === null) return `<span><b>${n}</b> joueurs notés · <b class="bad">${fmt(global * 100)} %</b> à risque élevé</span>`;
+      // part de joueurs a risque eleve dans la region, en rouge si elle depasse la part globale
+      const r = s.by_region[regs[i]], tot = r.faible + r.moyen + r.eleve, share = r.eleve / tot;
+      return `<span class="when">${regs[i]}</span><span>${sw(C.green)}<b>${r.faible}</b></span><span>${sw(C.amber)}<b>${r.moyen}</b></span><span>${sw(C.red)}<b>${r.eleve}</b></span>
+        <span title="part globale : ${fmt(global * 100)} %">élevé : <b class="${share > global ? "bad" : "good"}">${fmt(share * 100)} %</b></span>`;
+    };
+    makeChart("riskdist", { type: "bar", data: { labels: regs, datasets: [ds("faible", C.green), ds("moyen", C.amber), ds("eleve", C.red)] },
+      options: { indexAxis: "y", interaction: { mode: "index", axis: "y", intersect: false },
+        plugins: { tooltip: { external: readout("riskdist-readout", render) } },
+        scales: { x: { stacked: true, border: { display: false }, ticks: { maxTicksLimit: 6 } }, y: { stacked: true, grid: { display: false }, border: { display: false } } } } });
+  } catch (e) { $("risk-totals").innerHTML = `<span class="chip red">${esc(e.message)}</span>`; }
 }
 
 async function loadAtRisk() {
+  const region = state.region === "ALL" ? "" : `&region=${state.region}`;
+  $("atrisk-card").classList.add("loading");
   try {
-    const rows = await getJSON("/api/players/at-risk?limit=10");
-    $("atrisk").innerHTML = rows.map(r => `<tr class="clickable" data-id="${esc(r.player_id)}"><td>${esc(r.pseudo)}</td><td>${esc(r.region)}</td><td>${esc(r.platform)}</td><td>${(r.churn_probability * 100).toFixed(0)} %</td></tr>`).join("");
-    document.querySelectorAll("#atrisk tr").forEach(tr => tr.addEventListener("click", () => { $("pid").value = tr.dataset.id; loadRisk(); }));
-    if (rows.length && !$("pid").value) { $("pid").value = rows[0].player_id; loadRisk(); }   // panneau rempli d'emblee
-  } catch (e) { $("atrisk").innerHTML = `<tr><td colspan="4" class="error">${esc(e.message)}</td></tr>`; }
+    // Liste complete des joueurs actifs (pas seulement les 10 premiers), triee par risque
+    state.atriskRegion = state.region;
+    state.atrisk = await api(`/api/players/at-risk?limit=500&day=${state.day}${region}`);
+    renderAtRisk();
+    if (state.atrisk.length && !$("pid").value) { $("pid").value = state.atrisk[0].player_id; loadSheet(); }   // fiche remplie d'emblee
+  } catch (e) { $("atrisk").innerHTML = `<tr><td colspan="6"><p class="error">${esc(e.message)}</p></td></tr>`; }
+  finally { $("atrisk-card").classList.remove("loading"); }
 }
 
-async function loadRisk() {
-  const pid = $("pid").value.trim() || $("pid").placeholder;
+function renderAtRisk() {
+  const all = state.atrisk || [], q = $("filter").value.trim().toLowerCase();
+  const rows = q ? all.filter(r => `${r.pseudo} ${r.region} ${r.platform}`.toLowerCase().includes(q)) : all;
+  $("atrisk").innerHTML = rows.length ? rows.map((r, i) => {
+    const p = r.churn_probability, lv = level(p);
+    return `<tr class="pick" tabindex="0" data-id="${esc(r.player_id)}" aria-selected="false">
+      <td class="rank num">${all.indexOf(r) + 1}</td><td title="${esc(r.pseudo)}"><b>${esc(r.pseudo)}</b></td>
+      <td><span class="chip">${esc(r.region)}</span></td><td class="muted">${esc(r.platform)}</td>
+      <td class="num ${r.days_since_last_session >= 4 ? "bad" : "muted"}">${fmt(r.days_since_last_session, 1)} j</td>
+      <td><div class="riskcell"><span class="track"><i class="b-${lv}" style="width:${(p * 100).toFixed(0)}%"></i></span><b class="num c-${lv}">${fmt(p * 100)} %</b></div></td></tr>`;
+  }).join("") : `<tr><td colspan="6" class="empty">${q ? "Aucun joueur ne correspond au filtre." : "Aucun joueur actif dans cette sélection."}</td></tr>`;
+  document.querySelectorAll("#atrisk tr.pick").forEach(tr => {
+    const open = () => { $("pid").value = tr.dataset.id; loadSheet(); };
+    tr.addEventListener("click", open);
+    tr.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+  });
+  markSelected($("pid").value.trim());
+  const n = (lv) => all.filter(r => level(r.churn_probability) === lv).length;
+  $("atrisk-sub").textContent = `actifs sur les 7 jours avant le ${dateOf(state.day).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })} · cliquez sur un joueur`;
+  $("atrisk-count").innerHTML = `<b class="muted">${rows.length}</b> joueur${rows.length > 1 ? "s" : ""} affiché${rows.length > 1 ? "s" : ""}${q ? ` sur ${all.length}` : ""}`;
+  $("atrisk-levels").innerHTML = `<span class="c-eleve">${n("eleve")} élevé</span> · <span class="c-moyen">${n("moyen")} moyen</span> · <span class="c-faible">${n("faible")} faible</span>`;
+}
+
+function markSelected(pid) {
+  document.querySelectorAll("#atrisk tr.pick").forEach(tr => tr.setAttribute("aria-selected", tr.dataset.id === pid));
+}
+
+function featureValue(e) {
+  if (e.feature === "is_mobile") return e.value ? "oui" : "non";
+  if (e.feature === "crash_rate" || e.feature === "sessions_last7_share") return fmt(e.value * 100) + " %";
+  return fmt(e.value, Number.isInteger(e.value) ? 0 : 1) + (UNITS[e.feature] || "");
+}
+
+function contributions(expl) {
+  const max = Math.max(...expl.map(e => Math.abs(e.contribution))) || 1;
+  const rows = expl.map(e => {
+    const w = Math.abs(e.contribution) / max * 100;
+    const bar = e.contribution > 0 ? `<div></div><div><i class="pos" style="width:${w}%"></i></div>`
+                                   : `<div><i class="neg" style="width:${w}%"></i></div><div></div>`;
+    return `<span class="lab" title="${esc(e.feature)}">${esc(FEATURES[e.feature] || e.feature)}<small>${esc(featureValue(e))}</small></span>
+      <div class="axis">${bar}</div><span class="v num ${e.contribution > 0 ? "bad" : "good"}">${e.contribution > 0 ? "+" : ""}${fmt(e.contribution, 2)}</span>`;
+  }).join("");
+  return `<div class="contrib">${rows}</div><div class="contrib-legend"><span class="good">← fait baisser le risque</span><span class="bad">fait monter le risque →</span></div>`;
+}
+
+function renderActivity(r) {
+  if (typeof Chart === "undefined" || !r.activity) return;
+  const a = r.activity;
+  const render = (i) => {
+    if (i === null) return `<span><b>${a.reduce((s, x) => s + x.matches, 0)}</b> parties, <b class="${a.some(x => x.crashes) ? "bad" : ""}">${a.reduce((s, x) => s + x.crashes, 0)}</b> crashs sur la fenêtre</span>`;
+    const x = a[i];
+    return `<span class="when">${dayLabel(x.day)}</span><span>Sessions <b>${x.sessions}</b></span><span>${sw(C.teal)}Parties <b>${x.matches}</b></span>
+      <span>${sw(C.red)}Crashs <b class="${x.crashes ? "bad" : ""}">${x.crashes}</b></span>${x.sessions ? "" : `<span class="faint">aucune session</span>`}`;
+  };
+  makeChart("activity", { data: { labels: a.map(x => dayLabel(x.day)), datasets: [
+      { type: "bar", label: "Parties", data: a.map(x => x.matches), backgroundColor: C.teal, hoverBackgroundColor: C.teal },
+      { type: "bar", label: "Crashs", data: a.map(x => x.crashes), backgroundColor: C.red, hoverBackgroundColor: C.red },
+    ]},
+    options: { plugins: { legend: { align: "start" }, tooltip: { external: readout("activity-readout", render) } },
+      scales: { x: Object.assign({}, noGridX, { ticks: { maxRotation: 0, autoSkipPadding: 14 } }), y: yAxis({ ticks: { precision: 0, maxTicksLimit: 5 } }) } } });
+}
+
+async function loadSheet() {
+  const pid = $("pid").value.trim();
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(pid)) {
+    $("pid").classList.add("invalid");
+    $("sheet").innerHTML = '<p class="error">Identifiant invalide : il faut un UUID complet (36 caractères), ou un joueur choisi dans la liste.</p>';
+    return;
+  }
+  $("pid").classList.remove("invalid");
+  markSelected(pid);
+  $("sheet-card").classList.add("loading");
   try {
-    const r = await getJSON(`/api/players/${encodeURIComponent(pid)}/churn-risk`);
-    const who = `<b>${esc(r.pseudo)}</b> · ${esc(r.region)} · ${esc(r.platform)}`;
+    const { body: r, ms } = await getJSON(`/api/players/${encodeURIComponent(pid)}/churn-risk?day=${state.day}`);
+    const who = `<div class="who"><h3>${esc(r.pseudo)}</h3><button type="button" class="copy" id="copy-id" title="Copier l’identifiant" aria-label="Copier l’identifiant"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg></button>
+      </div><div class="tags"><span class="chip">${esc(r.region)}</span><span class="chip">${esc(r.platform)}</span><span class="chip">${esc(r.country)}</span></div>`;
     if (r.churn_probability === null) {            // inscrit trop recemment pour etre note
-      $("risk").innerHTML = `<p>${who} — <span class="risk moyen">${esc(r.risk_level)}</span></p><p class="kpi l">${esc(r.message)}</p>`;
-      return;
+      $("sheet").innerHTML = `<div class="sheet"><div>${who}<p class="verdict"><span class="chip amber">${esc(r.risk_level)}</span></p><p class="verdict">${esc(r.message)}</p></div></div>`;
+    } else {
+      const p = r.churn_probability * 100, lv = r.risk_level;
+      const ups = r.explanation.filter(e => e.contribution > 0), down = r.explanation.filter(e => e.contribution < 0)[0];
+      const total = r.activity ? r.activity.reduce((s, x) => s + x.sessions, 0) : 0;
+      const active = r.activity ? r.activity.filter(x => x.sessions > 0).length : 0;
+      $("sheet").innerHTML = `<div class="sheet">
+        <div>
+          ${who}
+          <div class="score"><b class="num c-${esc(lv)}">${fmt(p, 1)} %</b><span class="chip ${lv === "faible" ? "green" : lv === "moyen" ? "amber" : "red"}">risque ${esc(LEVEL[lv] || lv)}</span></div>
+          <div class="gauge"><i style="left:${p.toFixed(1)}%"></i></div>
+          <div class="gauge-scale"><span style="left:0">0</span><span style="left:30%">30 %</span><span style="left:60%">60 %</span><span style="left:100%">100 %</span></div>
+          <p class="verdict">Probabilité estimée de départ : <b>${fmt(r.corrected_probability * 100)} %</b> <span class="faint">(score ramené au taux de départ réel)</span></p>
+          <p class="verdict">${ups[0] ? `Ce qui pèse le plus : <b class="bad">${esc((FEATURES[ups[0].feature] || ups[0].feature).toLowerCase())}</b> (${esc(featureValue(ups[0]))}).` : ""}
+            ${down ? ` Ce qui le retient : <b class="good">${esc((FEATURES[down.feature] || down.feature).toLowerCase())}</b>.` : ""}</p>
+          ${lv !== "faible" && ups.length ? `<div class="actions">${ups.slice(0, 2).map(e => `<div class="action">${esc(ACTIONS[e.feature] || "")}</div>`).join("")}</div>` : ""}
+          <p class="note">Fenêtre du ${esc(r.window.start)} au ${esc(r.window.end)} · ${esc(r.model.type)} · calculé en ${fmt(ms)} ms</p>
+        </div>
+        <div>
+          <h4>Activité sur ${r.activity ? r.activity.length : "–"} jours <span class="faint">· ${total} sessions, ${active} jours joués</span></h4>
+          <div class="readout" id="activity-readout"></div>
+          <div class="chart" style="height:200px"><canvas id="activity" aria-label="Activité quotidienne du joueur"></canvas></div>
+        </div>
+        <div>
+          <h4>Pourquoi ce score ? <span class="faint">· coefficient × valeur standardisée</span></h4>
+          ${contributions(r.explanation)}
+        </div></div>`;
+      renderActivity(r);
     }
-    const top = r.explanation.slice(0, 4).map(e => `<tr><td><code>${esc(e.feature)}</code></td><td>${esc(e.value)}</td><td>${e.contribution > 0 ? "+" : ""}${esc(e.contribution)} (${e.contribution > 0 ? "augmente" : "diminue"} le risque)</td></tr>`).join("");
-    $("risk").innerHTML = `<p>${who} — probabilité de churn sur les 5 prochains jours :
-      <span class="risk ${esc(r.risk_level)}">${(r.churn_probability * 100).toFixed(1)} % (risque ${esc(r.risk_level)})</span></p>
-      <table><thead><tr><th>Facteur</th><th>Valeur</th><th>Contribution</th></tr></thead><tbody>${top}</tbody></table>
-      <p class="kpi l">Fenêtre observée : ${esc(r.window.start)} → ${esc(r.window.end)}. Modèle : ${esc(r.model.type)}.</p>`;
-  } catch (e) { $("risk").innerHTML = `<p class="error">Erreur : ${esc(e.message)}</p>`; }
+    $("copy-id")?.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(r.player_id); toast("Identifiant copié", "good"); } catch { toast("Copie impossible dans ce navigateur", "bad"); }
+    });
+  } catch (e) {
+    $("sheet").innerHTML = `<p class="error">Erreur : ${esc(e.message)}</p>`;
+    toast(e.message, "bad");
+  } finally {
+    $("sheet-card").classList.remove("loading");
+  }
 }
 
-$("region").addEventListener("change", loadRegion);
-$("day").addEventListener("change", loadRegion);
-$("go").addEventListener("click", loadRisk);
-loadRegion(); loadAtRisk();
+// ------------------------------------------------------------------ campagne : du score a la decision
+// Gain espere d'une offre = probabilite de depart x taux de sauvetage x valeur du joueur - cout.
+// Memes hypotheses de depart que la section 9 bis du notebook 02.
+const HYPOS = [
+  { key: "cost", label: "Coût d’une offre", min: 0, max: 5, step: .1, init: 2, show: v => `${fmt(v, 2)} €`, why: "Choix du studio : capsule, bonus ou remise." },
+  { key: "save", label: "Taux de sauvetage", min: 0, max: 60, step: 1, init: 25, show: v => `${fmt(v)} %`, why: "Jamais mesuré sur PlayPulse. 25 % vient d’un test A/B sur un autre jeu." },
+  { key: "mult", label: "Valeur d’un joueur retenu", min: 1, max: 6, step: 1, init: 3, show: v => `${v} × sa dépense`, why: "Dépense des 16 derniers jours, supposée se répéter." },
+  { key: "minp", label: "Risque minimal pour cibler", min: 0, max: 50, step: 5, init: 0, show: v => `${v} %`, why: "Évite d’offrir un cadeau à un payeur fidèle qui serait resté." },
+];
+const hypo = Object.fromEntries(HYPOS.map(h => [h.key, h.init]));
+const eur = (v, d = 2) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmt(Math.abs(v), d)} €`;
+const signed = (v) => `<span class="${v > 0 ? "good" : v < 0 ? "bad" : "muted"}">${eur(v)}</span>`;
+
+function renderHypos() {
+  $("hypos").innerHTML = HYPOS.map(h => `<div class="hypo"><label for="h-${h.key}">${h.label}</label><output class="num" id="o-${h.key}"></output>
+    <input type="range" id="h-${h.key}" min="${h.min}" max="${h.max}" step="${h.step}"><small>${h.why}</small></div>`).join("");
+  HYPOS.forEach(h => {
+    $("h-" + h.key).addEventListener("input", (e) => { hypo[h.key] = +e.target.value; syncHypos(); renderCampaign(); });
+  });
+  syncHypos();
+}
+function syncHypos() {
+  HYPOS.forEach(h => {
+    const input = $("h-" + h.key);
+    input.value = hypo[h.key];
+    input.style.setProperty("--p", `${(hypo[h.key] - h.min) / (h.max - h.min) * 100}%`);
+    $("o-" + h.key).textContent = h.show(hypo[h.key]);
+  });
+}
+
+async function loadCampaign() {
+  const region = state.region === "ALL" ? "" : `&region=${state.region}`;
+  $("subtitle").textContent = `Campagne calculée au ${longDay(state.day)} · ${REGION_NAMES[state.region]}`;
+  renderDayPicker();
+  const key = state.day + region;
+  if (state.campKey === key) return;
+  $("view-decision").classList.add("loading");
+  try {
+    const rows = await api(`/api/players/at-risk?limit=500&day=${state.day}${region}`);
+    if (key !== state.day + (state.region === "ALL" ? "" : `&region=${state.region}`)) return;   // le choix a change entre-temps
+    state.camp = rows; state.campKey = key;
+    renderCampaign();
+  } catch (e) {
+    $("camp-hero").innerHTML = `<p class="error">Erreur : ${esc(e.message)}</p>`;
+    toast(e.message, "bad");
+  } finally { $("view-decision").classList.remove("loading"); }
+}
+
+function renderCampaign() {
+  if (!state.camp) return;
+  const stake = (r) => r.corrected_probability * hypo.mult * r.spend_eur;          // valeur attendue perdue
+  const rows = state.camp.map(r => ({ ...r, stake: stake(r), gain: stake(r) * hypo.save / 100 - hypo.cost }));
+  const sum = (list, f) => list.reduce((t, x) => t + f(x), 0);
+  const byGain = [...rows].sort((a, b) => b.gain - a.gain);
+  const targets = byGain.filter(r => r.gain > 0 && r.corrected_probability * 100 >= hypo.minp);
+  const strategy = (label, sub, list, main) => ({ label, sub, main, n: list.length, cost: hypo.cost * list.length, gain: sum(list, x => x.gain) });
+  const high = rows.filter(r => level(r.churn_probability) === "eleve");
+  const strategies = [
+    strategy("Gain espéré positif", hypo.minp ? `et risque d’au moins ${hypo.minp} %` : "notre ciblage", targets, true),
+    strategy("Risque élevé", "score au-dessus de 0,6", high),
+    strategy("Tous les payeurs", "au moins un achat sur 16 jours", rows.filter(r => r.spend_eur > 0)),
+    strategy("Tous les joueurs actifs", "sans ciblage", rows),
+  ];
+  const best = strategies[0], total = sum(targets, x => x.stake);
+  const breakEven = total ? best.cost / total * 100 : null;
+  const share = best.gain > 0 ? targets[0].gain / best.gain * 100 : 0;
+  const plural = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`;
+
+  $("camp-hero").innerHTML = `<div>
+      <p class="eyebrow">Décision · ${esc(REGION_NAMES[state.region])}</p>
+      <h2>${best.n ? `Envoyer l’offre à <em>${plural(best.n, "joueur")}</em> : ${fmt(best.cost, 2)} € dépensés, <em>${eur(best.gain)}</em> espérés` : "Aucune offre payante n’est rentable avec ces hypothèses"}</h2>
+      <div class="chips">${best.n ? `<span class="chip ${share > 50 ? "bad" : ""}">Un seul joueur porte ${fmt(share)} % du gain</span>
+        <span class="chip">Si l’offre n’a aucun effet : ${eur(-best.cost)}</span>` : `<span class="chip">Relance gratuite conseillée</span>`}
+        <span class="chip">Données simulées</span></div>
+    </div>
+    <div class="tiles">
+      <div class="tile"><small>Rentable dès</small><b class="num">${breakEven === null ? "–" : fmt(breakEven) + " %"}</b><span class="delta">de sauvetage</span></div>
+      <div class="tile"><small>Risque élevé</small><b class="num">${high.length ? eur(strategies[1].gain, 0) : "–"}</b><span class="delta">${plural(high.length, "offre")}</span></div>
+      <div class="tile"><small>Actifs</small><b class="num">${rows.length}</b><span class="delta">${plural(rows.filter(r => r.spend_eur > 0).length, "payeur")}</span></div>
+    </div>`;
+
+  $("strategies").innerHTML = strategies.map(x => `<tr class="${x.main ? "main-row" : ""}"><td>${x.label}<small>${x.sub}</small></td>
+    <td class="right num">${x.n}</td><td class="right num hide-sm">${fmt(x.cost, 2)} €</td><td class="right num muted hide-sm">${eur(-x.cost)}</td><td class="right num"><b>${signed(x.gain)}</b></td></tr>`).join("");
+
+  $("targets").innerHTML = targets.length ? targets.map(r => `<tr class="pick" tabindex="0" data-id="${esc(r.player_id)}"><td title="${esc(r.pseudo)}"><b>${esc(r.pseudo)}</b> <span class="faint">${esc(r.region)}</span></td>
+    <td class="right num">${fmt(r.corrected_probability * 100)} %</td><td class="right num">${fmt(r.spend_eur, 2)} €</td><td class="right num">${signed(r.gain)}</td></tr>`).join("")
+    : `<tr><td colspan="4" class="empty">Aucun joueur ne justifie une offre payante.</td></tr>`;
+  document.querySelectorAll("#targets tr.pick").forEach(tr => {
+    const open = () => { $("pid").value = tr.dataset.id; location.hash = "#joueurs"; loadSheet().then(() => $("sheet-card").scrollIntoView({ behavior: "smooth" })); };
+    tr.addEventListener("click", open);
+    tr.addEventListener("keydown", (e) => { if (e.key === "Enter") open(); });
+  });
+  $("export").disabled = !targets.length;
+  state.targets = targets;
+  if (typeof Chart !== "undefined") renderGain(rows, byGain);
+}
+
+function renderGain(rows, byGain) {
+  // Gain cumule si l'on envoie 0, 1, 2... offres dans l'ordre donne
+  const cumul = (list) => list.reduce((acc, r) => { acc.push(acc[acc.length - 1] + r.gain); return acc; }, [0]);
+  const n = Math.min(rows.length, Math.max(40, state.targets.length + 15));   // un peu au-dela du meilleur point
+  const ours = cumul(byGain).slice(0, n + 1);
+  const risk = cumul([...rows].sort((a, b) => b.churn_probability - a.churn_probability)).slice(0, n + 1);
+  const top = ours.indexOf(Math.max(...ours));
+  const render = (i) => {
+    const k = i ?? top;
+    return `<span class="when">${k} offre${k > 1 ? "s" : ""}</span><span>${sw(C.teal)}Par gain <b class="${ours[k] < 0 ? "bad" : "good"}">${eur(ours[k])}</b></span>
+      <span>${sw(C.orange)}Par risque <b class="${risk[k] < 0 ? "bad" : ""}">${eur(risk[k])}</b></span>${i === null ? `<span class="hint">meilleur point</span>` : ""}`;
+  };
+  makeChart("gain", { type: "line", data: { labels: ours.map((_, i) => i), datasets: [
+      { label: "Du plus au moins rentable", data: ours, borderColor: C.teal, backgroundColor: C.teal, borderWidth: 2,
+        pointRadius: ours.map((_, i) => (i === top ? 5 : 0)) },
+      { label: "Du plus au moins à risque", data: risk, borderColor: C.orange, backgroundColor: C.orange, borderWidth: 2, borderDash: [5, 4] } ] },
+    options: { animation: false, plugins: { tooltip: { external: readout("gain-readout", render) } },
+      scales: { x: Object.assign({}, noGridX, { title: { display: true, text: "nombre d'offres envoyées" } }),
+                y: yAxis({ title: { display: true, text: "gain net (€)" }, grid: { color: (c) => (c.tick.value === 0 ? C.faint : C.grid) } }) } } });
+}
+
+function exportTargets() {
+  // Point-virgule et virgule decimale : le fichier s'ouvre directement dans un Excel francais
+  const lines = [["player_id", "pseudo", "region", "plateforme", "probabilite_depart", "depense_16j_eur", "gain_espere_eur"].join(";"),
+    ...state.targets.map(r => [r.player_id, r.pseudo, r.region, r.platform, r.corrected_probability, r.spend_eur, r.gain.toFixed(2)].join(";").replaceAll(".", ","))];
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv" }));
+  a.download = `joueurs_a_cibler_${state.day}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast(`${state.targets.length} joueur(s) exporté(s)`, "good");
+}
+
+// ------------------------------------------------------------------ preuves du modele (rapport ecrit par le notebook)
+async function loadModelReport() {
+  if (state.report) return;
+  try {
+    const m = state.report = await api("/api/churn/model");
+    const short = ["Classe majoritaire", `Règle : ${m.rule_days} jours sans session`, "Régression logistique"];
+    const auc = (v) => (v == null ? "–" : fmt(v, 3));
+    const aucs = m.comparison.map(x => x["ROC AUC"]), bestAuc = Math.max(...aucs.filter(x => x != null));
+    $("cmp-model-sub").textContent = `${m.test_players} joueurs de test, dont ${m.test_churners} départs · seuil 0,5`;
+    $("cmp-model").innerHTML = m.comparison.map((x, i) => `<tr class="${i === 2 ? "main-row" : ""}"><td>${short[i]}</td><td class="right num">${fmt(x.precision * 100)} %</td>
+      <td class="right num">${fmt(x.rappel * 100)} %</td><td class="right num">${fmt(x.F1, 2)}</td><td class="right num ${x["ROC AUC"] === bestAuc ? "good" : ""}">${auc(x["ROC AUC"])}</td></tr>`).join("");
+    const act = m.active_only;
+    $("cmp-model-note").innerHTML = `Le modèle repère plus de départs, mais <b>la récence seule classe aussi bien</b>. Sur les ${m.active_test_players} joueurs encore actifs, c’est plus dur : AUC ${auc(act[2]["ROC AUC"])} pour le modèle, ${auc(act[1]["ROC AUC"])} pour la récence. Pas de surapprentissage : AUC ${auc(m.auc_train)} sur les joueurs déjà vus.`;
+
+    $("thr-sub").textContent = `validation au ${dayLabel(m.validation_date)}, test au ${dayLabel(m.cutoff)}`;
+    if (typeof Chart !== "undefined") {
+      const t = m.thresholds, best = t.findIndex(x => +x.name === m.campaign_threshold);
+      const render = (i) => { const x = t[i ?? best];
+        return `<span class="when">Seuil ${fmt(x.name, 1)}</span><span>${sw(C.teal)}F1 validation <b>${fmt(x["F1 validation"], 2)}</b></span><span>test <b>${fmt(x["test : F1"], 2)}</b></span>`; };
+      makeChart("thr", { type: "bar", data: { labels: t.map(x => fmt(x.name, 1)), datasets: [{ label: "F1 sur la date de validation", data: t.map(x => x["F1 validation"]),
+          backgroundColor: t.map((_, i) => (i === best ? C.teal : C.tealSoft)), hoverBackgroundColor: t.map((_, i) => (i === best ? C.teal : C.tealHover)) }] },
+        options: { plugins: { legend: { display: false }, tooltip: { external: readout("thr-readout", render) } }, scales: { x: noGridX, y: yAxis({ max: .6 }) } } });
+    }
+    const leak = [["Notre modèle", "features avant le 18/11", "var(--teal)"], ["Tricheur 1", "features calculées aussi sur les 5 jours à prévoir", "var(--red)"], ["Tricheur 2", "avec la colonne segment, interdite", "var(--amber)"]];
+    $("leak").innerHTML = m.leak.map((x, i) => `<div class="proof"><div class="top"><b>${leak[i][0]}</b><b class="num">${auc(x["ROC AUC"])}</b></div>
+      <div class="track"><i style="width:${x["ROC AUC"] * 100}%;background:${leak[i][2]}"></i></div><small>${leak[i][1]}</small></div>`).join("")
+      + `<p class="note" style="margin-top:0">Un score presque parfait est une <b>alerte</b> : ce modèle a lu la réponse.</p>`;
+  } catch (e) { $("cmp-model-sub").textContent = e.message; }
+}
+
+// ------------------------------------------------------------------ cluster (barre laterale)
+async function loadCluster() {
+  try {
+    const c = await api("/api/cluster");
+    const rf = c.replication ? Object.entries(c.replication.factors).map(([dc, n]) => `${dc} = ${n}`).join(", ") : "–";
+    const up = c.nodes.filter(n => n.up).length;
+    $("cluster").innerHTML = c.nodes.map(n => `<div class="node"><span class="led ${n.up ? "" : "down"}"></span><code>${esc(n.address)}</code><span class="${n.up ? "good" : "bad"}">${n.up ? "UN" : "DN"}</span></div>`).join("")
+      + `<div class="kv"><span>Nœuds actifs</span><b class="${up === c.nodes.length ? "good" : "bad"}">${up} / ${c.nodes.length}</b></div>`
+      + `<div class="kv"><span>Keyspace</span><b>${esc(c.keyspace)}</b></div><div class="kv"><span>Réplication</span><b>${esc(rf)}</b></div><div class="kv"><span>Cohérence</span><b>${esc(c.consistency)}</b></div>`;
+    if (up < c.nodes.length) toast(`${c.nodes.length - up} nœud(s) arrêté(s) : la lecture en ONE continue`, "bad");
+  } catch (e) {
+    $("cluster").innerHTML = `<div class="node"><span class="led down"></span><span class="bad">Cassandra injoignable</span></div><p class="faint" style="font-size:12px">Lancez ./scripts/cluster.sh</p>`;
+  }
+}
+
+// ------------------------------------------------------------------ vues (onglets)
+const TITLES = { tableau: "Vue d’ensemble", joueurs: "Joueurs et churn", decision: "Modèle et campagne", carte: "Carte des régions" };
+
+function showView() {
+  const v = (location.hash || "#tableau").slice(1);
+  state.view = TITLES[v] ? v : "tableau";
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "view-" + state.view));
+  document.querySelectorAll(".nav a").forEach(a => a.setAttribute("aria-current", a.dataset.view === state.view ? "page" : "false"));
+  $("title").textContent = TITLES[state.view];
+  $("filters").style.display = state.view === "carte" ? "none" : "";
+  $("daypicker").style.display = state.view === "carte" ? "none" : "";
+  $("sync").style.display = state.view === "tableau" ? "" : "none";
+  toggleCal(false);
+  if (scoreView()) {
+    // Avant le 17/11, il manque de l'historique pour noter les joueurs : on se place au 17/11
+    if (state.day < SCORE_MIN) { state.day = SCORE_MIN; toast("Le risque se calcule à partir du 17/11 (16 jours d'historique) : jour ajusté"); }
+    renderDayPicker();
+    if (state.view === "decision") { loadCampaign(); loadModelReport(); }
+    else if (state.playersDay !== state.day) loadPlayers();
+    else { playersSubtitle(); if (state.atriskRegion !== state.region) loadAtRisk(); }
+  } else if (state.view === "carte") {
+    $("subtitle").textContent = "Joueurs actifs sur 7 jours et latence moyenne, par pays";
+    if (!$("map").src) $("map").src = "/carte";   // chargee seulement a la premiere ouverture
+  } else {
+    renderDayPicker();
+    // Le jour ou la region ont pu changer sur une autre page : on recharge si besoin
+    if (state.metrics && state.metrics.day === state.day && state.metrics.region === state.region) renderHero();
+    else if (state.metrics || state.started) loadRegion();
+  }
+}
+
+document.querySelectorAll("#regions button").forEach(b => b.addEventListener("click", () => setRegion(b.dataset.region)));
+document.querySelectorAll("#trend-metric button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("#trend-metric button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  state.trend = b.dataset.m; renderTrend();
+}));
+document.querySelectorAll("#cmp-metric button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("#cmp-metric button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  state.cmp = b.dataset.m; renderCompare();
+}));
+$("show-prev").addEventListener("change", renderHourly);
+$("filter").addEventListener("input", renderAtRisk);
+$("hypo-reset").addEventListener("click", () => { HYPOS.forEach(h => { hypo[h.key] = h.init; }); syncHypos(); renderCampaign(); });
+$("export").addEventListener("click", exportTargets);
+renderHypos();
+$("prev").addEventListener("click", () => shiftDay(-1));
+$("next").addEventListener("click", () => shiftDay(1));
+$("open-cal").addEventListener("click", (e) => { e.stopPropagation(); toggleCal(); });
+$("cal").addEventListener("click", (e) => e.stopPropagation());
+document.addEventListener("click", () => toggleCal(false));
+$("search").addEventListener("submit", (e) => { e.preventDefault(); loadSheet(); });
+$("pid").addEventListener("input", () => $("pid").classList.remove("invalid"));
+window.addEventListener("hashchange", showView);
+// Raccourcis clavier (hors saisie) : fleches = jour, 1 a 4 = vues, Echap = fermer le calendrier
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") return toggleCal(false);
+  if (e.target.matches("input") || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (["1", "2", "3", "4"].includes(e.key)) location.hash = ["#tableau", "#joueurs", "#decision", "#carte"][+e.key - 1];
+  if (state.view === "carte") return;
+  if (e.key === "ArrowLeft") shiftDay(-1);
+  if (e.key === "ArrowRight") shiftDay(1);
+});
+
+state.region = document.querySelector("#regions [aria-pressed=true]").dataset.region;
+api("/api/regions").then(r => { state.regions = r; if (state.metrics) { renderHero(); renderCompare(); } }).catch(() => {});
+showView(); renderDayPicker(); loadCluster();
+if (!scoreView()) loadRegion();
+state.started = true;   // ensuite, ouvrir la vue d'ensemble la charge si besoin
 </script>
 </body>
 </html>
