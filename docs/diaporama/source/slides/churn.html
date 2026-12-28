@@ -11,7 +11,7 @@
 <tr><td>Règle : 4 jours sans session</td><td>0,70</td><td>0,64</td><td>0,67</td></tr>
 <tr><td>Régression logistique</td><td>0,80</td><td>0,67</td><td>0,73</td></tr>
 </table>
-<p class="small">Exactitude : 73 %, 81 % et 84 % (AUC 0,86). Le rappel compte le plus : rater un départ coûte plus cher qu’une relance de trop.</p>
+<p class="small">Exactitude : 73 %, 81 % et 84 % (AUC 0,86, contre 0,87 pour la récence seule). Le rappel compte le plus : rater un départ coûte plus cher qu’une relance de trop.</p>
 <p class="small"><b>Limite :</b> 46 churners sur 78 étaient déjà partis avant la coupure. Sur les joueurs encore actifs : F1 0,47 sur le test, 0,32 en validation croisée. C’est un outil pour prioriser, pas pour décider seul.</p>
 </div>
 <img class="shot rise" src="../img/churn_coefficients.png" alt="Coefficients de la régression logistique : la récence augmente le risque, les achats et l’ancienneté le diminuent, les crashs l’augmentent" style="width:800px;height:460px;flex:0 0 800px">

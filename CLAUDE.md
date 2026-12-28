@@ -6,8 +6,8 @@ Ce fichier est lu automatiquement par Claude Code. Il donne le contexte nécessa
 
 - **Sujet** : « Projet Python & Cassandra : PlayPulse », M1 Expert IT, La Horde / École de Turing, UC D43.
 - **Contenu** : simuler la télémétrie d'un jeu en ligne, la stocker dans un cluster Cassandra de 2 nœuds, l'analyser (pandas, Folium), puis prédire le churn (scikit-learn) et recommander des actions au studio.
-- **Auteur** : Thomas ESPOSITO (GitHub ElectroSpeed). Projet réalisé **seul**, alors que le sujet parle de binômes.
-- **Échéance** : rendu final et soutenance de 15 minutes le **vendredi 4 décembre 2026**. Le jalon du 13/11 (note de cadrage) se trouve dans `docs/note_de_cadrage.md` et `.pdf`.
+- **Auteur** : Thomas ESPOSITO (GitHub ElectroSpeed). Projet **individuel** : la consigne a changé, mais le sujet v5 parle encore de binômes. Tout le contenu du dépôt a été produit avec Claude Code, et le README le déclare.
+- **Échéance** : rendu final et soutenance de 15 minutes le **lundi 4 janvier 2027** (version du sujet téléchargée le 21/12/2026 ; la précédente disait le 4 décembre). Le jalon du 13/11 (note de cadrage) se trouve dans `docs/note_de_cadrage.md` et `.pdf`.
 - **Numérotation** : toujours celle du corps du sujet (§3.1 seed, §3.2 CQL, §3.3 analyse, §3.4 churn, §3.5 bonus). L'annexe A du sujet est décalée d'un cran : ne pas la recopier.
 
 ## Où trouver quoi
@@ -19,6 +19,7 @@ Ce fichier est lu automatiquement par Claude Code. Il donne le contexte nécessa
 | Planning prévisionnel (Gantt), déroulé réel, découpage en sessions IA | `docs/planification.md` |
 | Note de cadrage (jalon du 13/11) | `docs/note_de_cadrage.md` et `.pdf` |
 | Diaporama : sources HTML éditables, version HTML et PDF | `docs/diaporama/` (régénérer avec `python scripts/build_docs.py`) |
+| **Support de la soutenance du 4/01** : PowerPoint, texte à dire dans les notes | `docs/diaporama/PlayPulse_presentation.pptx` |
 | Preuves de la validation complète depuis zéro | `docs/validation/`, `docs/queries_output.md`, `docs/replication_demo_output.txt` |
 
 ## Commandes
@@ -35,7 +36,7 @@ python scripts/run_queries.py        # palette CQL -> docs/queries_output.md
 jupyter nbconvert --to notebook --execute --inplace notebooks/01_analyse.ipynb
 jupyter nbconvert --to notebook --execute --inplace notebooks/02_churn.ipynb
 python ingest/export_json.py && python -m json.tool output/stats_regions.json
-python -m pytest -q                  # 19 tests (générateur + API)
+python -m pytest -q                  # 22 tests (générateur + API)
 python web/app.py                    # bonus : http://127.0.0.1:5000
 python scripts/build_docs.py         # PDF de la note de cadrage et du diaporama
 ```
@@ -48,8 +49,9 @@ python scripts/build_docs.py         # PDF de la note de cadrage et du diaporama
 - Deux revues indépendantes avec les grilles C.1 et C.2. Toutes les remarques corrigeables ont été corrigées.
 
 **Reste à faire par l'étudiant**
-1. Remplir dans le README, section « Usage de l'IA générative », la liste « Ce qui a été vérifié ou modifié par moi ».
-2. Relire chaque fichier et commiter ses propres vérifications et ajustements d'ici le 4/12.
+1. Ajouter dans le README, section « Usage de l'IA générative », paragraphe « Ce qui a été vérifié ou modifié par moi », chaque vérification ou retouche faite à la main, avec son commit. Il n'y en a aucune au 27/11 : ne jamais en inventer.
+   Ajouter aussi l'URL du dépôt GitHub, à la place de `<url-du-depot>` dans le README et dans l'en-tête de la note de cadrage.
+2. Relire chaque fichier et commiter ses propres vérifications et ajustements d'ici le 4/01.
 3. S'entraîner aux 10 questions de `docs/soutenance.md`, en les faisant poser une par une.
 
 ## Règles du projet (fixées par l'étudiant au départ)
@@ -63,7 +65,10 @@ python scripts/build_docs.py         # PDF de la note de cadrage et du diaporama
 - **Churn** :
   - features calculées uniquement avant la coupure ;
   - `segment` est interdit comme feature, un `assert` le vérifie ;
-  - une exactitude de 99 % ou plus signale une fuite de données.
+  - une exactitude de 99 % ou plus signale une fuite de données ;
+  - `segment` et la fenêtre de 21 jours ne servent que dans la démonstration de fuite (modèles jetés) ;
+  - tout seuil se choisit sur la date de validation (13/11), jamais sur le test ;
+  - tout gain en euros est donné avec son hypothèse.
 - **Exactitude des textes** : après toute modification du seed ou des notebooks, vérifier que les chiffres cités dans le README, les notebooks, `soutenance.md` et le diaporama correspondent encore aux sorties.
 
 ## Pièges déjà rencontrés (et résolus)

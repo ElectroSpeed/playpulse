@@ -23,9 +23,13 @@ Avant la soutenance : ouvrir Docker Desktop, un terminal Git Bash à la racine d
 | 3:00 | `./scripts/replication_demo.sh quick` | nœud arrêté : ONE répond, QUORUM échoue en lecture **et** en écriture |
 | 4:30 | Jupyter : `01_analyse.ipynb`, graphique G2, puis `output/carte_regions.html` | pics du soir en heure locale, carte (taille = actifs, couleur = latence) |
 | 5:30 | Jupyter : `02_churn.ipynb`, tableau des résultats, joueurs actifs, coefficients | le modèle bat la baseline ; sa limite honnête sur les joueurs actifs |
-| 6:30 | Bonus, s'il reste du temps : `python web/app.py`, puis http://127.0.0.1:5000 | tableau de bord en direct ; clic sur un joueur à risque, qui affiche ses facteurs |
+| 6:30 | Bonus, s'il reste du temps : `python web/app.py`, puis http://127.0.0.1:5000 | onglet « Modèle et campagne » : monter le coût de l'offre et montrer que la liste se réduit ; sinon, vue d'ensemble en direct (région, jour, comparaison à la veille) ; onglet « Joueurs et churn » : clic sur un joueur à risque, qui affiche son activité et ses facteurs ; état des 2 nœuds dans la barre latérale |
 
 **Plan B** si Docker est lent : les sorties sont déjà enregistrées dans `docs/validation/`, `docs/queries_output.md` et `docs/replication_demo_output.txt`, et les notebooks sont rendus exécutés.
+
+**Deux précautions** :
+- **`seed.py --reset` exige les 2 nœuds `UN`**, car `TRUNCATE` échoue si un nœud est arrêté. Lancer le seed avant la démo de réplication. Si le jury a fait arrêter un nœud, le redémarrer d'abord (`docker start playpulse-cassandra2`, puis `./scripts/cluster.sh wait`).
+- **`./scripts/cluster.sh cqlsh` ouvre un terminal interactif** (`docker exec -it`). Si Git Bash répond « the input device is not a TTY », lancer `winpty docker exec -it playpulse-cassandra1 cqlsh 127.0.0.1 9042 -k playpulse`, ou montrer les requêtes avec `python scripts/run_queries.py`. Ce cas est à tester sur la machine de la démo.
 
 ---
 
@@ -128,7 +132,7 @@ Avant la soutenance : ouvrir Docker Desktop, un terminal Git Bash à la racine d
 2. `ingest/seed.py:146` : multiplicateur par jour, qui rend le week-end plus actif.
 3. `ingest/seed.py:414-427` : nombre de sessions du jour selon une loi de Poisson ; l'heure est tirée avec ces poids, puis **convertie en UTC** (`start_utc = local_start - offset`, ligne 427).
 4. **Simplification assumée** : un décalage horaire fixe par région, sans heure d'été (`seed.py:46-48`).
-5. **Résultat** : 59 à 64 % des sessions démarrent entre 18h et 23h locales dans chacune des 5 régions (graphique G2 de `01_analyse.ipynb`).
+5. **Résultat** : 59 à 64 % des sessions démarrent entre 18h et minuit locales dans chacune des 5 régions (graphique G2 de `01_analyse.ipynb`).
 
 **Décrocheurs**
 1. `ingest/seed.py:246-250` : exactement 20 % de décrocheurs, tirés avec une probabilité plus forte en SA et en OCE et sur mobile.
@@ -147,23 +151,26 @@ Avant la soutenance : ouvrir Docker Desktop, un terminal Git Bash à la racine d
 - règle « ≥ 4 jours sans session » : rappel 0,70, F1 0,67 ;
 - **régression logistique** : rappel **0,80** (16 churners sur 20), précision 0,67, F1 **0,73**, AUC 0,86.
 
+**À dire aussi, avant le jury** : pour *classer* les joueurs, la récence seule fait aussi bien (AUC 0,874 contre 0,857). Le modèle garde deux avantages : une probabilité par joueur, indispensable pour chiffrer une campagne, et une explication facteur par facteur.
+
 **La métrique clé est le rappel.** Rater un joueur qui part, c'est un joueur et ses revenus perdus. Relancer à tort un joueur qui serait resté ne coûte qu'un bonus. L'exactitude trompe : la baseline atteint 73 % sans rien détecter.
 
 **Limite à dire avant qu'on la demande.**
 - 46 des 78 churners avaient déjà arrêté de jouer plus de 5 jours avant la coupure : ce sont des cas faciles.
-- Sur les **joueurs encore actifs**, le modèle reste meilleur que la règle (F1 0,47 contre 0,27 sur le test, AUC 0,70), mais il est modeste : F1 de 0,32 et AUC de 0,65 en validation croisée répétée.
+- Sur les **joueurs encore actifs**, le modèle repère 4 départs sur 8, la règle 2 (F1 0,47 contre 0,27). Mais la récence seule classe aussi bien (AUC 0,76 contre 0,70), et le modèle est modeste : F1 de 0,32 et AUC de 0,65 en validation croisée répétée.
 - Il sert donc à **prioriser** une action peu coûteuse, pas à décider seul.
 
 **Pas de fuite de données** :
 - les features restent identiques quand on supprime tous les événements postérieurs à la coupure (`assert_frame_equal`) ;
-- `segment` n'est jamais chargé, et un `assert` le vérifie ;
+- `segment` n'entre jamais dans le modèle, et un `assert` le vérifie ;
+- la fuite est **démontrée** : un modèle qui voit les 5 derniers jours atteint une AUC de 0,998, contre 0,857 pour le nôtre. Il est jeté aussitôt ;
 - l'exactitude reste à 84 %, loin des 99 % qui signaleraient une fuite.
 
 ### Q10. « Quelle partie avez-vous faite avec l'IA générative, et qu'avez-vous dû corriger ? »
 
 **À montrer** : la section « Usage de l'IA générative » du README et les commits `Co-Authored-By: Claude`.
 
-**Réponse (à personnaliser avec ce que vous avez réellement vérifié).** Claude Code a produit une première version de la plupart des fichiers. Voici les problèmes **réellement rencontrés et corrigés**, que vous pouvez citer :
+**Réponse.** Tout le contenu du dépôt a été produit par Claude Code : code, documentation, note de cadrage et diaporama. Ma part, ce sont les consignes données à l'IA et les règles fixées au départ (`docs/planification.md`, partie B, et `CLAUDE.md`). Les problèmes ci-dessous ont été **réellement rencontrés** pendant les exécutions et les revues, puis corrigés par l'IA. Il faut savoir expliquer chacun d'eux. Si vous vérifiez ou modifiez vous-même un fichier d'ici le rendu, ajoutez-le ici et dans le README.
 1. **Driver Cassandra sous Windows** :
    - les extensions ne se chargeaient pas, car le chemin du projet était trop long : projet déplacé dans `C:\Users\…\Projets\playpulse` ;
    - Python 3.12 n'a plus `asyncore` : ajout de `pyasyncore`.
@@ -180,7 +187,9 @@ Avant la soutenance : ouvrir Docker Desktop, un terminal Git Bash à la racine d
    - L'évaluation du churn était flatteuse : ajout de la mesure sur les joueurs encore actifs.
 5. **Index SAI pas prêt** juste après sa création (`INDEX_NOT_AVAILABLE`) : il est passé en commentaire, à exécuter en plusieurs temps.
 6. **Démo de réplication** : `nodetool listpendinghints` n'affichait pas le hint écrit. La preuve se fait désormais par une lecture sur le nœud 2 seul.
-7. **Carte** : le fond CartoDB exige désormais une clé d'API, remplacé par Esri.
+7. **Affirmation fausse dans le notebook de churn** (reprise de décembre) : il disait que le modèle bat la règle « sur toutes les métriques », sans avoir calculé l'AUC de la règle. Une fois calculée, elle est meilleure (0,874 contre 0,857). Le texte est corrigé.
+8. **Scores pris pour des probabilités** (reprise de décembre) : `class_weight="balanced"` les gonfle (43 % annoncés, 27 % observés sur le test). Ils sont corrigés avant tout calcul en euros.
+9. **Carte** : le fond CartoDB exige désormais une clé d'API, remplacé par Esri.
 
 ---
 
@@ -198,11 +207,11 @@ Avant la soutenance : ouvrir Docker Desktop, un terminal Git Bash à la racine d
 | `ingest/db.py` | connexion partagée (scripts et API) | TokenAwarePolicy : la requête va directement au nœud qui a la donnée |
 | `ingest/export_json.py` | statistiques par région en JSON | `json_default` pour les `date`, `Decimal` et `UUID` (ligne 30) |
 | `notebooks/01_analyse.ipynb` | qualité, indicateurs, 9 graphiques, carte, JSON | `load_partitions` (lectures concurrentes), définition de la rétention |
-| `notebooks/02_churn.ipynb` | annexe B, étapes 1 à 10 | coupure du 18/11, `build_features`, preuve anti-fuite, stratification, rappel, joueurs actifs |
+| `notebooks/02_churn.ipynb` | annexe B, étapes 1 à 10 | coupure du 18/11, `build_features`, date de validation, fuite démontrée, rappel, joueurs actifs, gain espéré |
 | `tests/test_seed.py` | 13 tests du générateur | reproductibilité, pic local, sessions cohérentes |
-| `tests/test_api.py` | 5 tests de l'API (ignorés si le cluster est arrêté) | même score que le notebook, erreurs 400/404, piège « NA » de pandas |
-| `web/app.py` | bonus : API Flask (2 routes du sujet) + tableau de bord | requêtes préparées par partition, features recalculées comme dans le notebook, `keep_default_na=False` |
-| `web/templates/dashboard.html` | tableau de bord Chart.js | appels `fetch` vers l'API, axes secondaires, mise en évidence du jour choisi |
+| `tests/test_api.py` | 9 tests de l'API (ignorés si le cluster est arrêté) | même score que le notebook, erreurs 400/404, piège « NA » de pandas |
+| `web/app.py` | bonus : API Flask (2 routes du sujet, plus des routes de lecture pour le tableau de bord) | requêtes préparées par partition, features recalculées comme dans le notebook, `keep_default_na=False` |
+| `web/templates/dashboard.html` | tableau de bord Chart.js (4 vues : vue d'ensemble, joueurs et churn, modèle et campagne, carte) | appels `fetch` vers l'API, axes secondaires, mise en évidence du jour choisi, moyenne mobile sur 7 jours |
 | `output/` | carte, JSON, manifeste, modèle, scores | `seed_manifest.json` relu par les notebooks |
 
 ## 4. Autres questions probables
@@ -213,7 +222,12 @@ Avant la soutenance : ouvrir Docker Desktop, un terminal Git Bash à la racine d
 - **Pourquoi `UNSET` plutôt que `null` ?** Écrire `null` crée un tombstone. `UNSET` n'écrit rien (`seed.py:579`).
 - **Pourquoi la reproductibilité est-elle garantie ?** Deux générateurs initialisés avec `--seed` (`seed.py:730-731`), des UUID tirés de ce générateur (`seed.py:204`), et une date de début fixe.
 - **Pourquoi le jour UTC dans `day` ?** C'est la convention serveur, unique pour toutes les régions. L'analyse reconvertit en heure locale.
-- **Pourquoi `class_weight="balanced"` ?** Les churners sont minoritaires (26 %). On leur donne plus de poids pour augmenter le rappel.
+- **Pourquoi `class_weight="balanced"` ?** Les churners sont minoritaires (26 %). On leur donne plus de poids pour augmenter le rappel. Contrepartie : le score est gonflé. On le corrige avec le rapport churners / non-churners du train.
+- **Pourquoi le seuil de 0,6 ?** C'est le meilleur F1 sur la date de validation (13/11), sans regarder le test. La courbe est plate (0,46 à 0,52) : le choix est raisonnable, pas gravé dans le marbre.
+- **D'où vient le taux de sauvetage de 25 % ?** D'un test A/B sur un autre jeu, Nitro Barons. Sur PlayPulse, il n'est pas mesuré : c'est l'hypothèse la plus fragile, et la première chose à tester. L'offre reste rentable tant qu'il dépasse 8 %.
+- **Pourquoi ne pas envoyer l'offre aux joueurs les plus à risque ?** Sur les 9, un seul a dépensé quelque chose. À 2 € l'offre, on perdrait 16 €. Pour eux : une relance gratuite.
+- **Comment calculez-vous la rétention J+7 ?** Voir la définition dans `01_analyse.ipynb` : elle précise le jour de départ et les joueurs comptés.
+- **Pourquoi le coefficient des achats est-il négatif (−0,56) ?** Un joueur qui a acheté part moins souvent, à autres facteurs égaux. C'est une corrélation, pas une preuve que faire acheter retient.
 - **Pourquoi standardiser ?** La régression logistique est sensible à l'échelle, et les coefficients deviennent comparables (effet d'un écart-type).
 - **Pourquoi `keep_default_na=False` dans l'API ?** Sinon, pandas lit la chaîne « NA » (Amérique du Nord) comme une valeur manquante : l'API renvoyait `NaN`, ce qui n'est pas du JSON valide. Bug trouvé en testant le tableau de bord, puis couvert par un test.
 - **Le modèle est-il utilisable tel quel ?** Non. Il est utile pour prioriser une relance peu coûteuse, mais modeste sur les joueurs encore actifs (F1 0,32 en validation croisée). Il faudrait le ré-entraîner sur de vraies données et le mesurer par un test A/B.

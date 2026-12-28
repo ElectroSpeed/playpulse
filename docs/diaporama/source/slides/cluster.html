@@ -11,10 +11,10 @@
 </div>
 <table class="data">
 <tr><th style="width:46%">Situation</th><th style="width:27%">ONE</th><th style="width:27%">QUORUM</th></tr>
-<tr><td>2 nœuds en ligne</td><td>OK</td><td>OK</td></tr>
-<tr><td>Nœud 2 arrêté, lecture</td><td>OK (44 lignes)</td><td>Échec : Unavailable</td></tr>
-<tr><td>Nœud 2 arrêté, écriture</td><td>OK (hint gardé)</td><td>Échec : Unavailable</td></tr>
-<tr><td>Nœud 1 arrêté, lecture sur le nœud 2</td><td>OK, hint livré</td><td>Échec : Unavailable</td></tr>
+<tr><td>2 nœuds en ligne</td><td><span class="ok">OK</span></td><td><span class="ok">OK</span></td></tr>
+<tr><td>Nœud 2 arrêté, lecture</td><td><span class="ok">OK (44 lignes)</span></td><td><span class="ko">Échec : Unavailable</span></td></tr>
+<tr><td>Nœud 2 arrêté, écriture</td><td><span class="ok">OK (hint gardé)</span></td><td><span class="ko">Échec : Unavailable</span></td></tr>
+<tr><td>Nœud 1 arrêté, lecture sur le nœud 2</td><td><span class="ok">OK, hint livré</span></td><td><span class="ko">Échec : Unavailable</span></td></tr>
 </table>
 </div>
 <p class="note">QUORUM = ⌊RF/2⌋ + 1 = 2 répliques. Avec un seul nœud vivant, Cassandra refuse plutôt que de garantir une cohérence qu’il ne peut pas tenir : comportement attendu. Pour tolérer une panne en QUORUM, il faudrait RF = 3.</p>

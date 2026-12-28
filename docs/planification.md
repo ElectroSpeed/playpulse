@@ -6,7 +6,7 @@ Ce document répond à deux questions :
 
 Il distingue clairement trois choses :
 - **A. le planning prévisionnel** : ce qu'aurait donné une réalisation étalée sur les 5 semaines, tâche par tâche. C'est une reconstitution, rattachée au commit qui a réellement produit chaque livrable ;
-- **B. le déroulé réel** : une session de travail assistée par IA les 26 et 27 novembre, telle que l'historique Git l'enregistre ;
+- **B. le déroulé réel** : une session de travail principale avec Claude Code les 26 et 27 novembre, telle que l'historique Git l'enregistre, puis deux sessions complémentaires le 27 novembre ;
 - **C. le découpage en plusieurs sessions d'IA**, à suivre pour refaire le projet en étapes contrôlées.
 
 ---
@@ -75,6 +75,7 @@ Le projet a été produit avec **Claude Code** (Anthropic), en suivant le sujet 
 | Consignes de travail (« coups ») dans cette session | 5 | Voir le tableau suivant |
 | Revues par un agent indépendant | 2 | Revue 1 : environ 60 chiffres vérifiés, 18 remarques. Revue 2 : 14 remarques sur 17 corrigées, 3 en partie, 8 nouvelles, toutes corrigées ensuite |
 | Validations complètes depuis zéro | 2 | Volumes Docker supprimés, puis toute la chaîne : `docs/validation/` |
+| Sessions complémentaires | 2 | Le 27/11 au matin : note de cadrage, diaporama, `CLAUDE.md`, `scripts/setup.ps1` et `scripts/build_docs.py` (commit `9fc0061`). Le 27/11 l'après-midi, sur un autre poste : vérification du dépôt contre les pièges du sujet, puis corrections de la documentation (nombre de tests, latence, UDT, déclaration d'IA, précautions de démonstration) |
 
 | # | Consigne donnée à l'IA | Résultat | Commits |
 |---|---|---|---|
