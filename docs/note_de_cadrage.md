@@ -1,7 +1,7 @@
 # PlayPulse — Note de cadrage (jalon intermédiaire)
 
 **Projet Python & Cassandra, M1 Expert IT, La Horde / École de Turing (UC D43)**
-Auteur : Thomas ESPOSITO (projet réalisé seul) · Dépôt : `playpulse` (GitHub ElectroSpeed)
+Auteur : Thomas ESPOSITO (projet réalisé seul) · Dépôt : [github.com/ElectroSpeed/playpulse](https://github.com/ElectroSpeed/playpulse)
 
 ## 1. Membres et rôles
 

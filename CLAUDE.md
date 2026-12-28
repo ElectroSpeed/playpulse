@@ -49,8 +49,7 @@ python scripts/build_docs.py         # PDF de la note de cadrage et du diaporama
 - Deux revues indépendantes avec les grilles C.1 et C.2. Toutes les remarques corrigeables ont été corrigées.
 
 **Reste à faire par l'étudiant**
-1. Ajouter dans le README, section « Usage de l'IA générative », paragraphe « Ce qui a été vérifié ou modifié par moi », chaque vérification ou retouche faite à la main, avec son commit. Il n'y en a aucune au 27/11 : ne jamais en inventer.
-   Ajouter aussi l'URL du dépôt GitHub, à la place de `<url-du-depot>` dans le README et dans l'en-tête de la note de cadrage.
+1. Déclaration d'IA : écrite le 28/12 dans le README. La compléter avec chaque vérification ou retouche faite à la main, et son commit. Ne jamais en inventer.
 2. Relire chaque fichier et commiter ses propres vérifications et ajustements d'ici le 4/01.
 3. S'entraîner aux 10 questions de `docs/soutenance.md`, en les faisant poser une par une.
 

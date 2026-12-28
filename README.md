@@ -39,7 +39,7 @@ Il **prédit l'abandon des joueurs** (churn) avec scikit-learn et se termine par
 ## Équipe et rôles
 
 Auteur : **Thomas ESPOSITO** (GitHub : ElectroSpeed). Le projet est **individuel** : la consigne a changé après la publication du sujet, et le document (v5), qui parle encore de binômes, n'a pas été mis à jour. L'auteur prend donc en charge les six rôles.
-Le dépôt a été produit avec Claude Code pendant une session de travail principale, les 26 et 27 novembre (voir [Usage de l'IA générative](#usage-de-lia-générative)). Les commits sont donc rapprochés dans le temps, et ils ont tous le même auteur, ce qui est normal pour un projet individuel. Les relectures et retouches jusqu'au rendu sont commitées au fil de l'eau.
+Le dépôt a été produit avec Claude Code, surtout pendant une session de travail principale les 26 et 27 novembre, puis repris le 28 décembre (voir [Usage de l'IA générative](#usage-de-lia-générative)). Les commits sont donc rapprochés dans le temps, et ils ont tous le même auteur, ce qui est normal pour un projet individuel.
 
 | Rôle demandé par le sujet | Responsable | Fichiers principaux |
 |---|---|---|
@@ -106,7 +106,7 @@ playpulse/
 et Python 3.12.
 
 ```powershell
-git clone <url-du-depot> playpulse
+git clone https://github.com/ElectroSpeed/playpulse.git playpulse
 cd playpulse
 powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 .\.venv\Scripts\Activate.ps1
@@ -420,24 +420,36 @@ L'analyse se fait ici en pandas après lecture ciblée des partitions.
 
 ## Usage de l'IA générative
 
-Déclaration demandée par le sujet (§4).
+Déclaration demandée par le sujet (§4) : les outils, leurs usages, et ce qui a été vérifié ou modifié.
 
-- **Outil** : Claude Code (Anthropic, modèle Claude Opus 5.5), agent de programmation utilisé dans l'éditeur et le terminal.
-- **Part de l'IA : la totalité du contenu du dépôt.** Claude Code a produit :
-  - l'architecture et le modèle de données (query-first, tables, clés) ainsi que le `docker-compose.yml` ;
-  - tout le code : `seed.py`, scripts shell, requêtes CQL, notebooks, export JSON, API Flask et tests ;
-  - les commentaires et toute la documentation : README, `docs/`, note de cadrage et diaporama ;
-  - l'exécution de la chaîne complète (cluster, seed, requêtes, notebooks, tests) et deux revues par un agent indépendant.
+**Outil.** Claude Code (Anthropic), un agent de programmation qui lit et écrit les fichiers et lance les commandes. Modèles utilisés : Claude Opus 5.5 en novembre 2026, Claude Opus 5.6 en décembre 2026. Les commits produits avec l'IA portent la mention `Co-Authored-By: Claude`.
 
-  Les problèmes détectés pendant ces exécutions et ces revues, puis corrigés par l'IA, sont listés dans [`docs/soutenance.md`](docs/soutenance.md) (question 10).
-- **Ma part** : les consignes données à l'IA (5 consignes, détaillées dans [`docs/planification.md`](docs/planification.md), partie B) et les règles fixées au départ, reprises dans [`CLAUDE.md`](CLAUDE.md) :
-  - un code simple, de niveau M1 ;
-  - aucun `ALLOW FILTERING` dans le modèle ;
-  - aucune fuite de données dans le churn ;
-  - un historique Git et une déclaration d'IA honnêtes.
-- **Traçabilité** : les commits produits par l'IA portent la mention `Co-Authored-By: Claude`.
-- **Planification et nombre de sessions** : voir [`docs/planification.md`](docs/planification.md). On y trouve le planning prévisionnel sur le calendrier du sujet, le déroulé réel (1 session principale, 5 consignes, 2 revues indépendantes) et un découpage du projet en 7 sessions d'IA.
+**Usages.** Tout le contenu du dépôt a été écrit par l'IA, à partir de mes consignes.
 
-- **Reprise de novembre et décembre 2026** : le tableau de bord, la carte et les diaporamas ont été refaits avec Claude Code. En décembre, l'IA a aussi relu le notebook de churn d'après le retour de l'enseignant sur un autre projet (Nitro Barons). Elle a corrigé une affirmation fausse (« le modèle bat la règle sur toutes les métriques »), puis ajouté la date de validation, la démonstration de fuite, la probabilité corrigée et le calcul de campagne.
+| Domaine | Ce que l'IA a produit |
+|---|---|
+| Cassandra | le modèle query-first, `schema.cql`, `queries.cql`, `docker-compose.yml` et les scripts du cluster |
+| Python | `seed.py`, l'export JSON, les tests, l'API Flask et le tableau de bord |
+| Analyse et churn | les deux notebooks, les graphiques, la carte, le modèle et la recommandation |
+| Documentation | ce README, `docs/`, la note de cadrage, les diaporamas et le texte à dire |
+| Contrôle | l'exécution de la chaîne complète, les tests et deux revues par un agent indépendant |
 
-**Ce qui a été vérifié ou modifié par moi.** Au 27/11/2026, aucun fichier n'a encore été modifié à la main. Chaque relecture, vérification ou retouche faite d'ici le rendu sera ajoutée ici, avec son commit.
+**Ma part.**
+- J'ai donné les consignes (celles de novembre sont dans [`docs/planification.md`](docs/planification.md), partie B) et fixé les règles reprises dans [`CLAUDE.md`](CLAUDE.md) : un code simple de niveau M1, aucun `ALLOW FILTERING` dans le modèle, aucune fuite de données dans le churn, un historique Git honnête.
+- J'ai testé le tableau de bord, la carte et le diaporama à l'écran, fin novembre et en décembre, puis demandé les corrections.
+- J'ai fait relire le notebook de churn d'après un de mes oraux sur un autre projet (Nitro Barons).
+
+**Ce que j'ai vérifié, et ce qui a été modifié à ma demande.** Je n'ai pas réécrit de code à la main (état au 28/12/2026) : l'IA a appliqué les corrections. Mes tests ont porté sur l'interface et ont fait corriger :
+- des info-bulles qui cachaient les données des graphiques, remplacées par un bandeau de lecture ;
+- l'absence de vert et de rouge pour distinguer une amélioration d'une dégradation ;
+- la carte, qui se dézoomait jusqu'à laisser du vide ;
+- la liste des joueurs à risque, qui était incomplète, et le choix du jour et de la région, qui manquait sur cette page ;
+- des problèmes d'espacement et d'alignement, et une refonte de décembre que j'ai refusée pour garder la structure d'origine (commit `7bf591e`).
+
+**Ce qui a été vérifié par des exécutions**, lancées par l'IA et rejouables : 22 tests automatiques, deux validations complètes depuis zéro ([`docs/validation/`](docs/validation/)), et la comparaison des scores de l'API avec ceux du notebook.
+
+**Erreurs de l'IA trouvées puis corrigées.** Les principales, avec le détail dans [`docs/soutenance.md`](docs/soutenance.md) (question 10) :
+- le notebook affirmait que le modèle de churn battait la règle simple sur toutes les métriques ; c'est faux pour l'AUC (0,857 contre 0,874) ;
+- les scores du modèle étaient lus comme des probabilités, alors qu'ils sont trop élevés (43 % annoncés, 27 % observés) ;
+- le premier jeu de données rendait le churn trop facile à prédire ;
+- le nœud 2 du cluster était injoignable depuis Windows.
