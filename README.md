@@ -65,7 +65,7 @@ playpulse/
 │   ├── run_queries.py            idem, chaque requête suivie de son résultat -> docs/queries_output.md
 │   ├── replication_demo.sh       arrêt d'un nœud : lecture/écriture en ONE puis en QUORUM
 │   ├── setup.ps1                 installation de l'environnement (Windows)
-│   └── build_docs.py             génère les PDF (note de cadrage, diaporama)
+│   └── build_docs.py             génère le PDF de la note de cadrage
 ├── cql/
 │   ├── schema.cql                keyspace (NetworkTopologyStrategy, RF = 2) et 5 tables commentées
 │   └── queries.cql               palette de requêtes commentées (plage, LIMIT, TTL, compteurs, BATCH, ALLOW FILTERING)
@@ -92,7 +92,7 @@ playpulse/
     ├── soutenance.md             réponses aux 10 questions du jury, plan de la démonstration
     ├── planification.md          planning prévisionnel (Gantt), déroulé réel, découpage en sessions IA
     ├── note_de_cadrage.md / .pdf jalon du 13/11 (2 pages)
-    ├── diaporama/                support du 4 janvier : PlayPulse_presentation.pptx et .pdf ; version HTML de novembre : PlayPulse_soutenance
+    ├── diaporama/                support du 4 janvier : PlayPulse_presentation.pptx et .pdf
     ├── queries_output.md         sortie commentée de queries.cql
     ├── queries_output.txt        sortie brute de cqlsh
     ├── replication_demo_output.txt
@@ -431,7 +431,7 @@ Déclaration demandée par le sujet (§4) : les outils, leurs usages, et ce qui 
 | Cassandra | le modèle query-first, `schema.cql`, `queries.cql`, `docker-compose.yml` et les scripts du cluster |
 | Python | `seed.py`, l'export JSON, les tests, l'API Flask et le tableau de bord |
 | Analyse et churn | les deux notebooks, les graphiques, la carte, le modèle et la recommandation |
-| Documentation | ce README, `docs/`, la note de cadrage, les diaporamas et le texte à dire |
+| Documentation | ce README, `docs/`, la note de cadrage, le diaporama et le texte à dire |
 | Contrôle | l'exécution de la chaîne complète, les tests et deux revues par un agent indépendant |
 
 **Ma part.**

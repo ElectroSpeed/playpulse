@@ -1,15 +1,13 @@
-"""Genere les documents PDF du rendu a partir de leurs sources du depot.
+"""Genere le PDF de la note de cadrage a partir de sa source Markdown.
 
     python scripts/build_docs.py
 
   docs/note_de_cadrage.md          -> docs/note_de_cadrage.pdf           (jalon du 13/11, 2 pages max)
-  docs/diaporama/source/           -> docs/diaporama/PlayPulse_soutenance.html et .pdf (diaporama)
 
 L'impression PDF utilise Microsoft Edge ou Google Chrome en mode headless.
 """
 from __future__ import annotations
 
-import json
 import subprocess
 import sys
 import tempfile
@@ -72,28 +70,5 @@ code {{ font-family: 'Cascadia Mono', Consolas, monospace; font-size: 8.4pt; bac
     html.unlink()
 
 
-def build_slides() -> None:
-    src = ROOT / "docs" / "diaporama" / "source"
-    deck = json.loads((src / "deck.json").read_text(encoding="utf-8"))
-    css = (src / "deck.css").read_text(encoding="utf-8")
-    fonts = "".join(f'<link rel="stylesheet" href="{f["href"]}">' for f in deck["faces"].values())
-    slides = "\n".join((src / "slides" / f"{sid}.html").read_text(encoding="utf-8") for sid in deck["order"])
-    page = f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>{deck['title']}</title>{fonts}
-<style>
-@page {{ size: 1920px 1080px; margin: 0; }}
-* {{ margin: 0; }} body {{ font: 32px/1.2 sans-serif; background: #0B0F17; }}
-body > section {{ width: 1920px; height: 1080px; overflow: hidden; box-sizing: border-box; position: relative;
-                  page-break-after: always; break-after: page; }}
-aside {{ display: none; }}
-table {{ width: 100%; border-collapse: collapse; }}
-th, td {{ padding: .35em .6em; text-align: left; }}
-</style><style>{css}</style><style>.rise {{ animation: none !important; }}</style></head>
-<body>{slides}</body></html>"""
-    html = ROOT / "docs" / "diaporama" / "PlayPulse_soutenance.html"
-    html.write_text(page, encoding="utf-8")
-    print_pdf(html, ROOT / "docs" / "diaporama" / "PlayPulse_soutenance.pdf")
-
-
 if __name__ == "__main__":
     build_note()
-    build_slides()

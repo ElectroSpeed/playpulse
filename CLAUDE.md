@@ -19,7 +19,6 @@ Ce fichier est lu automatiquement par Claude Code. Il donne le contexte nécessa
 | Réponses aux 10 questions du jury, fichier et ligne à montrer, déroulé de la démonstration | `docs/soutenance.md` |
 | Planning prévisionnel (Gantt), déroulé réel, découpage en sessions IA | `docs/planification.md` |
 | Note de cadrage (jalon du 13/11) | `docs/note_de_cadrage.md` et `.pdf` |
-| Diaporama : sources HTML éditables, version HTML et PDF | `docs/diaporama/` (régénérer avec `python scripts/build_docs.py`) |
 | **Support de la soutenance du 4/01** : PowerPoint, texte à dire dans les notes | `docs/diaporama/PlayPulse_presentation.pptx` et `.pdf` |
 | Preuves de la validation complète depuis zéro | `docs/validation/`, `docs/queries_output.md`, `docs/replication_demo_output.txt` |
 
@@ -39,7 +38,7 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/02_churn.ipynb
 python ingest/export_json.py && python -m json.tool output/stats_regions.json
 python -m pytest -q                  # 22 tests (générateur + API)
 python web/app.py                    # bonus : http://127.0.0.1:5000
-python scripts/build_docs.py         # PDF de la note de cadrage et du diaporama
+python scripts/build_docs.py         # PDF de la note de cadrage
 ```
 
 ## État au 27/11/2026
@@ -81,5 +80,5 @@ python scripts/build_docs.py         # PDF de la note de cadrage et du diaporama
 - **Démonstration TTL** : ne pas lancer `run_queries.sh` et `run_queries.py` en même temps ni à moins de 5 s d'intervalle, sinon une ligne avec un TTL de 5 s apparaît encore.
 - **pandas** lit la chaîne « NA » (Amérique du Nord) comme une valeur manquante : `keep_default_na=False`.
 - **Index SAI** : il n'est pas interrogeable juste après sa création (`INDEX_NOT_AVAILABLE`).
-- **PDF** : l'impression headless ne charge pas les polices Google. Le diaporama a des polices de repli Windows (Bahnschrift, Segoe UI).
+- **PDF** : l'impression headless ne charge pas les polices Google : la note de cadrage utilise alors Segoe UI.
 - **Fond de carte** : CartoDB exige désormais une clé d'API, on utilise Esri.
