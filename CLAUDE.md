@@ -7,6 +7,7 @@ Ce fichier est lu automatiquement par Claude Code. Il donne le contexte nécessa
 - **Sujet** : « Projet Python & Cassandra : PlayPulse », M1 Expert IT, La Horde / École de Turing, UC D43.
 - **Contenu** : simuler la télémétrie d'un jeu en ligne, la stocker dans un cluster Cassandra de 2 nœuds, l'analyser (pandas, Folium), puis prédire le churn (scikit-learn) et recommander des actions au studio.
 - **Auteur** : Thomas ESPOSITO (GitHub ElectroSpeed). Projet **individuel** : la consigne a changé, mais le sujet v5 parle encore de binômes. Tout le contenu du dépôt a été produit avec Claude Code, et le README le déclare.
+- **Sujet de décembre** : mêmes exigences que celui de novembre ; seuls le barème du jalon, le calendrier des cours et les annexes A à C ont été retirés.
 - **Échéance** : rendu final et soutenance de 15 minutes le **lundi 4 janvier 2027** (version du sujet téléchargée le 21/12/2026 ; la précédente disait le 4 décembre). Le jalon du 13/11 (note de cadrage) se trouve dans `docs/note_de_cadrage.md` et `.pdf`.
 - **Numérotation** : toujours celle du corps du sujet (§3.1 seed, §3.2 CQL, §3.3 analyse, §3.4 churn, §3.5 bonus). L'annexe A du sujet est décalée d'un cran : ne pas la recopier.
 
@@ -19,7 +20,7 @@ Ce fichier est lu automatiquement par Claude Code. Il donne le contexte nécessa
 | Planning prévisionnel (Gantt), déroulé réel, découpage en sessions IA | `docs/planification.md` |
 | Note de cadrage (jalon du 13/11) | `docs/note_de_cadrage.md` et `.pdf` |
 | Diaporama : sources HTML éditables, version HTML et PDF | `docs/diaporama/` (régénérer avec `python scripts/build_docs.py`) |
-| **Support de la soutenance du 4/01** : PowerPoint, texte à dire dans les notes | `docs/diaporama/PlayPulse_presentation.pptx` |
+| **Support de la soutenance du 4/01** : PowerPoint, texte à dire dans les notes | `docs/diaporama/PlayPulse_presentation.pptx` et `.pdf` |
 | Preuves de la validation complète depuis zéro | `docs/validation/`, `docs/queries_output.md`, `docs/replication_demo_output.txt` |
 
 ## Commandes

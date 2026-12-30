@@ -13,7 +13,7 @@ Il **prédit l'abandon des joueurs** (churn) avec scikit-learn et se termine par
 | §3.2 Cassandra / CQL | [`cql/schema.cql`](cql/schema.cql), [`cql/queries.cql`](cql/queries.cql), [`docker-compose.yml`](docker-compose.yml), [`scripts/cluster.sh`](scripts/cluster.sh) |
 | §3.3 Analyse de données | [`notebooks/01_analyse.ipynb`](notebooks/01_analyse.ipynb), [`ingest/export_json.py`](ingest/export_json.py), [`output/carte_regions.html`](output/carte_regions.html) |
 | §3.4 Machine learning | [`notebooks/02_churn.ipynb`](notebooks/02_churn.ipynb) |
-| Soutenance | [`docs/soutenance.md`](docs/soutenance.md) : réponses aux 10 questions, fichier et ligne à montrer |
+| Soutenance | [`PlayPulse_presentation.pptx`](docs/diaporama/PlayPulse_presentation.pptx) ([PDF](docs/diaporama/PlayPulse_presentation.pdf)), [`docs/soutenance.md`](docs/soutenance.md) : réponses aux 10 questions, fichier et ligne à montrer |
 
 ## Sommaire
 
@@ -87,12 +87,12 @@ playpulse/
 │   └── templates/dashboard.html  tableau de bord Chart.js
 ├── tests/
 │   ├── test_seed.py              13 tests du générateur (reproductibilité et réalisme)
-│   └── test_api.py               6 tests de l'API (ignorés si le cluster est arrêté)
+│   └── test_api.py               9 tests de l'API (ignorés si le cluster est arrêté)
 └── docs/
     ├── soutenance.md             réponses aux 10 questions du jury, plan de la démonstration
     ├── planification.md          planning prévisionnel (Gantt), déroulé réel, découpage en sessions IA
     ├── note_de_cadrage.md / .pdf jalon du 13/11 (2 pages)
-    ├── diaporama/                diaporama : PlayPulse_soutenance.pdf / .html et sources éditables
+    ├── diaporama/                support du 4 janvier : PlayPulse_presentation.pptx et .pdf ; version HTML de novembre : PlayPulse_soutenance
     ├── queries_output.md         sortie commentée de queries.cql
     ├── queries_output.txt        sortie brute de cqlsh
     ├── replication_demo_output.txt
@@ -446,7 +446,7 @@ Déclaration demandée par le sujet (§4) : les outils, leurs usages, et ce qui 
 - la liste des joueurs à risque, qui était incomplète, et le choix du jour et de la région, qui manquait sur cette page ;
 - des problèmes d'espacement et d'alignement, et une refonte de décembre que j'ai refusée pour garder la structure d'origine (commit `7bf591e`) ;
 - le 30/12, une passe UX : j'ai choisi des comptes TikTok de design (UX Dose, UX Snacks, David Mraz, SETTIGATION) et l'IA en a appliqué les conseils utiles : six tailles de texte au lieu de seize, moins de cadres et de répétitions, recherche d'un joueur par pseudo, navigation avec libellés sur mobile ;
-- le même jour, un nouvel habillage : j'ai demandé de reprendre la construction d'ArcaRent, une autre de mes applications (fond blanc, blocs à filet fin avec un bandeau d'en-tête, chiffres dans un seul bloc). L'IA a lu son code et l'a appliquée au tableau de bord et à la carte.
+- le même jour, un nouvel habillage : j'ai demandé de reprendre la construction d'ArcaRent, une autre de mes applications (fond blanc, blocs à filet fin avec un bandeau d'en-tête, chiffres dans un seul bloc). L'IA a lu son code et l'a appliquée au tableau de bord, à la carte et au diaporama.
 
 **Ce qui a été vérifié par des exécutions**, lancées par l'IA et rejouables : 22 tests automatiques, deux validations complètes depuis zéro ([`docs/validation/`](docs/validation/)), et la comparaison des scores de l'API avec ceux du notebook.
 

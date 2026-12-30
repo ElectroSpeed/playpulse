@@ -3,7 +3,7 @@
 Durée : 15 min, soit 8 à 10 min de présentation puis 5 à 7 min de démonstration.
 Ce document contient :
 1. le déroulé de la démonstration ;
-2. une réponse à chacune des 10 questions de l'annexe C.3, avec **le fichier et la ligne à montrer** ;
+2. une réponse à chacune des 10 questions de l'annexe C.3 (présente dans la première version du sujet, retirée de celle de décembre), avec **le fichier et la ligne à montrer** ;
 3. une explication courte de chaque fichier ;
 4. les autres questions probables.
 
