@@ -439,12 +439,14 @@ Déclaration demandée par le sujet (§4) : les outils, leurs usages, et ce qui 
 - J'ai testé le tableau de bord, la carte et le diaporama à l'écran, fin novembre et en décembre, puis demandé les corrections.
 - J'ai fait relire le notebook de churn d'après un de mes oraux sur un autre projet (Nitro Barons).
 
-**Ce que j'ai vérifié, et ce qui a été modifié à ma demande.** Je n'ai pas réécrit de code à la main (état au 28/12/2026) : l'IA a appliqué les corrections. Mes tests ont porté sur l'interface et ont fait corriger :
+**Ce que j'ai vérifié, et ce qui a été modifié à ma demande.** Je n'ai pas réécrit de code à la main (état au 30/12/2026) : l'IA a appliqué les corrections. Mes tests ont porté sur l'interface et ont fait corriger :
 - des info-bulles qui cachaient les données des graphiques, remplacées par un bandeau de lecture ;
 - l'absence de vert et de rouge pour distinguer une amélioration d'une dégradation ;
 - la carte, qui se dézoomait jusqu'à laisser du vide ;
 - la liste des joueurs à risque, qui était incomplète, et le choix du jour et de la région, qui manquait sur cette page ;
-- des problèmes d'espacement et d'alignement, et une refonte de décembre que j'ai refusée pour garder la structure d'origine (commit `7bf591e`).
+- des problèmes d'espacement et d'alignement, et une refonte de décembre que j'ai refusée pour garder la structure d'origine (commit `7bf591e`) ;
+- le 30/12, une passe UX : j'ai choisi des comptes TikTok de design (UX Dose, UX Snacks, David Mraz, SETTIGATION) et l'IA en a appliqué les conseils utiles : six tailles de texte au lieu de seize, moins de cadres et de répétitions, recherche d'un joueur par pseudo, navigation avec libellés sur mobile ;
+- le même jour, un nouvel habillage : j'ai demandé de reprendre la construction d'ArcaRent, une autre de mes applications (fond blanc, blocs à filet fin avec un bandeau d'en-tête, chiffres dans un seul bloc). L'IA a lu son code et l'a appliquée au tableau de bord et à la carte.
 
 **Ce qui a été vérifié par des exécutions**, lancées par l'IA et rejouables : 22 tests automatiques, deux validations complètes depuis zéro ([`docs/validation/`](docs/validation/)), et la comparaison des scores de l'API avec ceux du notebook.
 

@@ -17,7 +17,7 @@
             <meta name="viewport" content="width=device-width,
                 initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
             <style>
-                #map_c9a46f666255d2ef8db1c484d309814c {
+                #map_dbf082730e027ab2e184da261a3f86a4 {
                     position: relative;
                     width: 100.0vw;
                     height: 100.0vh;
@@ -261,99 +261,105 @@
     
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  html, body { background: #0B0F17; }
-  .leaflet-container { background: #0B0F17; font-family: Inter, system-ui, 'Segoe UI', sans-serif; }
-  .pp-card { position: fixed; z-index: 9999; background: rgba(17, 23, 35, .92); color: #ECEEF2; border: 1px solid #2F3950;
-             border-radius: 8px; box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+  html, body { background: #F8FAFA; }
+  /* couleur de la mer, visible pendant le chargement du fond */
+  /* images du fond agrandies d'un pixel : aucun joint blanc entre elles aux zooms intermediaires */
+  .leaflet-container img.leaflet-tile { width: 257px !important; height: 257px !important; mix-blend-mode: normal; }
+  .leaflet-container { background: #D0D6D6; font-family: Inter, system-ui, 'Segoe UI', sans-serif; }
+  .pp-card { position: fixed; z-index: 9999; background: #FFFFFF; color: #0C2837; border: 1px solid #E1E7E8;
+             border-radius: 8px; box-shadow: 0 1px 2px rgba(12, 40, 55, .06);
              font: 13px/1.45 Inter, system-ui, 'Segoe UI', sans-serif; }
   .pp-title { top: 16px; left: 63px; padding: 16px; width: 340px; box-sizing: border-box; }
   .pp-title h3 { margin: 4px 0 2px; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
-  .pp-title p { margin: 0; color: #A3ABBC; font-size: 12px; }
+  .pp-title p { margin: 0; color: #3F5562; font-size: 12px; }
   .pp-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-  .pp-kpis div { border: 1px solid #2F3950; border-radius: 6px; padding: 7px 9px; background: rgba(255, 255, 255, .02); }
+  .pp-kpis div { border: 1px solid #E1E7E8; border-radius: 6px; padding: 7px 9px; }
   .pp-kpis b { display: block; font-size: 16px; font-weight: 600; }
-  .pp-kpis small { color: #8790A5; font-size: 11px; }
-  .pp-eyebrow { font-size: 13px; font-weight: 600; color: #5CC8C2; }
+  .pp-kpis small { color: #62747F; font-size: 11px; }
+  .pp-eyebrow { font-size: 14px; font-weight: 700; color: #0C2837; }
   .pp-summary { top: 16px; right: 16px; padding: 16px; width: 290px; box-sizing: border-box; }
   .pp-row { display: grid; grid-template-columns: 40px 1fr 36px 58px; gap: 8px; align-items: center; font-size: 12px; padding: 5px 0;
-            border-top: 1px solid rgba(255, 255, 255, .06); color: #A3ABBC; }
-  .pp-row b { color: #ECEEF2; font-weight: 600; }
+            border-top: 1px solid #ECF0F0; color: #3F5562; }
+  .pp-row b { color: #0C2837; font-weight: 600; }
   .pp-row span:nth-child(3), .pp-row span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
-  .pp-head { display: grid; grid-template-columns: 40px 1fr 36px 58px; gap: 8px; font-size: 11px; color: #8790A5; margin: 10px 0 2px; }
+  .pp-head { display: grid; grid-template-columns: 40px 1fr 36px 58px; gap: 8px; font-size: 11px; color: #62747F; margin: 10px 0 2px; }
   .pp-head span:nth-child(3), .pp-head span:last-child { text-align: right; }
-  .pp-track { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .07); overflow: hidden; }
-  .pp-track i { display: block; height: 100%; background: #5CC8C2; border-radius: 3px; }
+  .pp-track { height: 6px; border-radius: 3px; background: #ECF0F0; overflow: hidden; }
+  .pp-track i { display: block; height: 100%; background: #14847E; border-radius: 3px; }
   .pp-legend { bottom: 65px; left: 16px; padding: 16px; width: 232px; box-sizing: border-box; font-size: 12px; }
   .pp-legend .pp-eyebrow { margin-bottom: 8px; }
-  .pp-grad { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #34D399, #E0B84C, #F87171); }
-  .pp-ticks { display: flex; justify-content: space-between; color: #8790A5; margin: 4px 0 14px; font-size: 11px; }
+  .pp-grad { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #2F9E6E, #E9A820, #D43A4C); }
+  .pp-ticks { display: flex; justify-content: space-between; color: #62747F; margin: 4px 0 14px; font-size: 11px; }
   .pp-sizes { display: flex; align-items: flex-end; gap: 16px; }
-  .pp-size { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #8790A5; font-size: 11px; }
-  .pp-size span { display: block; border-radius: 50%; background: rgba(236, 238, 242, .08); border: 1px solid #A3ABBC; }
+  .pp-size { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #62747F; font-size: 11px; }
+  .pp-size span { display: block; border-radius: 50%; background: #ECF0F0; border: 1px solid #62747F; }
   .pp-row .pp-delta { font-weight: 600; }
-  .pp-label { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; background: rgba(17, 23, 35, .9); color: #ECEEF2;
-              border: 1px solid #2F3950; padding: 4px 10px; border-radius: 6px; font: 12px Inter, system-ui, sans-serif;
+  .pp-label { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; background: #FFFFFF; color: #0C2837;
+              border: 1px solid #E1E7E8; padding: 4px 10px; border-radius: 6px; font: 12px Inter, system-ui, sans-serif;
               transform: translate(-50%, -50%); }
   .pp-label b { font-weight: 600; }
-  .pp-label span + span { color: #A3ABBC; }
+  .pp-label span + span { color: #3F5562; }
   .pp-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
   .pp-label .pp-dot { margin-right: 0; }
-  .leaflet-tooltip { background: #1B2333; color: #ECEEF2; border: 1px solid #2F3950; border-radius: 6px; padding: 6px 10px;
+  .leaflet-tooltip { background: #0C2837; color: #fff; border: 0; border-radius: 6px; padding: 6px 10px;
                      font: 12px Inter, system-ui, sans-serif; box-shadow: none; }
-  .leaflet-tooltip-left:before { border-left-color: #2F3950; } .leaflet-tooltip-right:before { border-right-color: #2F3950; }
-  .leaflet-tooltip-top:before { border-top-color: #2F3950; } .leaflet-tooltip-bottom:before { border-bottom-color: #2F3950; }
-  .leaflet-popup-content-wrapper { background: #111723; color: #ECEEF2; border: 1px solid #2F3950; border-radius: 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, .3); }
+  .leaflet-tooltip-left:before { border-left-color: #0C2837; } .leaflet-tooltip-right:before { border-right-color: #0C2837; }
+  .leaflet-tooltip-top:before { border-top-color: #0C2837; } .leaflet-tooltip-bottom:before { border-bottom-color: #0C2837; }
+  .leaflet-popup-content-wrapper { background: #FFFFFF; color: #0C2837; border: 1px solid #E1E7E8; border-radius: 8px; box-shadow: 0 10px 30px rgba(12, 40, 55, .16); }
   .leaflet-popup-content { margin: 14px 16px; width: 250px !important; }
-  .leaflet-popup-tip { background: #111723; border: 1px solid #2F3950; }
-  .leaflet-container a.leaflet-popup-close-button { color: #8790A5; top: 6px; right: 6px; }
+  .leaflet-popup-tip { background: #FFFFFF; border: 1px solid #E1E7E8; }
+  .leaflet-container a.leaflet-popup-close-button { color: #62747F; top: 6px; right: 6px; }
   .pp-pop h4 { margin: 4px 0 10px; font: 600 17px Inter, system-ui, sans-serif; letter-spacing: -0.01em; }
-  .pp-pop h4 span { font-size: 11px; color: #8790A5; font-weight: 600; margin-left: 4px; }
+  .pp-pop h4 span { font-size: 11px; color: #62747F; font-weight: 600; margin-left: 4px; }
   .pp-big { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-  .pp-big div { border: 1px solid #2F3950; border-radius: 6px; padding: 7px 9px; }
+  .pp-big div { border: 1px solid #E1E7E8; border-radius: 6px; padding: 7px 9px; }
   .pp-big b { display: block; font-size: 18px; font-weight: 600; }
-  .pp-big small { color: #8790A5; font-size: 11px; }
+  .pp-big small { color: #62747F; font-size: 11px; }
   .pp-pop table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  .pp-pop td { padding: 4px 0; border-top: 1px solid rgba(255, 255, 255, .06); color: #A3ABBC; }
-  .pp-pop td + td { text-align: right; color: #ECEEF2; font-weight: 500; font-variant-numeric: tabular-nums; }
-  .pp-stack { display: flex; height: 6px; border-radius: 3px; overflow: hidden; margin: 6px 0 4px; background: rgba(255, 255, 255, .07); }
+  .pp-pop td { padding: 4px 0; border-top: 1px solid #ECF0F0; color: #3F5562; }
+  .pp-pop td + td { text-align: right; color: #0C2837; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .pp-stack { display: flex; height: 6px; border-radius: 3px; overflow: hidden; margin: 6px 0 4px; background: #ECF0F0; }
   .pp-stack i { display: block; height: 100%; }
-  .pp-small { font-size: 11px; color: #8790A5; }
-  .leaflet-bar, .leaflet-control-layers { border: 1px solid #2F3950 !important; border-radius: 6px !important; overflow: hidden;
-                                           box-shadow: none !important; background: #111723 !important; color: #ECEEF2; }
-  .leaflet-bar a { background: #111723; color: #ECEEF2; border-bottom-color: #2F3950; }
+  .pp-small { font-size: 11px; color: #62747F; }
+  .leaflet-bar, .leaflet-control-layers { border: 1px solid #E1E7E8 !important; border-radius: 6px !important; overflow: hidden;
+                                           box-shadow: none !important; background: #FFFFFF !important; color: #0C2837; }
+  .leaflet-bar a { background: #FFFFFF; color: #0C2837; border-bottom-color: #E1E7E8; }
   .leaflet-top.leaflet-left .leaflet-control { margin: 16px 0 0 16px; }
-  .leaflet-bar a:hover { background: #1B2333; }
-  .leaflet-bar a.leaflet-disabled { background: #111723; color: #8790A5; opacity: .6; }
-  /* le gris neutre du fond Esri est teinte en bleu nuit, comme le tableau de bord */
-  .leaflet-tile-pane { filter: sepia(1) hue-rotate(185deg) saturate(1.1) brightness(.82); }
+  .leaflet-bar a:hover { background: #ECF0F0; }
+  .leaflet-bar a.leaflet-disabled { background: #FFFFFF; color: #62747F; opacity: .6; }
+  /* le gris du fond Esri est a peine teinte, comme les bandeaux du tableau de bord */
+  .leaflet-tile-pane { filter: sepia(.12) hue-rotate(150deg); }
   /* colonne de gauche : couches, legende, echelle (16 px d'ecart), sans rien cacher des pays */
   .leaflet-control-layers { position: fixed; left: 16px; bottom: 298px; margin: 0 !important; padding: 16px !important; width: 232px;
                              box-sizing: border-box; font: 12px Inter, system-ui, sans-serif; }
-  .leaflet-control-layers-list::before { content: "Couches"; display: block; font-size: 13px; font-weight: 600; color: #5CC8C2; margin-bottom: 6px; }
-  .leaflet-control-layers label { display: flex; align-items: center; gap: 8px; color: #A3ABBC; margin: 4px 0; cursor: pointer; }
-  .leaflet-control-layers label:hover { color: #ECEEF2; }
+  .leaflet-control-layers-list::before { content: "Couches"; display: block; font-size: 14px; font-weight: 700; color: #0C2837; margin-bottom: 6px; }
+  .leaflet-control-layers label { display: flex; align-items: center; gap: 8px; color: #3F5562; margin: 4px 0; cursor: pointer; }
+  .leaflet-control-layers label:hover { color: #0C2837; }
   .leaflet-control-layers label span { display: flex; align-items: center; gap: 8px; }
   .leaflet-control-layers-selector { appearance: none; -webkit-appearance: none; width: 26px; height: 15px; margin: 0 !important; top: 0 !important;
-                                      border-radius: 999px; background: #2F3950; position: relative; cursor: pointer; transition: background .15s; flex: none; }
+                                      border-radius: 999px; background: #CBD3D6; position: relative; cursor: pointer; transition: background .15s; flex: none; }
   .leaflet-control-layers-selector::after { content: ""; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%;
-                                             background: #ECEEF2; transition: transform .15s; }
-  .leaflet-control-layers-selector:checked { background: #14948E; }
+                                             background: #fff; transition: transform .15s; }
+  .leaflet-control-layers-selector:checked { background: #14847E; }
   .leaflet-control-layers-selector:checked::after { transform: translateX(11px); }
   .leaflet-control-layers-separator { display: none; }
-  .leaflet-control-scale { margin: 0 0 16px 16px !important; padding: 8px 12px; background: rgba(17, 23, 35, .92);
-                            border: 1px solid #2F3950; border-radius: 6px; }
-  .leaflet-control-scale-line { background: transparent; color: #A3ABBC; border: 1px solid #8790A5 !important; border-top: 0 !important;
+  .leaflet-control-scale { margin: 0 0 16px 16px !important; padding: 8px 12px; background: #FFFFFF;
+                            border: 1px solid #E1E7E8; border-radius: 6px; }
+  .leaflet-control-scale-line { background: transparent; color: #3F5562; border: 1px solid #62747F !important; border-top: 0 !important;
                                  font: 500 11px Inter, system-ui, sans-serif; text-shadow: none; padding: 0 4px 1px; line-height: 1.3;
                                  text-align: center; box-sizing: content-box; }
   .leaflet-control-scale-line:not(:first-child) { display: none; }
-  .leaflet-control-attribution { background: transparent !important; color: #8790A5; font: 10px Inter, system-ui, sans-serif; padding: 0 8px 4px !important; }
+  .leaflet-control-attribution { background: transparent !important; color: #62747F; font: 10px Inter, system-ui, sans-serif; padding: 0 8px 4px !important; }
   .leaflet-attribution-flag { display: none !important; }
-  .leaflet-control-attribution a { color: #A3ABBC; }
+  .leaflet-control-attribution a { color: #3F5562; }
+  /* dans le tableau de bord, la page porte deja le titre de la carte */
+  .pp-embed .pp-title .pp-eyebrow, .pp-embed .pp-title h3 { display: none; } .pp-embed .pp-kpis { margin-top: 8px; }
   .pp-title, .pp-summary { transition: opacity .15s; }
   body.pp-focus .pp-title, body.pp-focus .pp-summary { opacity: 0; pointer-events: none; }
-  @media (max-width: 760px) { .pp-summary, .pp-legend { display: none; } .pp-title { left: 63px; right: 16px; width: auto; }
-                               .leaflet-control-layers { bottom: 65px; } }
+  @media (max-width: 1000px) { .pp-legend { display: none; } .leaflet-control-layers { bottom: 65px; } }
+  @media (max-width: 760px) { .pp-summary { display: none; } .pp-title { left: 63px; right: 16px; width: auto; } }
 </style>
+<script>if (window.self !== window.top) document.documentElement.classList.add("pp-embed");</script>
 <div class="pp-card pp-title">
   <div class="pp-eyebrow">Carte des régions</div>
   <h3>Joueurs actifs et latence par pays</h3>
@@ -367,7 +373,7 @@
 <div class="pp-card pp-summary">
   <div class="pp-eyebrow">Synthèse par région</div>
   <div class="pp-head"><span>Région</span><span>Joueurs actifs</span><span></span><span>Latence</span></div>
-  <div class="pp-row"><b>EU</b><span class="pp-track"><i style="width:83%"></i></span><span>83 %</span><span><span class="pp-dot" style="background:#50cf8cff"></span>48 ms</span></div><div class="pp-row"><b>NA</b><span class="pp-track"><i style="width:78%"></i></span><span>78 %</span><span><span class="pp-dot" style="background:#80c777ff"></span>62 ms</span></div><div class="pp-row"><b>ASIA</b><span class="pp-track"><i style="width:71%"></i></span><span>71 %</span><span><span class="pp-dot" style="background:#d4ba51ff"></span>87 ms</span></div><div class="pp-row"><b>SA</b><span class="pp-track"><i style="width:71%"></i></span><span>71 %</span><span><span class="pp-dot" style="background:#e99e5aff"></span>109 ms</span></div><div class="pp-row"><b>OCE</b><span class="pp-track"><i style="width:62%"></i></span><span>62 %</span><span><span class="pp-dot" style="background:#f47e6aff"></span>131 ms</span></div>
+  <div class="pp-row"><b>EU</b><span class="pp-track"><i style="width:83%"></i></span><span>83 %</span><span><span class="pp-dot" style="background:#4ea061ff"></span>48 ms</span></div><div class="pp-row"><b>NA</b><span class="pp-track"><i style="width:78%"></i></span><span>78 %</span><span><span class="pp-dot" style="background:#82a34bff"></span>62 ms</span></div><div class="pp-row"><b>ASIA</b><span class="pp-track"><i style="width:71%"></i></span><span>71 %</span><span><span class="pp-dot" style="background:#dda725ff"></span>87 ms</span></div><div class="pp-row"><b>SA</b><span class="pp-track"><i style="width:71%"></i></span><span>71 %</span><span><span class="pp-dot" style="background:#e27f30ff"></span>109 ms</span></div><div class="pp-row"><b>OCE</b><span class="pp-track"><i style="width:62%"></i></span><span>62 %</span><span><span class="pp-dot" style="background:#d84e44ff"></span>131 ms</span></div>
 </div>
 <div class="pp-card pp-legend">
   <div class="pp-eyebrow">Latence moyenne</div>
@@ -377,16 +383,16 @@
   <div class="pp-sizes"><div class="pp-size"><span style="width:27px;height:27px"></span>10</div><div class="pp-size"><span style="width:46px;height:46px"></span>40</div><div class="pp-size"><span style="width:68px;height:68px"></span>100</div></div>
 </div>
     
-            <div class="folium-map" id="map_c9a46f666255d2ef8db1c484d309814c" ></div>
+            <div class="folium-map" id="map_dbf082730e027ab2e184da261a3f86a4" ></div>
         
 </body>
 <script>
     
-    window.addEventListener("load", () => { const map = map_c9a46f666255d2ef8db1c484d309814c; const world = L.latLngBounds([[-85, -540], [85, 540]]); map.options.zoomSnap = 0.05; map.options.zoomDelta = 0.5; map.options.maxBoundsViscosity = 1; map.setMaxBounds(world); const fit = () => { const s = map.getSize(); const z = Math.ceil(Math.log2(Math.max(s.x, s.y) / 256) * 20) / 20; if (map.getZoom() < z) map.setZoom(z, { animate: false }); map.setMinZoom(z); }; fit(); map.setView([20, 5], map.getMinZoom(), { animate: false }); map.on("resize", fit); });
-    window.addEventListener("load", () => { map_c9a46f666255d2ef8db1c484d309814c.on("popupopen", () => document.body.classList.add("pp-focus")); map_c9a46f666255d2ef8db1c484d309814c.on("popupclose", () => document.body.classList.remove("pp-focus")); });
+    window.addEventListener("load", () => { const map = map_dbf082730e027ab2e184da261a3f86a4; const world = L.latLngBounds([[-85, -540], [85, 540]]); map.options.zoomSnap = 0.05; map.options.zoomDelta = 0.5; map.options.maxBoundsViscosity = 1; map.setMaxBounds(world); const fit = () => { const s = map.getSize(); const z = Math.ceil(Math.log2(Math.max(s.x, s.y) / 256) * 20) / 20; if (map.getZoom() < z) map.setZoom(z, { animate: false }); map.setMinZoom(z); }; fit(); map.setView([20, 8], map.getMinZoom(), { animate: false }); map.on("resize", fit); });
+    window.addEventListener("load", () => { map_dbf082730e027ab2e184da261a3f86a4.on("popupopen", () => document.body.classList.add("pp-focus")); map_dbf082730e027ab2e184da261a3f86a4.on("popupclose", () => document.body.classList.remove("pp-focus")); });
     
-            var map_c9a46f666255d2ef8db1c484d309814c = L.map(
-                "map_c9a46f666255d2ef8db1c484d309814c",
+            var map_dbf082730e027ab2e184da261a3f86a4 = L.map(
+                "map_dbf082730e027ab2e184da261a3f86a4",
                 {
                     center: [15.0, 25.0],
                     crs: L.CRS.EPSG3857,
@@ -399,14 +405,14 @@
 
                 }
             );
-            L.control.scale().addTo(map_c9a46f666255d2ef8db1c484d309814c);
+            L.control.scale().addTo(map_dbf082730e027ab2e184da261a3f86a4);
 
             
 
         
     
-            var tile_layer_2fb9266ef8bd27f657b8ca0db588af7c = L.tileLayer(
-                "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+            var tile_layer_13a28151282af1723584106ccf212662 = L.tileLayer(
+                "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
                 {
   "minZoom": 0,
   "maxZoom": 18,
@@ -422,39 +428,39 @@
             );
         
     
-            tile_layer_2fb9266ef8bd27f657b8ca0db588af7c.addTo(map_c9a46f666255d2ef8db1c484d309814c);
+            tile_layer_13a28151282af1723584106ccf212662.addTo(map_dbf082730e027ab2e184da261a3f86a4);
         
     
-            var feature_group_9376504faf4f017a94c22528b7ec578a = L.featureGroup(
+            var feature_group_c811dbeed231dff9da96118eba1ad271 = L.featureGroup(
                 {
 }
             );
         
     
-            var circle_marker_2f1123ce14c3579b0a71a444cb8f903f = L.circleMarker(
+            var circle_marker_8f62fc40285fcd7d5e6fc908479f23c6 = L.circleMarker(
                 [39.8, -98.6],
-                {"bubblingMouseEvents": true, "color": "#85c775ff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#85c775ff", "fillOpacity": 0.55, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 0.9, "radius": 25.0, "stroke": true, "weight": 1.5}
-            ).addTo(feature_group_9376504faf4f017a94c22528b7ec578a);
+                {"bubblingMouseEvents": true, "color": "#87a349ff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#87a349ff", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1, "radius": 25.0, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_c811dbeed231dff9da96118eba1ad271);
         
     
-        var popup_24c6f2c63676385f1abaaafe562b656e = L.popup({
+        var popup_078262006808dfa2ebaa79368b0596be = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_4f72738d967863f72a9b3d080a6dc20a = $(`<div id="html_4f72738d967863f72a9b3d080a6dc20a" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Amérique du Nord · NA</div><h4>États-Unis <span>US</span></h4><div class="pp-big"><div><b>49</b><small>actifs sur 7 j</small></div><div><b style="color:#85c775ff">64 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>63</td></tr><tr><td>Part encore active</td><td>78 %</td></tr><tr><td>Latence p95</td><td>94 ms</td></tr><tr><td>Parties jouées</td><td>2507</td></tr><tr><td>Crashs par partie</td><td>1.8 %</td></tr><tr><td>Chiffre d'affaires</td><td>261.53 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:44%;background:#5CC8C2"></i><i style="width:27%;background:#8FA8FF"></i><i style="width:29%;background:#C9A0FF"></i></div><div class="pp-small">PC 28 · console 17 · mobile 18</div></div></div>`)[0];
-                popup_24c6f2c63676385f1abaaafe562b656e.setContent(html_4f72738d967863f72a9b3d080a6dc20a);
+                var html_c4d379123d8f4c1d27a864ff6a4214e1 = $(`<div id="html_c4d379123d8f4c1d27a864ff6a4214e1" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Amérique du Nord · NA</div><h4>États-Unis <span>US</span></h4><div class="pp-big"><div><b>49</b><small>actifs sur 7 j</small></div><div><b><span class="pp-dot" style="background:#87a349ff"></span>64 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>63</td></tr><tr><td>Part encore active</td><td>78 %</td></tr><tr><td>Latence p95</td><td>94 ms</td></tr><tr><td>Parties jouées</td><td>2507</td></tr><tr><td>Crashs par partie</td><td>1.8 %</td></tr><tr><td>Chiffre d'affaires</td><td>261.53 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:44%;background:#14847E"></i><i style="width:27%;background:#5B8AB8"></i><i style="width:29%;background:#EDB53C"></i></div><div class="pp-small">PC 28 · console 17 · mobile 18</div></div></div>`)[0];
+                popup_078262006808dfa2ebaa79368b0596be.setContent(html_c4d379123d8f4c1d27a864ff6a4214e1);
             
         
 
-        circle_marker_2f1123ce14c3579b0a71a444cb8f903f.bindPopup(popup_24c6f2c63676385f1abaaafe562b656e)
+        circle_marker_8f62fc40285fcd7d5e6fc908479f23c6.bindPopup(popup_078262006808dfa2ebaa79368b0596be)
         ;
 
         
     
     
-            circle_marker_2f1123ce14c3579b0a71a444cb8f903f.bindTooltip(
+            circle_marker_8f62fc40285fcd7d5e6fc908479f23c6.bindTooltip(
                 `<div>
                      <b>États-Unis</b> · 49 actifs · 64 ms
                  </div>`,
@@ -464,30 +470,30 @@
             );
         
     
-            var circle_marker_6c52ed7ad479b7904142c383c46ebac8 = L.circleMarker(
+            var circle_marker_105d87cf551fc186635c16d842998970 = L.circleMarker(
                 [46.6, 2.4],
-                {"bubblingMouseEvents": true, "color": "#4dcf8eff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#4dcf8eff", "fillOpacity": 0.55, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 0.9, "radius": 22.0, "stroke": true, "weight": 1.5}
-            ).addTo(feature_group_9376504faf4f017a94c22528b7ec578a);
+                {"bubblingMouseEvents": true, "color": "#4aa063ff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#4aa063ff", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1, "radius": 22.0, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_c811dbeed231dff9da96118eba1ad271);
         
     
-        var popup_6cdd9c148a33f949165ea254d343c476 = L.popup({
+        var popup_65e48c6a30ca94eb30b2d581183df9e2 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_334ecb4a293ebb34b4a47010553eeba3 = $(`<div id="html_334ecb4a293ebb34b4a47010553eeba3" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Europe · EU</div><h4>France <span>FR</span></h4><div class="pp-big"><div><b>36</b><small>actifs sur 7 j</small></div><div><b style="color:#4dcf8eff">47 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>46</td></tr><tr><td>Part encore active</td><td>78 %</td></tr><tr><td>Latence p95</td><td>74 ms</td></tr><tr><td>Parties jouées</td><td>1976</td></tr><tr><td>Crashs par partie</td><td>1.8 %</td></tr><tr><td>Chiffre d'affaires</td><td>245.56 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:43%;background:#5CC8C2"></i><i style="width:30%;background:#8FA8FF"></i><i style="width:26%;background:#C9A0FF"></i></div><div class="pp-small">PC 20 · console 14 · mobile 12</div></div></div>`)[0];
-                popup_6cdd9c148a33f949165ea254d343c476.setContent(html_334ecb4a293ebb34b4a47010553eeba3);
+                var html_172af696103a24d76ad75dedfd151e1e = $(`<div id="html_172af696103a24d76ad75dedfd151e1e" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Europe · EU</div><h4>France <span>FR</span></h4><div class="pp-big"><div><b>36</b><small>actifs sur 7 j</small></div><div><b><span class="pp-dot" style="background:#4aa063ff"></span>47 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>46</td></tr><tr><td>Part encore active</td><td>78 %</td></tr><tr><td>Latence p95</td><td>74 ms</td></tr><tr><td>Parties jouées</td><td>1976</td></tr><tr><td>Crashs par partie</td><td>1.8 %</td></tr><tr><td>Chiffre d'affaires</td><td>245.56 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:43%;background:#14847E"></i><i style="width:30%;background:#5B8AB8"></i><i style="width:26%;background:#EDB53C"></i></div><div class="pp-small">PC 20 · console 14 · mobile 12</div></div></div>`)[0];
+                popup_65e48c6a30ca94eb30b2d581183df9e2.setContent(html_172af696103a24d76ad75dedfd151e1e);
             
         
 
-        circle_marker_6c52ed7ad479b7904142c383c46ebac8.bindPopup(popup_6cdd9c148a33f949165ea254d343c476)
+        circle_marker_105d87cf551fc186635c16d842998970.bindPopup(popup_65e48c6a30ca94eb30b2d581183df9e2)
         ;
 
         
     
     
-            circle_marker_6c52ed7ad479b7904142c383c46ebac8.bindTooltip(
+            circle_marker_105d87cf551fc186635c16d842998970.bindTooltip(
                 `<div>
                      <b>France</b> · 36 actifs · 47 ms
                  </div>`,
@@ -497,30 +503,30 @@
             );
         
     
-            var circle_marker_f49d99736a81ea4df3d003246d69921b = L.circleMarker(
+            var circle_marker_ef7d6adba3a271c9920fd4eb2c904ebb = L.circleMarker(
                 [51.1, 10.4],
-                {"bubblingMouseEvents": true, "color": "#56ce8aff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#56ce8aff", "fillOpacity": 0.55, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 0.9, "radius": 20.703293088490064, "stroke": true, "weight": 1.5}
-            ).addTo(feature_group_9376504faf4f017a94c22528b7ec578a);
+                {"bubblingMouseEvents": true, "color": "#53a05fff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#53a05fff", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1, "radius": 20.703293088490064, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_c811dbeed231dff9da96118eba1ad271);
         
     
-        var popup_6f136a081dd5fa3c680d8bae5eb431bf = L.popup({
+        var popup_3f24e8d13d3c3463595d5f9e330736cb = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_4a46d4b58eab595116646ba4b12d6d44 = $(`<div id="html_4a46d4b58eab595116646ba4b12d6d44" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Europe · EU</div><h4>Allemagne <span>DE</span></h4><div class="pp-big"><div><b>31</b><small>actifs sur 7 j</small></div><div><b style="color:#56ce8aff">50 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>35</td></tr><tr><td>Part encore active</td><td>89 %</td></tr><tr><td>Latence p95</td><td>76 ms</td></tr><tr><td>Parties jouées</td><td>1592</td></tr><tr><td>Crashs par partie</td><td>2.5 %</td></tr><tr><td>Chiffre d'affaires</td><td>111.73 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:46%;background:#5CC8C2"></i><i style="width:14%;background:#8FA8FF"></i><i style="width:40%;background:#C9A0FF"></i></div><div class="pp-small">PC 16 · console 5 · mobile 14</div></div></div>`)[0];
-                popup_6f136a081dd5fa3c680d8bae5eb431bf.setContent(html_4a46d4b58eab595116646ba4b12d6d44);
+                var html_5516633faf4aaf2a8be1135638ece0d9 = $(`<div id="html_5516633faf4aaf2a8be1135638ece0d9" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Europe · EU</div><h4>Allemagne <span>DE</span></h4><div class="pp-big"><div><b>31</b><small>actifs sur 7 j</small></div><div><b><span class="pp-dot" style="background:#53a05fff"></span>50 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>35</td></tr><tr><td>Part encore active</td><td>89 %</td></tr><tr><td>Latence p95</td><td>76 ms</td></tr><tr><td>Parties jouées</td><td>1592</td></tr><tr><td>Crashs par partie</td><td>2.5 %</td></tr><tr><td>Chiffre d'affaires</td><td>111.73 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:46%;background:#14847E"></i><i style="width:14%;background:#5B8AB8"></i><i style="width:40%;background:#EDB53C"></i></div><div class="pp-small">PC 16 · console 5 · mobile 14</div></div></div>`)[0];
+                popup_3f24e8d13d3c3463595d5f9e330736cb.setContent(html_5516633faf4aaf2a8be1135638ece0d9);
             
         
 
-        circle_marker_f49d99736a81ea4df3d003246d69921b.bindPopup(popup_6f136a081dd5fa3c680d8bae5eb431bf)
+        circle_marker_ef7d6adba3a271c9920fd4eb2c904ebb.bindPopup(popup_3f24e8d13d3c3463595d5f9e330736cb)
         ;
 
         
     
     
-            circle_marker_f49d99736a81ea4df3d003246d69921b.bindTooltip(
+            circle_marker_ef7d6adba3a271c9920fd4eb2c904ebb.bindTooltip(
                 `<div>
                      <b>Allemagne</b> · 31 actifs · 50 ms
                  </div>`,
@@ -530,30 +536,30 @@
             );
         
     
-            var circle_marker_b5ac545c2e05e9d34977e36906546e56 = L.circleMarker(
+            var circle_marker_8bb0c3d1c95f31996310468b3db96c50 = L.circleMarker(
                 [54.0, -2.0],
-                {"bubblingMouseEvents": true, "color": "#42d193ff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#42d193ff", "fillOpacity": 0.55, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 0.9, "radius": 15.618950038622252, "stroke": true, "weight": 1.5}
-            ).addTo(feature_group_9376504faf4f017a94c22528b7ec578a);
+                {"bubblingMouseEvents": true, "color": "#3e9f67ff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#3e9f67ff", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1, "radius": 15.618950038622252, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_c811dbeed231dff9da96118eba1ad271);
         
     
-        var popup_8cff8b0eaaf746b752f817ae7a95ad66 = L.popup({
+        var popup_9bb0cbd4f5731e7c5e600ac79c3e0f4c = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_79bdbb93bca8a06191f779e8741b9205 = $(`<div id="html_79bdbb93bca8a06191f779e8741b9205" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Europe · EU</div><h4>Royaume-Uni <span>GB</span></h4><div class="pp-big"><div><b>15</b><small>actifs sur 7 j</small></div><div><b style="color:#42d193ff">44 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>18</td></tr><tr><td>Part encore active</td><td>83 %</td></tr><tr><td>Latence p95</td><td>69 ms</td></tr><tr><td>Parties jouées</td><td>997</td></tr><tr><td>Crashs par partie</td><td>1.0 %</td></tr><tr><td>Chiffre d'affaires</td><td>166.72 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:67%;background:#5CC8C2"></i><i style="width:17%;background:#8FA8FF"></i><i style="width:17%;background:#C9A0FF"></i></div><div class="pp-small">PC 12 · console 3 · mobile 3</div></div></div>`)[0];
-                popup_8cff8b0eaaf746b752f817ae7a95ad66.setContent(html_79bdbb93bca8a06191f779e8741b9205);
+                var html_208692873487126ca406a9ff5813c90c = $(`<div id="html_208692873487126ca406a9ff5813c90c" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Europe · EU</div><h4>Royaume-Uni <span>GB</span></h4><div class="pp-big"><div><b>15</b><small>actifs sur 7 j</small></div><div><b><span class="pp-dot" style="background:#3e9f67ff"></span>44 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>18</td></tr><tr><td>Part encore active</td><td>83 %</td></tr><tr><td>Latence p95</td><td>69 ms</td></tr><tr><td>Parties jouées</td><td>997</td></tr><tr><td>Crashs par partie</td><td>1.0 %</td></tr><tr><td>Chiffre d'affaires</td><td>166.72 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:67%;background:#14847E"></i><i style="width:17%;background:#5B8AB8"></i><i style="width:17%;background:#EDB53C"></i></div><div class="pp-small">PC 12 · console 3 · mobile 3</div></div></div>`)[0];
+                popup_9bb0cbd4f5731e7c5e600ac79c3e0f4c.setContent(html_208692873487126ca406a9ff5813c90c);
             
         
 
-        circle_marker_b5ac545c2e05e9d34977e36906546e56.bindPopup(popup_8cff8b0eaaf746b752f817ae7a95ad66)
+        circle_marker_8bb0c3d1c95f31996310468b3db96c50.bindPopup(popup_9bb0cbd4f5731e7c5e600ac79c3e0f4c)
         ;
 
         
     
     
-            circle_marker_b5ac545c2e05e9d34977e36906546e56.bindTooltip(
+            circle_marker_8bb0c3d1c95f31996310468b3db96c50.bindTooltip(
                 `<div>
                      <b>Royaume-Uni</b> · 15 actifs · 44 ms
                  </div>`,
@@ -563,30 +569,30 @@
             );
         
     
-            var circle_marker_c5ee4ebd2d3fcdc59bcfc5e3055f0440 = L.circleMarker(
+            var circle_marker_76cb22ac3228357b0b952d8050d063b2 = L.circleMarker(
                 [40.2, -3.7],
-                {"bubblingMouseEvents": true, "color": "#5ccd87ff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#5ccd87ff", "fillOpacity": 0.55, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 0.9, "radius": 14.816653826391967, "stroke": true, "weight": 1.5}
-            ).addTo(feature_group_9376504faf4f017a94c22528b7ec578a);
+                {"bubblingMouseEvents": true, "color": "#5ba05cff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#5ba05cff", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1, "radius": 14.816653826391967, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_c811dbeed231dff9da96118eba1ad271);
         
     
-        var popup_53327e711ee0f7ef0159da1cfa8c5362 = L.popup({
+        var popup_fa03ecc54464b9917fecb652b8de6eba = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_c897c01ba62a4b1dcbebd05b4e122c89 = $(`<div id="html_c897c01ba62a4b1dcbebd05b4e122c89" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Europe · EU</div><h4>Espagne <span>ES</span></h4><div class="pp-big"><div><b>13</b><small>actifs sur 7 j</small></div><div><b style="color:#5ccd87ff">52 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>16</td></tr><tr><td>Part encore active</td><td>81 %</td></tr><tr><td>Latence p95</td><td>78 ms</td></tr><tr><td>Parties jouées</td><td>781</td></tr><tr><td>Crashs par partie</td><td>2.6 %</td></tr><tr><td>Chiffre d'affaires</td><td>117.81 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:50%;background:#5CC8C2"></i><i style="width:25%;background:#8FA8FF"></i><i style="width:25%;background:#C9A0FF"></i></div><div class="pp-small">PC 8 · console 4 · mobile 4</div></div></div>`)[0];
-                popup_53327e711ee0f7ef0159da1cfa8c5362.setContent(html_c897c01ba62a4b1dcbebd05b4e122c89);
+                var html_9ee1e3d7d1dedc715c35e30076dfee1d = $(`<div id="html_9ee1e3d7d1dedc715c35e30076dfee1d" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Europe · EU</div><h4>Espagne <span>ES</span></h4><div class="pp-big"><div><b>13</b><small>actifs sur 7 j</small></div><div><b><span class="pp-dot" style="background:#5ba05cff"></span>52 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>16</td></tr><tr><td>Part encore active</td><td>81 %</td></tr><tr><td>Latence p95</td><td>78 ms</td></tr><tr><td>Parties jouées</td><td>781</td></tr><tr><td>Crashs par partie</td><td>2.6 %</td></tr><tr><td>Chiffre d'affaires</td><td>117.81 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:50%;background:#14847E"></i><i style="width:25%;background:#5B8AB8"></i><i style="width:25%;background:#EDB53C"></i></div><div class="pp-small">PC 8 · console 4 · mobile 4</div></div></div>`)[0];
+                popup_fa03ecc54464b9917fecb652b8de6eba.setContent(html_9ee1e3d7d1dedc715c35e30076dfee1d);
             
         
 
-        circle_marker_c5ee4ebd2d3fcdc59bcfc5e3055f0440.bindPopup(popup_53327e711ee0f7ef0159da1cfa8c5362)
+        circle_marker_76cb22ac3228357b0b952d8050d063b2.bindPopup(popup_fa03ecc54464b9917fecb652b8de6eba)
         ;
 
         
     
     
-            circle_marker_c5ee4ebd2d3fcdc59bcfc5e3055f0440.bindTooltip(
+            circle_marker_76cb22ac3228357b0b952d8050d063b2.bindTooltip(
                 `<div>
                      <b>Espagne</b> · 13 actifs · 52 ms
                  </div>`,
@@ -596,30 +602,30 @@
             );
         
     
-            var circle_marker_234ee0802587b1b331af91ac1cc9e7ba = L.circleMarker(
+            var circle_marker_f6f44e4fd9a2615024a6a1582f88d697 = L.circleMarker(
                 [42.8, 12.6],
-                {"bubblingMouseEvents": true, "color": "#56ce8aff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#56ce8aff", "fillOpacity": 0.55, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 0.9, "radius": 13.486832980505138, "stroke": true, "weight": 1.5}
-            ).addTo(feature_group_9376504faf4f017a94c22528b7ec578a);
+                {"bubblingMouseEvents": true, "color": "#54a05eff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#54a05eff", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1, "radius": 13.486832980505138, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_c811dbeed231dff9da96118eba1ad271);
         
     
-        var popup_7a12d16cf4d5a123c343eb3c195725c9 = L.popup({
+        var popup_5756dede7964d18ea7a36b7783702183 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_5b5b60fd74ab7e83151b468fdedb00d2 = $(`<div id="html_5b5b60fd74ab7e83151b468fdedb00d2" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Europe · EU</div><h4>Italie <span>IT</span></h4><div class="pp-big"><div><b>10</b><small>actifs sur 7 j</small></div><div><b style="color:#56ce8aff">50 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>11</td></tr><tr><td>Part encore active</td><td>91 %</td></tr><tr><td>Latence p95</td><td>79 ms</td></tr><tr><td>Parties jouées</td><td>659</td></tr><tr><td>Crashs par partie</td><td>1.7 %</td></tr><tr><td>Chiffre d'affaires</td><td>198.80 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:45%;background:#5CC8C2"></i><i style="width:27%;background:#8FA8FF"></i><i style="width:27%;background:#C9A0FF"></i></div><div class="pp-small">PC 5 · console 3 · mobile 3</div></div></div>`)[0];
-                popup_7a12d16cf4d5a123c343eb3c195725c9.setContent(html_5b5b60fd74ab7e83151b468fdedb00d2);
+                var html_58ed3e584ea4631dc45ea408589697d9 = $(`<div id="html_58ed3e584ea4631dc45ea408589697d9" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Europe · EU</div><h4>Italie <span>IT</span></h4><div class="pp-big"><div><b>10</b><small>actifs sur 7 j</small></div><div><b><span class="pp-dot" style="background:#54a05eff"></span>50 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>11</td></tr><tr><td>Part encore active</td><td>91 %</td></tr><tr><td>Latence p95</td><td>79 ms</td></tr><tr><td>Parties jouées</td><td>659</td></tr><tr><td>Crashs par partie</td><td>1.7 %</td></tr><tr><td>Chiffre d'affaires</td><td>198.80 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:45%;background:#14847E"></i><i style="width:27%;background:#5B8AB8"></i><i style="width:27%;background:#EDB53C"></i></div><div class="pp-small">PC 5 · console 3 · mobile 3</div></div></div>`)[0];
+                popup_5756dede7964d18ea7a36b7783702183.setContent(html_58ed3e584ea4631dc45ea408589697d9);
             
         
 
-        circle_marker_234ee0802587b1b331af91ac1cc9e7ba.bindPopup(popup_7a12d16cf4d5a123c343eb3c195725c9)
+        circle_marker_f6f44e4fd9a2615024a6a1582f88d697.bindPopup(popup_5756dede7964d18ea7a36b7783702183)
         ;
 
         
     
     
-            circle_marker_234ee0802587b1b331af91ac1cc9e7ba.bindTooltip(
+            circle_marker_f6f44e4fd9a2615024a6a1582f88d697.bindTooltip(
                 `<div>
                      <b>Italie</b> · 10 actifs · 50 ms
                  </div>`,
@@ -629,30 +635,30 @@
             );
         
     
-            var circle_marker_9c796eeb6e1bcb908e00e869e29c10c0 = L.circleMarker(
+            var circle_marker_ed7bf764f12616efc2faa5b2714572c9 = L.circleMarker(
                 [56.1, -106.3],
-                {"bubblingMouseEvents": true, "color": "#76c97bff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#76c97bff", "fillOpacity": 0.55, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 0.9, "radius": 13.486832980505138, "stroke": true, "weight": 1.5}
-            ).addTo(feature_group_9376504faf4f017a94c22528b7ec578a);
+                {"bubblingMouseEvents": true, "color": "#76a250ff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#76a250ff", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1, "radius": 13.486832980505138, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_c811dbeed231dff9da96118eba1ad271);
         
     
-        var popup_144e763f9edee561571bdab80d8fbb59 = L.popup({
+        var popup_4bcbc615c6ad344003e5c03d11f20a1f = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_0b0ca841f0c5dd67e19e2f153adfcf19 = $(`<div id="html_0b0ca841f0c5dd67e19e2f153adfcf19" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Amérique du Nord · NA</div><h4>Canada <span>CA</span></h4><div class="pp-big"><div><b>10</b><small>actifs sur 7 j</small></div><div><b style="color:#76c97bff">59 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>14</td></tr><tr><td>Part encore active</td><td>71 %</td></tr><tr><td>Latence p95</td><td>89 ms</td></tr><tr><td>Parties jouées</td><td>789</td></tr><tr><td>Crashs par partie</td><td>1.1 %</td></tr><tr><td>Chiffre d'affaires</td><td>59.88 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:36%;background:#5CC8C2"></i><i style="width:50%;background:#8FA8FF"></i><i style="width:14%;background:#C9A0FF"></i></div><div class="pp-small">PC 5 · console 7 · mobile 2</div></div></div>`)[0];
-                popup_144e763f9edee561571bdab80d8fbb59.setContent(html_0b0ca841f0c5dd67e19e2f153adfcf19);
+                var html_44cbf09701e7b845467925cd78805f6a = $(`<div id="html_44cbf09701e7b845467925cd78805f6a" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Amérique du Nord · NA</div><h4>Canada <span>CA</span></h4><div class="pp-big"><div><b>10</b><small>actifs sur 7 j</small></div><div><b><span class="pp-dot" style="background:#76a250ff"></span>59 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>14</td></tr><tr><td>Part encore active</td><td>71 %</td></tr><tr><td>Latence p95</td><td>89 ms</td></tr><tr><td>Parties jouées</td><td>789</td></tr><tr><td>Crashs par partie</td><td>1.1 %</td></tr><tr><td>Chiffre d'affaires</td><td>59.88 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:36%;background:#14847E"></i><i style="width:50%;background:#5B8AB8"></i><i style="width:14%;background:#EDB53C"></i></div><div class="pp-small">PC 5 · console 7 · mobile 2</div></div></div>`)[0];
+                popup_4bcbc615c6ad344003e5c03d11f20a1f.setContent(html_44cbf09701e7b845467925cd78805f6a);
             
         
 
-        circle_marker_9c796eeb6e1bcb908e00e869e29c10c0.bindPopup(popup_144e763f9edee561571bdab80d8fbb59)
+        circle_marker_ed7bf764f12616efc2faa5b2714572c9.bindPopup(popup_4bcbc615c6ad344003e5c03d11f20a1f)
         ;
 
         
     
     
-            circle_marker_9c796eeb6e1bcb908e00e869e29c10c0.bindTooltip(
+            circle_marker_ed7bf764f12616efc2faa5b2714572c9.bindTooltip(
                 `<div>
                      <b>Canada</b> · 10 actifs · 59 ms
                  </div>`,
@@ -662,30 +668,30 @@
             );
         
     
-            var circle_marker_c00c4555b9835ebc758d71fd22e979df = L.circleMarker(
+            var circle_marker_47164bcecdc680d2d160d74b77871c4c = L.circleMarker(
                 [-25.3, 133.8],
-                {"bubblingMouseEvents": true, "color": "#f47d6aff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#f47d6aff", "fillOpacity": 0.55, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 0.9, "radius": 13.0, "stroke": true, "weight": 1.5}
-            ).addTo(feature_group_9376504faf4f017a94c22528b7ec578a);
+                {"bubblingMouseEvents": true, "color": "#d84d44ff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d84d44ff", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1, "radius": 13.0, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_c811dbeed231dff9da96118eba1ad271);
         
     
-        var popup_dab706188a40eb7ea9aa94e8e1ded57f = L.popup({
+        var popup_3763dedbb4e670360ae85e2c5a6718bb = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_9b10fccaeb3dcd995535fcdc4725fa7e = $(`<div id="html_9b10fccaeb3dcd995535fcdc4725fa7e" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Océanie · OCE</div><h4>Australie <span>AU</span></h4><div class="pp-big"><div><b>9</b><small>actifs sur 7 j</small></div><div><b style="color:#f47d6aff">131 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>14</td></tr><tr><td>Part encore active</td><td>64 %</td></tr><tr><td>Latence p95</td><td>189 ms</td></tr><tr><td>Parties jouées</td><td>588</td></tr><tr><td>Crashs par partie</td><td>2.2 %</td></tr><tr><td>Chiffre d'affaires</td><td>160.80 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:43%;background:#5CC8C2"></i><i style="width:14%;background:#8FA8FF"></i><i style="width:43%;background:#C9A0FF"></i></div><div class="pp-small">PC 6 · console 2 · mobile 6</div></div></div>`)[0];
-                popup_dab706188a40eb7ea9aa94e8e1ded57f.setContent(html_9b10fccaeb3dcd995535fcdc4725fa7e);
+                var html_14b186dd287104e7c3b524083409a9c3 = $(`<div id="html_14b186dd287104e7c3b524083409a9c3" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Océanie · OCE</div><h4>Australie <span>AU</span></h4><div class="pp-big"><div><b>9</b><small>actifs sur 7 j</small></div><div><b><span class="pp-dot" style="background:#d84d44ff"></span>131 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>14</td></tr><tr><td>Part encore active</td><td>64 %</td></tr><tr><td>Latence p95</td><td>189 ms</td></tr><tr><td>Parties jouées</td><td>588</td></tr><tr><td>Crashs par partie</td><td>2.2 %</td></tr><tr><td>Chiffre d'affaires</td><td>160.80 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:43%;background:#14847E"></i><i style="width:14%;background:#5B8AB8"></i><i style="width:43%;background:#EDB53C"></i></div><div class="pp-small">PC 6 · console 2 · mobile 6</div></div></div>`)[0];
+                popup_3763dedbb4e670360ae85e2c5a6718bb.setContent(html_14b186dd287104e7c3b524083409a9c3);
             
         
 
-        circle_marker_c00c4555b9835ebc758d71fd22e979df.bindPopup(popup_dab706188a40eb7ea9aa94e8e1ded57f)
+        circle_marker_47164bcecdc680d2d160d74b77871c4c.bindPopup(popup_3763dedbb4e670360ae85e2c5a6718bb)
         ;
 
         
     
     
-            circle_marker_c00c4555b9835ebc758d71fd22e979df.bindTooltip(
+            circle_marker_47164bcecdc680d2d160d74b77871c4c.bindTooltip(
                 `<div>
                      <b>Australie</b> · 9 actifs · 131 ms
                  </div>`,
@@ -695,30 +701,30 @@
             );
         
     
-            var circle_marker_f19161c20f8be56edb73b3d19daefe7f = L.circleMarker(
+            var circle_marker_b3f71866610357457829b4875ebbc253 = L.circleMarker(
                 [36.2, 138.3],
-                {"bubblingMouseEvents": true, "color": "#d1bb53ff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d1bb53ff", "fillOpacity": 0.55, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 0.9, "radius": 13.0, "stroke": true, "weight": 1.5}
-            ).addTo(feature_group_9376504faf4f017a94c22528b7ec578a);
+                {"bubblingMouseEvents": true, "color": "#d9a727ff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d9a727ff", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1, "radius": 13.0, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_c811dbeed231dff9da96118eba1ad271);
         
     
-        var popup_88dba5c503dd4bee164abdf8f2eaf8ea = L.popup({
+        var popup_d28387cf56b9392e87afd439bee40fd8 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_e21b52563f28d879a5d46a39c068bfcd = $(`<div id="html_e21b52563f28d879a5d46a39c068bfcd" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Asie · ASIA</div><h4>Japon <span>JP</span></h4><div class="pp-big"><div><b>9</b><small>actifs sur 7 j</small></div><div><b style="color:#d1bb53ff">86 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>14</td></tr><tr><td>Part encore active</td><td>64 %</td></tr><tr><td>Latence p95</td><td>120 ms</td></tr><tr><td>Parties jouées</td><td>574</td></tr><tr><td>Crashs par partie</td><td>1.4 %</td></tr><tr><td>Chiffre d'affaires</td><td>26.94 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:36%;background:#5CC8C2"></i><i style="width:7%;background:#8FA8FF"></i><i style="width:57%;background:#C9A0FF"></i></div><div class="pp-small">PC 5 · console 1 · mobile 8</div></div></div>`)[0];
-                popup_88dba5c503dd4bee164abdf8f2eaf8ea.setContent(html_e21b52563f28d879a5d46a39c068bfcd);
+                var html_5d99fc7aa8fb62f8c604f0890bbf75e7 = $(`<div id="html_5d99fc7aa8fb62f8c604f0890bbf75e7" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Asie · ASIA</div><h4>Japon <span>JP</span></h4><div class="pp-big"><div><b>9</b><small>actifs sur 7 j</small></div><div><b><span class="pp-dot" style="background:#d9a727ff"></span>86 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>14</td></tr><tr><td>Part encore active</td><td>64 %</td></tr><tr><td>Latence p95</td><td>120 ms</td></tr><tr><td>Parties jouées</td><td>574</td></tr><tr><td>Crashs par partie</td><td>1.4 %</td></tr><tr><td>Chiffre d'affaires</td><td>26.94 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:36%;background:#14847E"></i><i style="width:7%;background:#5B8AB8"></i><i style="width:57%;background:#EDB53C"></i></div><div class="pp-small">PC 5 · console 1 · mobile 8</div></div></div>`)[0];
+                popup_d28387cf56b9392e87afd439bee40fd8.setContent(html_5d99fc7aa8fb62f8c604f0890bbf75e7);
             
         
 
-        circle_marker_f19161c20f8be56edb73b3d19daefe7f.bindPopup(popup_88dba5c503dd4bee164abdf8f2eaf8ea)
+        circle_marker_b3f71866610357457829b4875ebbc253.bindPopup(popup_d28387cf56b9392e87afd439bee40fd8)
         ;
 
         
     
     
-            circle_marker_f19161c20f8be56edb73b3d19daefe7f.bindTooltip(
+            circle_marker_b3f71866610357457829b4875ebbc253.bindTooltip(
                 `<div>
                      <b>Japon</b> · 9 actifs · 86 ms
                  </div>`,
@@ -728,30 +734,30 @@
             );
         
     
-            var circle_marker_78a811dedc58cd3abac6e70d9ad4b36b = L.circleMarker(
+            var circle_marker_6f71ddabddefc528989af30c0bd9083b = L.circleMarker(
                 [-38.4, -63.6],
-                {"bubblingMouseEvents": true, "color": "#e99f59ff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e99f59ff", "fillOpacity": 0.55, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 0.9, "radius": 12.485281374238571, "stroke": true, "weight": 1.5}
-            ).addTo(feature_group_9376504faf4f017a94c22528b7ec578a);
+                {"bubblingMouseEvents": true, "color": "#e2812fff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e2812fff", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1, "radius": 12.485281374238571, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_c811dbeed231dff9da96118eba1ad271);
         
     
-        var popup_e1ba6face93c45684515edf519f16a01 = L.popup({
+        var popup_371bc7c419cd29f144d7a458e992c8cd = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_cedaa9a31c4019926638499e8672c596 = $(`<div id="html_cedaa9a31c4019926638499e8672c596" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Amérique du Sud · SA</div><h4>Argentine <span>AR</span></h4><div class="pp-big"><div><b>8</b><small>actifs sur 7 j</small></div><div><b style="color:#e99f59ff">108 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>10</td></tr><tr><td>Part encore active</td><td>80 %</td></tr><tr><td>Latence p95</td><td>150 ms</td></tr><tr><td>Parties jouées</td><td>486</td></tr><tr><td>Crashs par partie</td><td>4.1 %</td></tr><tr><td>Chiffre d'affaires</td><td>28.89 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:50%;background:#5CC8C2"></i><i style="width:0%;background:#8FA8FF"></i><i style="width:50%;background:#C9A0FF"></i></div><div class="pp-small">PC 5 · console 0 · mobile 5</div></div></div>`)[0];
-                popup_e1ba6face93c45684515edf519f16a01.setContent(html_cedaa9a31c4019926638499e8672c596);
+                var html_02fea9150dee04848dfd6d73e54a3172 = $(`<div id="html_02fea9150dee04848dfd6d73e54a3172" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Amérique du Sud · SA</div><h4>Argentine <span>AR</span></h4><div class="pp-big"><div><b>8</b><small>actifs sur 7 j</small></div><div><b><span class="pp-dot" style="background:#e2812fff"></span>108 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>10</td></tr><tr><td>Part encore active</td><td>80 %</td></tr><tr><td>Latence p95</td><td>150 ms</td></tr><tr><td>Parties jouées</td><td>486</td></tr><tr><td>Crashs par partie</td><td>4.1 %</td></tr><tr><td>Chiffre d'affaires</td><td>28.89 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:50%;background:#14847E"></i><i style="width:0%;background:#5B8AB8"></i><i style="width:50%;background:#EDB53C"></i></div><div class="pp-small">PC 5 · console 0 · mobile 5</div></div></div>`)[0];
+                popup_371bc7c419cd29f144d7a458e992c8cd.setContent(html_02fea9150dee04848dfd6d73e54a3172);
             
         
 
-        circle_marker_78a811dedc58cd3abac6e70d9ad4b36b.bindPopup(popup_e1ba6face93c45684515edf519f16a01)
+        circle_marker_6f71ddabddefc528989af30c0bd9083b.bindPopup(popup_371bc7c419cd29f144d7a458e992c8cd)
         ;
 
         
     
     
-            circle_marker_78a811dedc58cd3abac6e70d9ad4b36b.bindTooltip(
+            circle_marker_6f71ddabddefc528989af30c0bd9083b.bindTooltip(
                 `<div>
                      <b>Argentine</b> · 8 actifs · 108 ms
                  </div>`,
@@ -761,30 +767,30 @@
             );
         
     
-            var circle_marker_9fa223acfc5262aa112a9f7203de8c3a = L.circleMarker(
+            var circle_marker_b627a810c2df490a8482cd94fc913f9c = L.circleMarker(
                 [-14.2, -51.9],
-                {"bubblingMouseEvents": true, "color": "#eb9a5cff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#eb9a5cff", "fillOpacity": 0.55, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 0.9, "radius": 12.485281374238571, "stroke": true, "weight": 1.5}
-            ).addTo(feature_group_9376504faf4f017a94c22528b7ec578a);
+                {"bubblingMouseEvents": true, "color": "#e07932ff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e07932ff", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1, "radius": 12.485281374238571, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_c811dbeed231dff9da96118eba1ad271);
         
     
-        var popup_509e52c02051d11beeb649be338f58dd = L.popup({
+        var popup_ae915622120338978dc3e47ae48404f9 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_073a8523628c30f3a3869d7e2e8617b8 = $(`<div id="html_073a8523628c30f3a3869d7e2e8617b8" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Amérique du Sud · SA</div><h4>Brésil <span>BR</span></h4><div class="pp-big"><div><b>8</b><small>actifs sur 7 j</small></div><div><b style="color:#eb9a5cff">111 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>12</td></tr><tr><td>Part encore active</td><td>67 %</td></tr><tr><td>Latence p95</td><td>151 ms</td></tr><tr><td>Parties jouées</td><td>406</td></tr><tr><td>Crashs par partie</td><td>2.5 %</td></tr><tr><td>Chiffre d'affaires</td><td>16.96 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:25%;background:#5CC8C2"></i><i style="width:25%;background:#8FA8FF"></i><i style="width:50%;background:#C9A0FF"></i></div><div class="pp-small">PC 3 · console 3 · mobile 6</div></div></div>`)[0];
-                popup_509e52c02051d11beeb649be338f58dd.setContent(html_073a8523628c30f3a3869d7e2e8617b8);
+                var html_4df00c42dc04b3b4dfd0f63906123914 = $(`<div id="html_4df00c42dc04b3b4dfd0f63906123914" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Amérique du Sud · SA</div><h4>Brésil <span>BR</span></h4><div class="pp-big"><div><b>8</b><small>actifs sur 7 j</small></div><div><b><span class="pp-dot" style="background:#e07932ff"></span>111 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>12</td></tr><tr><td>Part encore active</td><td>67 %</td></tr><tr><td>Latence p95</td><td>151 ms</td></tr><tr><td>Parties jouées</td><td>406</td></tr><tr><td>Crashs par partie</td><td>2.5 %</td></tr><tr><td>Chiffre d'affaires</td><td>16.96 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:25%;background:#14847E"></i><i style="width:25%;background:#5B8AB8"></i><i style="width:50%;background:#EDB53C"></i></div><div class="pp-small">PC 3 · console 3 · mobile 6</div></div></div>`)[0];
+                popup_ae915622120338978dc3e47ae48404f9.setContent(html_4df00c42dc04b3b4dfd0f63906123914);
             
         
 
-        circle_marker_9fa223acfc5262aa112a9f7203de8c3a.bindPopup(popup_509e52c02051d11beeb649be338f58dd)
+        circle_marker_b627a810c2df490a8482cd94fc913f9c.bindPopup(popup_ae915622120338978dc3e47ae48404f9)
         ;
 
         
     
     
-            circle_marker_9fa223acfc5262aa112a9f7203de8c3a.bindTooltip(
+            circle_marker_b627a810c2df490a8482cd94fc913f9c.bindTooltip(
                 `<div>
                      <b>Brésil</b> · 8 actifs · 111 ms
                  </div>`,
@@ -794,30 +800,30 @@
             );
         
     
-            var circle_marker_9812fc1f0759498040fee1d5779ee745 = L.circleMarker(
+            var circle_marker_42aedbbb0e68c80125f8f8fa1d957e0c = L.circleMarker(
                 [36.5, 127.9],
-                {"bubblingMouseEvents": true, "color": "#cfbb53ff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#cfbb53ff", "fillOpacity": 0.55, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 0.9, "radius": 12.485281374238571, "stroke": true, "weight": 1.5}
-            ).addTo(feature_group_9376504faf4f017a94c22528b7ec578a);
+                {"bubblingMouseEvents": true, "color": "#d7a727ff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d7a727ff", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1, "radius": 12.485281374238571, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_c811dbeed231dff9da96118eba1ad271);
         
     
-        var popup_9c65402c5c1c93b43a186d8112aab555 = L.popup({
+        var popup_445d9b5f0b4e4b8492c277d0ae071053 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_1e81a8c556cdfc282a1853b543e83af6 = $(`<div id="html_1e81a8c556cdfc282a1853b543e83af6" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Asie · ASIA</div><h4>Corée du Sud <span>KR</span></h4><div class="pp-big"><div><b>8</b><small>actifs sur 7 j</small></div><div><b style="color:#cfbb53ff">85 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>11</td></tr><tr><td>Part encore active</td><td>73 %</td></tr><tr><td>Latence p95</td><td>120 ms</td></tr><tr><td>Parties jouées</td><td>516</td></tr><tr><td>Crashs par partie</td><td>3.7 %</td></tr><tr><td>Chiffre d'affaires</td><td>26.92 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:27%;background:#5CC8C2"></i><i style="width:0%;background:#8FA8FF"></i><i style="width:73%;background:#C9A0FF"></i></div><div class="pp-small">PC 3 · console 0 · mobile 8</div></div></div>`)[0];
-                popup_9c65402c5c1c93b43a186d8112aab555.setContent(html_1e81a8c556cdfc282a1853b543e83af6);
+                var html_bd57f2db0a91f99e18b3c6f8d4c32a91 = $(`<div id="html_bd57f2db0a91f99e18b3c6f8d4c32a91" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Asie · ASIA</div><h4>Corée du Sud <span>KR</span></h4><div class="pp-big"><div><b>8</b><small>actifs sur 7 j</small></div><div><b><span class="pp-dot" style="background:#d7a727ff"></span>85 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>11</td></tr><tr><td>Part encore active</td><td>73 %</td></tr><tr><td>Latence p95</td><td>120 ms</td></tr><tr><td>Parties jouées</td><td>516</td></tr><tr><td>Crashs par partie</td><td>3.7 %</td></tr><tr><td>Chiffre d'affaires</td><td>26.92 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:27%;background:#14847E"></i><i style="width:0%;background:#5B8AB8"></i><i style="width:73%;background:#EDB53C"></i></div><div class="pp-small">PC 3 · console 0 · mobile 8</div></div></div>`)[0];
+                popup_445d9b5f0b4e4b8492c277d0ae071053.setContent(html_bd57f2db0a91f99e18b3c6f8d4c32a91);
             
         
 
-        circle_marker_9812fc1f0759498040fee1d5779ee745.bindPopup(popup_9c65402c5c1c93b43a186d8112aab555)
+        circle_marker_42aedbbb0e68c80125f8f8fa1d957e0c.bindPopup(popup_445d9b5f0b4e4b8492c277d0ae071053)
         ;
 
         
     
     
-            circle_marker_9812fc1f0759498040fee1d5779ee745.bindTooltip(
+            circle_marker_42aedbbb0e68c80125f8f8fa1d957e0c.bindTooltip(
                 `<div>
                      <b>Corée du Sud</b> · 8 actifs · 85 ms
                  </div>`,
@@ -827,30 +833,30 @@
             );
         
     
-            var circle_marker_75321512460309b1f458b015d2d2f5a8 = L.circleMarker(
+            var circle_marker_90385a11a3cfc3d6386f900f30d986f2 = L.circleMarker(
                 [12.9, 121.8],
-                {"bubblingMouseEvents": true, "color": "#cebb54ff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#cebb54ff", "fillOpacity": 0.55, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 0.9, "radius": 11.937253933193773, "stroke": true, "weight": 1.5}
-            ).addTo(feature_group_9376504faf4f017a94c22528b7ec578a);
+                {"bubblingMouseEvents": true, "color": "#d5a728ff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d5a728ff", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1, "radius": 11.937253933193773, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_c811dbeed231dff9da96118eba1ad271);
         
     
-        var popup_4e86dd5ec8c75924c6b5465ad31323f8 = L.popup({
+        var popup_e37aab808269b2942c37219149d1dafe = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_ee1c275951056f6568a05c2680ac52b0 = $(`<div id="html_ee1c275951056f6568a05c2680ac52b0" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Asie · ASIA</div><h4>Philippines <span>PH</span></h4><div class="pp-big"><div><b>7</b><small>actifs sur 7 j</small></div><div><b style="color:#cebb54ff">85 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>7</td></tr><tr><td>Part encore active</td><td>100 %</td></tr><tr><td>Latence p95</td><td>119 ms</td></tr><tr><td>Parties jouées</td><td>441</td></tr><tr><td>Crashs par partie</td><td>2.7 %</td></tr><tr><td>Chiffre d'affaires</td><td>28.88 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:43%;background:#5CC8C2"></i><i style="width:0%;background:#8FA8FF"></i><i style="width:57%;background:#C9A0FF"></i></div><div class="pp-small">PC 3 · console 0 · mobile 4</div></div></div>`)[0];
-                popup_4e86dd5ec8c75924c6b5465ad31323f8.setContent(html_ee1c275951056f6568a05c2680ac52b0);
+                var html_065b2d167cff45929a545c23bfa718fa = $(`<div id="html_065b2d167cff45929a545c23bfa718fa" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Asie · ASIA</div><h4>Philippines <span>PH</span></h4><div class="pp-big"><div><b>7</b><small>actifs sur 7 j</small></div><div><b><span class="pp-dot" style="background:#d5a728ff"></span>85 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>7</td></tr><tr><td>Part encore active</td><td>100 %</td></tr><tr><td>Latence p95</td><td>119 ms</td></tr><tr><td>Parties jouées</td><td>441</td></tr><tr><td>Crashs par partie</td><td>2.7 %</td></tr><tr><td>Chiffre d'affaires</td><td>28.88 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:43%;background:#14847E"></i><i style="width:0%;background:#5B8AB8"></i><i style="width:57%;background:#EDB53C"></i></div><div class="pp-small">PC 3 · console 0 · mobile 4</div></div></div>`)[0];
+                popup_e37aab808269b2942c37219149d1dafe.setContent(html_065b2d167cff45929a545c23bfa718fa);
             
         
 
-        circle_marker_75321512460309b1f458b015d2d2f5a8.bindPopup(popup_4e86dd5ec8c75924c6b5465ad31323f8)
+        circle_marker_90385a11a3cfc3d6386f900f30d986f2.bindPopup(popup_e37aab808269b2942c37219149d1dafe)
         ;
 
         
     
     
-            circle_marker_75321512460309b1f458b015d2d2f5a8.bindTooltip(
+            circle_marker_90385a11a3cfc3d6386f900f30d986f2.bindTooltip(
                 `<div>
                      <b>Philippines</b> · 7 actifs · 85 ms
                  </div>`,
@@ -860,30 +866,30 @@
             );
         
     
-            var circle_marker_f97799f04b0be69cc5012c4e2f4056dc = L.circleMarker(
+            var circle_marker_5d9a087a830a6955001c83335d28aa0d = L.circleMarker(
                 [52.1, 19.4],
-                {"bubblingMouseEvents": true, "color": "#4ecf8dff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#4ecf8dff", "fillOpacity": 0.55, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 0.9, "radius": 10.70820393249937, "stroke": true, "weight": 1.5}
-            ).addTo(feature_group_9376504faf4f017a94c22528b7ec578a);
+                {"bubblingMouseEvents": true, "color": "#4ba062ff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#4ba062ff", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1, "radius": 10.70820393249937, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_c811dbeed231dff9da96118eba1ad271);
         
     
-        var popup_501bd9ddd4b09e1dcaa8293aa2e0ba5f = L.popup({
+        var popup_e0e734c8e8492c5b0d17c31d26505dfc = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_65216d9a6edcdb66705fbafe07b9490f = $(`<div id="html_65216d9a6edcdb66705fbafe07b9490f" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Europe · EU</div><h4>Pologne <span>PL</span></h4><div class="pp-big"><div><b>5</b><small>actifs sur 7 j</small></div><div><b style="color:#4ecf8dff">48 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>7</td></tr><tr><td>Part encore active</td><td>71 %</td></tr><tr><td>Latence p95</td><td>72 ms</td></tr><tr><td>Parties jouées</td><td>225</td></tr><tr><td>Crashs par partie</td><td>2.7 %</td></tr><tr><td>Chiffre d'affaires</td><td>10.95 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:57%;background:#5CC8C2"></i><i style="width:0%;background:#8FA8FF"></i><i style="width:43%;background:#C9A0FF"></i></div><div class="pp-small">PC 4 · console 0 · mobile 3</div></div></div>`)[0];
-                popup_501bd9ddd4b09e1dcaa8293aa2e0ba5f.setContent(html_65216d9a6edcdb66705fbafe07b9490f);
+                var html_77e39858759c41949c870eb5ae7a87c0 = $(`<div id="html_77e39858759c41949c870eb5ae7a87c0" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Europe · EU</div><h4>Pologne <span>PL</span></h4><div class="pp-big"><div><b>5</b><small>actifs sur 7 j</small></div><div><b><span class="pp-dot" style="background:#4ba062ff"></span>48 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>7</td></tr><tr><td>Part encore active</td><td>71 %</td></tr><tr><td>Latence p95</td><td>72 ms</td></tr><tr><td>Parties jouées</td><td>225</td></tr><tr><td>Crashs par partie</td><td>2.7 %</td></tr><tr><td>Chiffre d'affaires</td><td>10.95 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:57%;background:#14847E"></i><i style="width:0%;background:#5B8AB8"></i><i style="width:43%;background:#EDB53C"></i></div><div class="pp-small">PC 4 · console 0 · mobile 3</div></div></div>`)[0];
+                popup_e0e734c8e8492c5b0d17c31d26505dfc.setContent(html_77e39858759c41949c870eb5ae7a87c0);
             
         
 
-        circle_marker_f97799f04b0be69cc5012c4e2f4056dc.bindPopup(popup_501bd9ddd4b09e1dcaa8293aa2e0ba5f)
+        circle_marker_5d9a087a830a6955001c83335d28aa0d.bindPopup(popup_e0e734c8e8492c5b0d17c31d26505dfc)
         ;
 
         
     
     
-            circle_marker_f97799f04b0be69cc5012c4e2f4056dc.bindTooltip(
+            circle_marker_5d9a087a830a6955001c83335d28aa0d.bindTooltip(
                 `<div>
                      <b>Pologne</b> · 5 actifs · 48 ms
                  </div>`,
@@ -893,30 +899,30 @@
             );
         
     
-            var circle_marker_acaa77b4682cd820e4975deb022a240b = L.circleMarker(
+            var circle_marker_4fbdaec186d9a86b6ebc1ce8129dafff = L.circleMarker(
                 [1.35, 103.8],
-                {"bubblingMouseEvents": true, "color": "#e1b64dff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e1b64dff", "fillOpacity": 0.55, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 0.9, "radius": 10.0, "stroke": true, "weight": 1.5}
-            ).addTo(feature_group_9376504faf4f017a94c22528b7ec578a);
+                {"bubblingMouseEvents": true, "color": "#e9a521ff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e9a521ff", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1, "radius": 10.0, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_c811dbeed231dff9da96118eba1ad271);
         
     
-        var popup_0e872269f7038f7ea14460217fd5ed45 = L.popup({
+        var popup_0cb62a93e100c24704342faccae49077 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_7f92e3967df01507ae1be777bb4b4a73 = $(`<div id="html_7f92e3967df01507ae1be777bb4b4a73" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Asie · ASIA</div><h4>Singapour <span>SG</span></h4><div class="pp-big"><div><b>4</b><small>actifs sur 7 j</small></div><div><b style="color:#e1b64dff">91 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>6</td></tr><tr><td>Part encore active</td><td>67 %</td></tr><tr><td>Latence p95</td><td>120 ms</td></tr><tr><td>Parties jouées</td><td>267</td></tr><tr><td>Crashs par partie</td><td>6.0 %</td></tr><tr><td>Chiffre d'affaires</td><td>36.94 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:0%;background:#5CC8C2"></i><i style="width:17%;background:#8FA8FF"></i><i style="width:83%;background:#C9A0FF"></i></div><div class="pp-small">PC 0 · console 1 · mobile 5</div></div></div>`)[0];
-                popup_0e872269f7038f7ea14460217fd5ed45.setContent(html_7f92e3967df01507ae1be777bb4b4a73);
+                var html_6b459366332c272854c1691fb6c4e2a1 = $(`<div id="html_6b459366332c272854c1691fb6c4e2a1" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Asie · ASIA</div><h4>Singapour <span>SG</span></h4><div class="pp-big"><div><b>4</b><small>actifs sur 7 j</small></div><div><b><span class="pp-dot" style="background:#e9a521ff"></span>91 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>6</td></tr><tr><td>Part encore active</td><td>67 %</td></tr><tr><td>Latence p95</td><td>120 ms</td></tr><tr><td>Parties jouées</td><td>267</td></tr><tr><td>Crashs par partie</td><td>6.0 %</td></tr><tr><td>Chiffre d'affaires</td><td>36.94 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:0%;background:#14847E"></i><i style="width:17%;background:#5B8AB8"></i><i style="width:83%;background:#EDB53C"></i></div><div class="pp-small">PC 0 · console 1 · mobile 5</div></div></div>`)[0];
+                popup_0cb62a93e100c24704342faccae49077.setContent(html_6b459366332c272854c1691fb6c4e2a1);
             
         
 
-        circle_marker_acaa77b4682cd820e4975deb022a240b.bindPopup(popup_0e872269f7038f7ea14460217fd5ed45)
+        circle_marker_4fbdaec186d9a86b6ebc1ce8129dafff.bindPopup(popup_0cb62a93e100c24704342faccae49077)
         ;
 
         
     
     
-            circle_marker_acaa77b4682cd820e4975deb022a240b.bindTooltip(
+            circle_marker_4fbdaec186d9a86b6ebc1ce8129dafff.bindTooltip(
                 `<div>
                      <b>Singapour</b> · 4 actifs · 91 ms
                  </div>`,
@@ -926,30 +932,30 @@
             );
         
     
-            var circle_marker_3fa00e8b24624b5d679de5c649cbc2db = L.circleMarker(
+            var circle_marker_9a9623d54adcca16cd453645bfec71ff = L.circleMarker(
                 [23.6, -102.6],
-                {"bubblingMouseEvents": true, "color": "#73c97dff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#73c97dff", "fillOpacity": 0.55, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 0.9, "radius": 10.0, "stroke": true, "weight": 1.5}
-            ).addTo(feature_group_9376504faf4f017a94c22528b7ec578a);
+                {"bubblingMouseEvents": true, "color": "#73a251ff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#73a251ff", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1, "radius": 10.0, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_c811dbeed231dff9da96118eba1ad271);
         
     
-        var popup_f9c135c4fc829b7f3b65a7e8161e3a90 = L.popup({
+        var popup_a74d5e6e9f472a104be69727a29965ec = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_3715f0109c111b55decbf74674edb9d3 = $(`<div id="html_3715f0109c111b55decbf74674edb9d3" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Amérique du Nord · NA</div><h4>Mexique <span>MX</span></h4><div class="pp-big"><div><b>4</b><small>actifs sur 7 j</small></div><div><b style="color:#73c97dff">58 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>4</td></tr><tr><td>Part encore active</td><td>100 %</td></tr><tr><td>Latence p95</td><td>87 ms</td></tr><tr><td>Parties jouées</td><td>287</td></tr><tr><td>Crashs par partie</td><td>2.4 %</td></tr><tr><td>Chiffre d'affaires</td><td>25.95 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:50%;background:#5CC8C2"></i><i style="width:0%;background:#8FA8FF"></i><i style="width:50%;background:#C9A0FF"></i></div><div class="pp-small">PC 2 · console 0 · mobile 2</div></div></div>`)[0];
-                popup_f9c135c4fc829b7f3b65a7e8161e3a90.setContent(html_3715f0109c111b55decbf74674edb9d3);
+                var html_6badbc1189232e202b6cceeaa6e1daee = $(`<div id="html_6badbc1189232e202b6cceeaa6e1daee" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Amérique du Nord · NA</div><h4>Mexique <span>MX</span></h4><div class="pp-big"><div><b>4</b><small>actifs sur 7 j</small></div><div><b><span class="pp-dot" style="background:#73a251ff"></span>58 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>4</td></tr><tr><td>Part encore active</td><td>100 %</td></tr><tr><td>Latence p95</td><td>87 ms</td></tr><tr><td>Parties jouées</td><td>287</td></tr><tr><td>Crashs par partie</td><td>2.4 %</td></tr><tr><td>Chiffre d'affaires</td><td>25.95 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:50%;background:#14847E"></i><i style="width:0%;background:#5B8AB8"></i><i style="width:50%;background:#EDB53C"></i></div><div class="pp-small">PC 2 · console 0 · mobile 2</div></div></div>`)[0];
+                popup_a74d5e6e9f472a104be69727a29965ec.setContent(html_6badbc1189232e202b6cceeaa6e1daee);
             
         
 
-        circle_marker_3fa00e8b24624b5d679de5c649cbc2db.bindPopup(popup_f9c135c4fc829b7f3b65a7e8161e3a90)
+        circle_marker_9a9623d54adcca16cd453645bfec71ff.bindPopup(popup_a74d5e6e9f472a104be69727a29965ec)
         ;
 
         
     
     
-            circle_marker_3fa00e8b24624b5d679de5c649cbc2db.bindTooltip(
+            circle_marker_9a9623d54adcca16cd453645bfec71ff.bindTooltip(
                 `<div>
                      <b>Mexique</b> · 4 actifs · 58 ms
                  </div>`,
@@ -959,30 +965,30 @@
             );
         
     
-            var circle_marker_d06b2cdce8367891a65c49a64752e6f8 = L.circleMarker(
+            var circle_marker_dbf692cfcc367d2dffea6dee68a8d0aa = L.circleMarker(
                 [22.0, 79.0],
-                {"bubblingMouseEvents": true, "color": "#e0b84cff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e0b84cff", "fillOpacity": 0.55, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 0.9, "radius": 8.242640687119286, "stroke": true, "weight": 1.5}
-            ).addTo(feature_group_9376504faf4f017a94c22528b7ec578a);
+                {"bubblingMouseEvents": true, "color": "#e9a820ff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e9a820ff", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1, "radius": 8.242640687119286, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_c811dbeed231dff9da96118eba1ad271);
         
     
-        var popup_983d1b78f52b03add60c7d73ff6a18dd = L.popup({
+        var popup_1db903dc122e56f3b30f9f3e2ee7616f = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_f0df41645e21fb87d72da4b139b57d37 = $(`<div id="html_f0df41645e21fb87d72da4b139b57d37" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Asie · ASIA</div><h4>Inde <span>IN</span></h4><div class="pp-big"><div><b>2</b><small>actifs sur 7 j</small></div><div><b style="color:#e0b84cff">90 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>4</td></tr><tr><td>Part encore active</td><td>50 %</td></tr><tr><td>Latence p95</td><td>118 ms</td></tr><tr><td>Parties jouées</td><td>262</td></tr><tr><td>Crashs par partie</td><td>3.4 %</td></tr><tr><td>Chiffre d'affaires</td><td>42.92 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:0%;background:#5CC8C2"></i><i style="width:25%;background:#8FA8FF"></i><i style="width:75%;background:#C9A0FF"></i></div><div class="pp-small">PC 0 · console 1 · mobile 3</div></div></div>`)[0];
-                popup_983d1b78f52b03add60c7d73ff6a18dd.setContent(html_f0df41645e21fb87d72da4b139b57d37);
+                var html_00a480270b082c67e898e781a2b57f24 = $(`<div id="html_00a480270b082c67e898e781a2b57f24" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Asie · ASIA</div><h4>Inde <span>IN</span></h4><div class="pp-big"><div><b>2</b><small>actifs sur 7 j</small></div><div><b><span class="pp-dot" style="background:#e9a820ff"></span>90 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>4</td></tr><tr><td>Part encore active</td><td>50 %</td></tr><tr><td>Latence p95</td><td>118 ms</td></tr><tr><td>Parties jouées</td><td>262</td></tr><tr><td>Crashs par partie</td><td>3.4 %</td></tr><tr><td>Chiffre d'affaires</td><td>42.92 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:0%;background:#14847E"></i><i style="width:25%;background:#5B8AB8"></i><i style="width:75%;background:#EDB53C"></i></div><div class="pp-small">PC 0 · console 1 · mobile 3</div></div></div>`)[0];
+                popup_1db903dc122e56f3b30f9f3e2ee7616f.setContent(html_00a480270b082c67e898e781a2b57f24);
             
         
 
-        circle_marker_d06b2cdce8367891a65c49a64752e6f8.bindPopup(popup_983d1b78f52b03add60c7d73ff6a18dd)
+        circle_marker_dbf692cfcc367d2dffea6dee68a8d0aa.bindPopup(popup_1db903dc122e56f3b30f9f3e2ee7616f)
         ;
 
         
     
     
-            circle_marker_d06b2cdce8367891a65c49a64752e6f8.bindTooltip(
+            circle_marker_dbf692cfcc367d2dffea6dee68a8d0aa.bindTooltip(
                 `<div>
                      <b>Inde</b> · 2 actifs · 90 ms
                  </div>`,
@@ -992,30 +998,30 @@
             );
         
     
-            var circle_marker_a833a29a05d66b99f803c39a799bc523 = L.circleMarker(
+            var circle_marker_5414ebd540e6823d30e5ad4628f0b913 = L.circleMarker(
                 [-35.7, -71.5],
-                {"bubblingMouseEvents": true, "color": "#e99f59ff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e99f59ff", "fillOpacity": 0.55, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 0.9, "radius": 8.242640687119286, "stroke": true, "weight": 1.5}
-            ).addTo(feature_group_9376504faf4f017a94c22528b7ec578a);
+                {"bubblingMouseEvents": true, "color": "#e2822fff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e2822fff", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1, "radius": 8.242640687119286, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_c811dbeed231dff9da96118eba1ad271);
         
     
-        var popup_2a1c942f5d495b2409881df51e682238 = L.popup({
+        var popup_9ca2842a46f795f124492cea3f565fc6 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_badba15e963fcc48a8a89b1e8ecbd723 = $(`<div id="html_badba15e963fcc48a8a89b1e8ecbd723" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Amérique du Sud · SA</div><h4>Chili <span>CL</span></h4><div class="pp-big"><div><b>2</b><small>actifs sur 7 j</small></div><div><b style="color:#e99f59ff">107 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>3</td></tr><tr><td>Part encore active</td><td>67 %</td></tr><tr><td>Latence p95</td><td>151 ms</td></tr><tr><td>Parties jouées</td><td>130</td></tr><tr><td>Crashs par partie</td><td>0.0 %</td></tr><tr><td>Chiffre d'affaires</td><td>13.96 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:33%;background:#5CC8C2"></i><i style="width:0%;background:#8FA8FF"></i><i style="width:67%;background:#C9A0FF"></i></div><div class="pp-small">PC 1 · console 0 · mobile 2</div></div></div>`)[0];
-                popup_2a1c942f5d495b2409881df51e682238.setContent(html_badba15e963fcc48a8a89b1e8ecbd723);
+                var html_509a00984fc4f5c72a8665902f21bb71 = $(`<div id="html_509a00984fc4f5c72a8665902f21bb71" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Amérique du Sud · SA</div><h4>Chili <span>CL</span></h4><div class="pp-big"><div><b>2</b><small>actifs sur 7 j</small></div><div><b><span class="pp-dot" style="background:#e2822fff"></span>107 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>3</td></tr><tr><td>Part encore active</td><td>67 %</td></tr><tr><td>Latence p95</td><td>151 ms</td></tr><tr><td>Parties jouées</td><td>130</td></tr><tr><td>Crashs par partie</td><td>0.0 %</td></tr><tr><td>Chiffre d'affaires</td><td>13.96 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:33%;background:#14847E"></i><i style="width:0%;background:#5B8AB8"></i><i style="width:67%;background:#EDB53C"></i></div><div class="pp-small">PC 1 · console 0 · mobile 2</div></div></div>`)[0];
+                popup_9ca2842a46f795f124492cea3f565fc6.setContent(html_509a00984fc4f5c72a8665902f21bb71);
             
         
 
-        circle_marker_a833a29a05d66b99f803c39a799bc523.bindPopup(popup_2a1c942f5d495b2409881df51e682238)
+        circle_marker_5414ebd540e6823d30e5ad4628f0b913.bindPopup(popup_9ca2842a46f795f124492cea3f565fc6)
         ;
 
         
     
     
-            circle_marker_a833a29a05d66b99f803c39a799bc523.bindTooltip(
+            circle_marker_5414ebd540e6823d30e5ad4628f0b913.bindTooltip(
                 `<div>
                      <b>Chili</b> · 2 actifs · 107 ms
                  </div>`,
@@ -1025,30 +1031,30 @@
             );
         
     
-            var circle_marker_feca5807d3c9d5798c03500325ed7aa0 = L.circleMarker(
+            var circle_marker_41aeac65755670021d7bae9a0e8dd77f = L.circleMarker(
                 [4.6, -74.1],
-                {"bubblingMouseEvents": true, "color": "#e6a854ff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e6a854ff", "fillOpacity": 0.55, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 0.9, "radius": 8.242640687119286, "stroke": true, "weight": 1.5}
-            ).addTo(feature_group_9376504faf4f017a94c22528b7ec578a);
+                {"bubblingMouseEvents": true, "color": "#e58f2aff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e58f2aff", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1, "radius": 8.242640687119286, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_c811dbeed231dff9da96118eba1ad271);
         
     
-        var popup_7e1df1e342667555a591290b561ef1d5 = L.popup({
+        var popup_8da9f7ba22278550d6a499ad4323c5c1 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_53867688b289687ad0bbb515a1770ae5 = $(`<div id="html_53867688b289687ad0bbb515a1770ae5" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Amérique du Sud · SA</div><h4>Colombie <span>CO</span></h4><div class="pp-big"><div><b>2</b><small>actifs sur 7 j</small></div><div><b style="color:#e6a854ff">101 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>3</td></tr><tr><td>Part encore active</td><td>67 %</td></tr><tr><td>Latence p95</td><td>150 ms</td></tr><tr><td>Parties jouées</td><td>71</td></tr><tr><td>Crashs par partie</td><td>7.0 %</td></tr><tr><td>Chiffre d'affaires</td><td>20.98 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:33%;background:#5CC8C2"></i><i style="width:0%;background:#8FA8FF"></i><i style="width:67%;background:#C9A0FF"></i></div><div class="pp-small">PC 1 · console 0 · mobile 2</div></div></div>`)[0];
-                popup_7e1df1e342667555a591290b561ef1d5.setContent(html_53867688b289687ad0bbb515a1770ae5);
+                var html_da0aa747e740d62a8e88779bf335da65 = $(`<div id="html_da0aa747e740d62a8e88779bf335da65" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Amérique du Sud · SA</div><h4>Colombie <span>CO</span></h4><div class="pp-big"><div><b>2</b><small>actifs sur 7 j</small></div><div><b><span class="pp-dot" style="background:#e58f2aff"></span>101 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>3</td></tr><tr><td>Part encore active</td><td>67 %</td></tr><tr><td>Latence p95</td><td>150 ms</td></tr><tr><td>Parties jouées</td><td>71</td></tr><tr><td>Crashs par partie</td><td>7.0 %</td></tr><tr><td>Chiffre d'affaires</td><td>20.98 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:33%;background:#14847E"></i><i style="width:0%;background:#5B8AB8"></i><i style="width:67%;background:#EDB53C"></i></div><div class="pp-small">PC 1 · console 0 · mobile 2</div></div></div>`)[0];
+                popup_8da9f7ba22278550d6a499ad4323c5c1.setContent(html_da0aa747e740d62a8e88779bf335da65);
             
         
 
-        circle_marker_feca5807d3c9d5798c03500325ed7aa0.bindPopup(popup_7e1df1e342667555a591290b561ef1d5)
+        circle_marker_41aeac65755670021d7bae9a0e8dd77f.bindPopup(popup_8da9f7ba22278550d6a499ad4323c5c1)
         ;
 
         
     
     
-            circle_marker_feca5807d3c9d5798c03500325ed7aa0.bindTooltip(
+            circle_marker_41aeac65755670021d7bae9a0e8dd77f.bindTooltip(
                 `<div>
                      <b>Colombie</b> · 2 actifs · 101 ms
                  </div>`,
@@ -1058,30 +1064,30 @@
             );
         
     
-            var circle_marker_8d9f56a700a1ed89ec881245a0677ec3 = L.circleMarker(
+            var circle_marker_91b521bdf0de2c1bfa28241fda64e6d8 = L.circleMarker(
                 [-41.0, 174.0],
-                {"bubblingMouseEvents": true, "color": "#f38268ff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#f38268ff", "fillOpacity": 0.55, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 0.9, "radius": 7.0, "stroke": true, "weight": 1.5}
-            ).addTo(feature_group_9376504faf4f017a94c22528b7ec578a);
+                {"bubblingMouseEvents": true, "color": "#d95441ff", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d95441ff", "fillOpacity": 0.5, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1, "radius": 7.0, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_c811dbeed231dff9da96118eba1ad271);
         
     
-        var popup_81544a8c9763fcc6944914952a3527d2 = L.popup({
+        var popup_abc81176d4d5d9d99f1fbf60faadf790 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_f14370cdc465a01cfbe5576ecbb43716 = $(`<div id="html_f14370cdc465a01cfbe5576ecbb43716" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Océanie · OCE</div><h4>Nouvelle-Zélande <span>NZ</span></h4><div class="pp-big"><div><b>1</b><small>actifs sur 7 j</small></div><div><b style="color:#f38268ff">128 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>2</td></tr><tr><td>Part encore active</td><td>50 %</td></tr><tr><td>Latence p95</td><td>173 ms</td></tr><tr><td>Parties jouées</td><td>32</td></tr><tr><td>Crashs par partie</td><td>0.0 %</td></tr><tr><td>Chiffre d'affaires</td><td>0.00 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:100%;background:#5CC8C2"></i><i style="width:0%;background:#8FA8FF"></i><i style="width:0%;background:#C9A0FF"></i></div><div class="pp-small">PC 2 · console 0 · mobile 0</div></div></div>`)[0];
-                popup_81544a8c9763fcc6944914952a3527d2.setContent(html_f14370cdc465a01cfbe5576ecbb43716);
+                var html_211a41fd28c4fedbe5255c502de1d520 = $(`<div id="html_211a41fd28c4fedbe5255c502de1d520" style="width: 100.0%; height: 100.0%;"><div class="pp-pop"><div class="pp-eyebrow">Océanie · OCE</div><h4>Nouvelle-Zélande <span>NZ</span></h4><div class="pp-big"><div><b>1</b><small>actifs sur 7 j</small></div><div><b><span class="pp-dot" style="background:#d95441ff"></span>128 ms</b><small>latence moyenne</small></div></div><table><tr><td>Joueurs inscrits</td><td>2</td></tr><tr><td>Part encore active</td><td>50 %</td></tr><tr><td>Latence p95</td><td>173 ms</td></tr><tr><td>Parties jouées</td><td>32</td></tr><tr><td>Crashs par partie</td><td>0.0 %</td></tr><tr><td>Chiffre d'affaires</td><td>0.00 €</td></tr></table><div class="pp-eyebrow" style="margin-top:10px">Plateformes</div><div class="pp-stack"><i style="width:100%;background:#14847E"></i><i style="width:0%;background:#5B8AB8"></i><i style="width:0%;background:#EDB53C"></i></div><div class="pp-small">PC 2 · console 0 · mobile 0</div></div></div>`)[0];
+                popup_abc81176d4d5d9d99f1fbf60faadf790.setContent(html_211a41fd28c4fedbe5255c502de1d520);
             
         
 
-        circle_marker_8d9f56a700a1ed89ec881245a0677ec3.bindPopup(popup_81544a8c9763fcc6944914952a3527d2)
+        circle_marker_91b521bdf0de2c1bfa28241fda64e6d8.bindPopup(popup_abc81176d4d5d9d99f1fbf60faadf790)
         ;
 
         
     
     
-            circle_marker_8d9f56a700a1ed89ec881245a0677ec3.bindTooltip(
+            circle_marker_91b521bdf0de2c1bfa28241fda64e6d8.bindTooltip(
                 `<div>
                      <b>Nouvelle-Zélande</b> · 1 actifs · 128 ms
                  </div>`,
@@ -1091,31 +1097,31 @@
             );
         
     
-            feature_group_9376504faf4f017a94c22528b7ec578a.addTo(map_c9a46f666255d2ef8db1c484d309814c);
+            feature_group_c811dbeed231dff9da96118eba1ad271.addTo(map_dbf082730e027ab2e184da261a3f86a4);
         
     
-            var feature_group_50fa71ec321efb1b089532cf16feadaf = L.featureGroup(
+            var feature_group_5c123b3d6b0eb844c2604f3ed70f9e8f = L.featureGroup(
                 {
 }
             );
         
     
-            var marker_cb4c4abf430d5cbec5f5d53507370c40 = L.marker(
+            var marker_3cb5e45e7cf10b134d5ae9a8de659911 = L.marker(
                 [25.0, 115.0],
                 {
 }
-            ).addTo(feature_group_50fa71ec321efb1b089532cf16feadaf);
+            ).addTo(feature_group_5c123b3d6b0eb844c2604f3ed70f9e8f);
         
     
-            var div_icon_54fdc88e7d7cd07df3a74e55c5fd4ccd = L.divIcon({
-  "html": "\u003cdiv class=\"pp-label\"\u003e\u003cspan class=\"pp-dot\" style=\"background:#d4ba51ff\"\u003e\u003c/span\u003e\u003cb\u003eASIA\u003c/b\u003e\u003cspan\u003e30/42 actifs\u003c/span\u003e\u003cspan\u003e87 ms\u003c/span\u003e\u003c/div\u003e",
+            var div_icon_f19c3879329a13e548fc098565b901d5 = L.divIcon({
+  "html": "\u003cdiv class=\"pp-label\"\u003e\u003cspan class=\"pp-dot\" style=\"background:#dda725ff\"\u003e\u003c/span\u003e\u003cb\u003eASIA\u003c/b\u003e\u003cspan\u003e30/42 actifs\u003c/span\u003e\u003cspan\u003e87 ms\u003c/span\u003e\u003c/div\u003e",
   "iconSize": [1, 1],
   "iconAnchor": [0, 0],
   "className": "empty",
 });
         
     
-            marker_cb4c4abf430d5cbec5f5d53507370c40.bindTooltip(
+            marker_3cb5e45e7cf10b134d5ae9a8de659911.bindTooltip(
                 `<div>
                      Asie : 30 joueurs actifs sur 42, latence moyenne 87 ms
                  </div>`,
@@ -1126,7 +1132,7 @@
         
     
                 {
-                    const element = marker_cb4c4abf430d5cbec5f5d53507370c40.getElement();
+                    const element = marker_3cb5e45e7cf10b134d5ae9a8de659911.getElement();
                     if (element) {
                         element.style.width = "";
                         element.style.height = "";
@@ -1134,25 +1140,25 @@
                         element.style.marginTop = "";
                     }
                 }
-                marker_cb4c4abf430d5cbec5f5d53507370c40.setIcon(div_icon_54fdc88e7d7cd07df3a74e55c5fd4ccd);
+                marker_3cb5e45e7cf10b134d5ae9a8de659911.setIcon(div_icon_f19c3879329a13e548fc098565b901d5);
             
     
-            var marker_49671d336dda3a90c06aaf7c0a7e5450 = L.marker(
+            var marker_8c69b5dbcdeeec9f1cfefa5f0ca9dd31 = L.marker(
                 [50.0, 15.0],
                 {
 }
-            ).addTo(feature_group_50fa71ec321efb1b089532cf16feadaf);
+            ).addTo(feature_group_5c123b3d6b0eb844c2604f3ed70f9e8f);
         
     
-            var div_icon_1305e96830970b9de2b0198efa97118d = L.divIcon({
-  "html": "\u003cdiv class=\"pp-label\"\u003e\u003cspan class=\"pp-dot\" style=\"background:#50cf8cff\"\u003e\u003c/span\u003e\u003cb\u003eEU\u003c/b\u003e\u003cspan\u003e110/133 actifs\u003c/span\u003e\u003cspan\u003e48 ms\u003c/span\u003e\u003c/div\u003e",
+            var div_icon_576e93396f142e8bb5e1419698ccb8d7 = L.divIcon({
+  "html": "\u003cdiv class=\"pp-label\"\u003e\u003cspan class=\"pp-dot\" style=\"background:#4ea061ff\"\u003e\u003c/span\u003e\u003cb\u003eEU\u003c/b\u003e\u003cspan\u003e110/133 actifs\u003c/span\u003e\u003cspan\u003e48 ms\u003c/span\u003e\u003c/div\u003e",
   "iconSize": [1, 1],
   "iconAnchor": [0, 0],
   "className": "empty",
 });
         
     
-            marker_49671d336dda3a90c06aaf7c0a7e5450.bindTooltip(
+            marker_8c69b5dbcdeeec9f1cfefa5f0ca9dd31.bindTooltip(
                 `<div>
                      Europe : 110 joueurs actifs sur 133, latence moyenne 48 ms
                  </div>`,
@@ -1163,7 +1169,7 @@
         
     
                 {
-                    const element = marker_49671d336dda3a90c06aaf7c0a7e5450.getElement();
+                    const element = marker_8c69b5dbcdeeec9f1cfefa5f0ca9dd31.getElement();
                     if (element) {
                         element.style.width = "";
                         element.style.height = "";
@@ -1171,25 +1177,25 @@
                         element.style.marginTop = "";
                     }
                 }
-                marker_49671d336dda3a90c06aaf7c0a7e5450.setIcon(div_icon_1305e96830970b9de2b0198efa97118d);
+                marker_8c69b5dbcdeeec9f1cfefa5f0ca9dd31.setIcon(div_icon_576e93396f142e8bb5e1419698ccb8d7);
             
     
-            var marker_957ed7b6b22bc7ebb2d67d44132a88e4 = L.marker(
+            var marker_4602529855e25e72ab0eeb1c55ee45f1 = L.marker(
                 [45.0, -100.0],
                 {
 }
-            ).addTo(feature_group_50fa71ec321efb1b089532cf16feadaf);
+            ).addTo(feature_group_5c123b3d6b0eb844c2604f3ed70f9e8f);
         
     
-            var div_icon_158d6ff50c288b51cbc95c7e9c088595 = L.divIcon({
-  "html": "\u003cdiv class=\"pp-label\"\u003e\u003cspan class=\"pp-dot\" style=\"background:#80c777ff\"\u003e\u003c/span\u003e\u003cb\u003eNA\u003c/b\u003e\u003cspan\u003e63/81 actifs\u003c/span\u003e\u003cspan\u003e62 ms\u003c/span\u003e\u003c/div\u003e",
+            var div_icon_c0fbeebd0d7a96ed447a7a3d8e7dd8a4 = L.divIcon({
+  "html": "\u003cdiv class=\"pp-label\"\u003e\u003cspan class=\"pp-dot\" style=\"background:#82a34bff\"\u003e\u003c/span\u003e\u003cb\u003eNA\u003c/b\u003e\u003cspan\u003e63/81 actifs\u003c/span\u003e\u003cspan\u003e62 ms\u003c/span\u003e\u003c/div\u003e",
   "iconSize": [1, 1],
   "iconAnchor": [0, 0],
   "className": "empty",
 });
         
     
-            marker_957ed7b6b22bc7ebb2d67d44132a88e4.bindTooltip(
+            marker_4602529855e25e72ab0eeb1c55ee45f1.bindTooltip(
                 `<div>
                      Amérique du Nord : 63 joueurs actifs sur 81, latence moyenne 62 ms
                  </div>`,
@@ -1200,7 +1206,7 @@
         
     
                 {
-                    const element = marker_957ed7b6b22bc7ebb2d67d44132a88e4.getElement();
+                    const element = marker_4602529855e25e72ab0eeb1c55ee45f1.getElement();
                     if (element) {
                         element.style.width = "";
                         element.style.height = "";
@@ -1208,25 +1214,25 @@
                         element.style.marginTop = "";
                     }
                 }
-                marker_957ed7b6b22bc7ebb2d67d44132a88e4.setIcon(div_icon_158d6ff50c288b51cbc95c7e9c088595);
+                marker_4602529855e25e72ab0eeb1c55ee45f1.setIcon(div_icon_c0fbeebd0d7a96ed447a7a3d8e7dd8a4);
             
     
-            var marker_1aa24c9952dd0e656a929f3efe317463 = L.marker(
+            var marker_a4f774caa16711c37f88e391031c44e8 = L.marker(
                 [-30.0, 145.0],
                 {
 }
-            ).addTo(feature_group_50fa71ec321efb1b089532cf16feadaf);
+            ).addTo(feature_group_5c123b3d6b0eb844c2604f3ed70f9e8f);
         
     
-            var div_icon_337ac699c3d0136720be8eaa8389bdc1 = L.divIcon({
-  "html": "\u003cdiv class=\"pp-label\"\u003e\u003cspan class=\"pp-dot\" style=\"background:#f47e6aff\"\u003e\u003c/span\u003e\u003cb\u003eOCE\u003c/b\u003e\u003cspan\u003e10/16 actifs\u003c/span\u003e\u003cspan\u003e131 ms\u003c/span\u003e\u003c/div\u003e",
+            var div_icon_7a27bb59472623d642d8d00772992403 = L.divIcon({
+  "html": "\u003cdiv class=\"pp-label\"\u003e\u003cspan class=\"pp-dot\" style=\"background:#d84e44ff\"\u003e\u003c/span\u003e\u003cb\u003eOCE\u003c/b\u003e\u003cspan\u003e10/16 actifs\u003c/span\u003e\u003cspan\u003e131 ms\u003c/span\u003e\u003c/div\u003e",
   "iconSize": [1, 1],
   "iconAnchor": [0, 0],
   "className": "empty",
 });
         
     
-            marker_1aa24c9952dd0e656a929f3efe317463.bindTooltip(
+            marker_a4f774caa16711c37f88e391031c44e8.bindTooltip(
                 `<div>
                      Océanie : 10 joueurs actifs sur 16, latence moyenne 131 ms
                  </div>`,
@@ -1237,7 +1243,7 @@
         
     
                 {
-                    const element = marker_1aa24c9952dd0e656a929f3efe317463.getElement();
+                    const element = marker_a4f774caa16711c37f88e391031c44e8.getElement();
                     if (element) {
                         element.style.width = "";
                         element.style.height = "";
@@ -1245,25 +1251,25 @@
                         element.style.marginTop = "";
                     }
                 }
-                marker_1aa24c9952dd0e656a929f3efe317463.setIcon(div_icon_337ac699c3d0136720be8eaa8389bdc1);
+                marker_a4f774caa16711c37f88e391031c44e8.setIcon(div_icon_7a27bb59472623d642d8d00772992403);
             
     
-            var marker_0e1b3ff2bdcfd7bdcc0f944839105ecd = L.marker(
+            var marker_36aab0fc9ea013c09ea7f257b009ffef = L.marker(
                 [-20.0, -60.0],
                 {
 }
-            ).addTo(feature_group_50fa71ec321efb1b089532cf16feadaf);
+            ).addTo(feature_group_5c123b3d6b0eb844c2604f3ed70f9e8f);
         
     
-            var div_icon_4dc9f7e610b41fa2ae87f7540a45d55c = L.divIcon({
-  "html": "\u003cdiv class=\"pp-label\"\u003e\u003cspan class=\"pp-dot\" style=\"background:#e99e5aff\"\u003e\u003c/span\u003e\u003cb\u003eSA\u003c/b\u003e\u003cspan\u003e20/28 actifs\u003c/span\u003e\u003cspan\u003e109 ms\u003c/span\u003e\u003c/div\u003e",
+            var div_icon_d06ca7312fcfb32b86359f50768637b1 = L.divIcon({
+  "html": "\u003cdiv class=\"pp-label\"\u003e\u003cspan class=\"pp-dot\" style=\"background:#e27f30ff\"\u003e\u003c/span\u003e\u003cb\u003eSA\u003c/b\u003e\u003cspan\u003e20/28 actifs\u003c/span\u003e\u003cspan\u003e109 ms\u003c/span\u003e\u003c/div\u003e",
   "iconSize": [1, 1],
   "iconAnchor": [0, 0],
   "className": "empty",
 });
         
     
-            marker_0e1b3ff2bdcfd7bdcc0f944839105ecd.bindTooltip(
+            marker_36aab0fc9ea013c09ea7f257b009ffef.bindTooltip(
                 `<div>
                      Amérique du Sud : 20 joueurs actifs sur 28, latence moyenne 109 ms
                  </div>`,
@@ -1274,7 +1280,7 @@
         
     
                 {
-                    const element = marker_0e1b3ff2bdcfd7bdcc0f944839105ecd.getElement();
+                    const element = marker_36aab0fc9ea013c09ea7f257b009ffef.getElement();
                     if (element) {
                         element.style.width = "";
                         element.style.height = "";
@@ -1282,29 +1288,29 @@
                         element.style.marginTop = "";
                     }
                 }
-                marker_0e1b3ff2bdcfd7bdcc0f944839105ecd.setIcon(div_icon_4dc9f7e610b41fa2ae87f7540a45d55c);
+                marker_36aab0fc9ea013c09ea7f257b009ffef.setIcon(div_icon_d06ca7312fcfb32b86359f50768637b1);
             
     
-            feature_group_50fa71ec321efb1b089532cf16feadaf.addTo(map_c9a46f666255d2ef8db1c484d309814c);
+            feature_group_5c123b3d6b0eb844c2604f3ed70f9e8f.addTo(map_dbf082730e027ab2e184da261a3f86a4);
         
     
-            var layer_control_9b55abb919cfb2837e46927e1c18c6b1_layers = {
+            var layer_control_4780edafc70cd1241761571cd609a33c_layers = {
                 base_layers : {
                 },
                 overlays :  {
-                    "Pays (actifs, latence)" : feature_group_9376504faf4f017a94c22528b7ec578a,
-                    "\u00c9tiquettes des r\u00e9gions" : feature_group_50fa71ec321efb1b089532cf16feadaf,
+                    "Pays (actifs, latence)" : feature_group_c811dbeed231dff9da96118eba1ad271,
+                    "\u00c9tiquettes des r\u00e9gions" : feature_group_5c123b3d6b0eb844c2604f3ed70f9e8f,
                 },
             };
-            let layer_control_9b55abb919cfb2837e46927e1c18c6b1 = L.control.layers(
-                layer_control_9b55abb919cfb2837e46927e1c18c6b1_layers.base_layers,
-                layer_control_9b55abb919cfb2837e46927e1c18c6b1_layers.overlays,
+            let layer_control_4780edafc70cd1241761571cd609a33c = L.control.layers(
+                layer_control_4780edafc70cd1241761571cd609a33c_layers.base_layers,
+                layer_control_4780edafc70cd1241761571cd609a33c_layers.overlays,
                 {
   "position": "topright",
   "collapsed": false,
   "autoZIndex": true,
 }
-            ).addTo(map_c9a46f666255d2ef8db1c484d309814c);
+            ).addTo(map_dbf082730e027ab2e184da261a3f86a4);
 
         
 </script>
